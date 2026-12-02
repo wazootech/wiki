@@ -4,45 +4,29 @@ import { basename, dirname, join, normalize } from "@std/path";
 
 import { VERSION } from "./version.ts";
 
-export const JSR_METADATA_URL = "https://jsr.io/@wazoo/wiki/meta.json";
-export const JSR_PACKAGE = "@wazoo/wiki";
+/** The npm package every release of the CLI is published as. */
+export const NPM_PACKAGE = "@wazootech/wiki";
+/** The npm package's name up to 0.7.3. It gets no newer versions. */
+export const OLD_NPM_PACKAGE = "wazootech-wiki";
+export const NPM_METADATA_URL = `https://registry.npmjs.org/${NPM_PACKAGE}`;
 export const GITHUB_RELEASES_URL =
   "https://github.com/wazootech/wiki/releases/latest";
 
-/** How to upgrade a `wazootech-wiki` npm or Bun install. */
-const NPM_UPGRADE =
-  "For an npm install, run npm update -g wazootech-wiki (global) or npm update wazootech-wiki (project-local); with Bun, run bun update -g wazootech-wiki.";
+/** How to upgrade an npm or Bun install. */
+const NPM_UPGRADE = `For an npm install, run npm install -g ${NPM_PACKAGE}@latest (global) or npm install ${NPM_PACKAGE}@latest (project-local); with Bun, run bun add -g ${NPM_PACKAGE}@latest.`;
+
+/** How to move an npm or Bun install to the package's new name. */
+const NPM_RENAME = [
+  `The npm package ${OLD_NPM_PACKAGE} is now ${NPM_PACKAGE}, and the old name gets no new versions.`,
+  "Both install the wiki command, so remove the old one first:",
+  `  npm uninstall -g ${OLD_NPM_PACKAGE}`,
+  `  npm install -g ${NPM_PACKAGE}`,
+  "Leave out -g for a project-local install. With Bun, run bun remove -g and bun add -g instead.",
+];
 
 /** How to upgrade the binary a `wazootech-wiki` wheel installed. */
 const PYPI_UPGRADE =
   "For a PyPI install, run pip install -U wazootech-wiki, or uv tool upgrade wazootech-wiki for a uv tool install.";
-
-/**
- * How to upgrade an install that `deno install` cannot replace.
- *
- * Shared by the not-published and not-global paths so both give the same
- * advice: the npm and standalone channels are available regardless of
- * whether JSR publication has happened.
- */
-const ALTERNATE_CHANNELS = [
-  NPM_UPGRADE,
-  PYPI_UPGRADE,
-  `Otherwise download the latest release from ${GITHUB_RELEASES_URL}.`,
-];
-
-/**
- * The deferral shown whenever JSR holds no published version to compare
- * against. Two response shapes reach this: a 404 (never registered) and a
- * registered-but-unpublished package, which JSR serves as 200 with an empty
- * `versions` map.
- */
-function notPublishedMessage(): string {
-  return [
-    `${JSR_PACKAGE} is not published on JSR yet, so there is no version to compare against.`,
-    "Self-upgrade becomes available with the first JSR release; no action is needed now.",
-    ...ALTERNATE_CHANNELS,
-  ].join("\n");
-}
 
 export interface UpgradeOptions {
   readonly checkOnly: boolean;
@@ -57,21 +41,20 @@ export interface CommandResult {
 }
 
 /**
- * Why `wiki upgrade` declines to run, when JSR cannot answer.
+ * Why `wiki upgrade` declines to run, when npm cannot answer.
  *
- * `unreachable` is a transient condition and keeps its error; `not-published`
- * is a deliberate deferral until the first JSR release, so the command steps
- * aside instead of failing. Both exit 0, and both say so on stdout: a caller
- * that cannot tell "deferred" from "up to date" by exit code alone still sees
- * which happened in the message.
+ * `unreachable` is a transient condition; `not-released` means the package has
+ * no stable version on npm, so there is nothing to compare against. Both exit 0,
+ * and both say so on stdout: a caller that cannot tell "deferred" from "up to
+ * date" by exit code alone still sees which happened in the message.
  */
-type DeferredReason = "not-published" | "unreachable";
+type DeferredReason = "not-released" | "unreachable";
 
 export type InstallTarget =
   | { readonly kind: "global"; readonly root: string }
   | { readonly kind: "standalone"; readonly path: string }
   | { readonly kind: "pypi"; readonly path: string }
-  | { readonly kind: "npm" }
+  | { readonly kind: "npm"; readonly packageName: string }
   | { readonly kind: "non-global" };
 
 export interface UpgradeDependencies {
@@ -152,25 +135,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function latestVersionFromMetadata(metadata: unknown): string {
+/**
+ * The version a plain `npm install` would give: the `latest` tag, or else the
+ * highest stable version. Prereleases never count, because npm points `latest`
+ * at one until the first stable version is out. Returns null if there is no
+ * stable version at all.
+ */
+function latestVersionFromMetadata(metadata: unknown): string | null {
   if (!isRecord(metadata) || !isRecord(metadata.versions)) {
-    throw new UpgradeError("Invalid JSR package metadata: missing versions.");
+    throw new UpgradeError("Invalid npm package metadata: missing versions.");
   }
-  const eligible: { version: string; parsed: ParsedVersion }[] = [];
-  for (const [version, details] of Object.entries(metadata.versions)) {
+  const { versions } = metadata;
+  const stable: { version: string; parsed: ParsedVersion }[] = [];
+  for (const version of Object.keys(versions)) {
     const parsed = parseVersion(version);
-    if (!parsed || !isRecord(details) || details.yanked === true) continue;
-    eligible.push({ version, parsed });
+    if (parsed?.prerelease.length === 0) stable.push({ version, parsed });
   }
-  if (eligible.length === 0) {
-    throw new UpgradeError("Invalid JSR package metadata: no usable versions.");
+  if (stable.length === 0) return null;
+  const usable = stable.filter(({ version }) => {
+    const details = versions[version];
+    return isRecord(details) && !details.deprecated;
+  });
+  if (usable.length === 0) {
+    throw new UpgradeError("Invalid npm package metadata: no usable versions.");
   }
-  const stable = eligible.filter(
-    ({ parsed }) => parsed.prerelease.length === 0,
-  );
-  const candidates = stable.length > 0 ? stable : eligible;
-  candidates.sort((left, right) => compareVersions(right.parsed, left.parsed));
-  return candidates[0]!.version;
+  const tags = metadata["dist-tags"];
+  const tagged = isRecord(tags) ? tags.latest : undefined;
+  usable.sort((left, right) => compareVersions(right.parsed, left.parsed));
+  return (usable.find(({ version }) => version === tagged) ?? usable[0]!)
+    .version;
 }
 
 class DeferredUpgradeError extends Error {
@@ -183,29 +176,32 @@ class DeferredUpgradeError extends Error {
   }
 }
 
+function notReleasedError(): DeferredUpgradeError {
+  return new DeferredUpgradeError(
+    "not-released",
+    `New versions of Wiki are published on npm as ${NPM_PACKAGE}, which has no release yet, so there is nothing to upgrade to.`,
+  );
+}
+
 async function readLatestVersion(
   fetchMetadata: UpgradeDependencies["fetchMetadata"],
 ): Promise<string> {
   let response: Response;
   try {
-    response = await fetchMetadata(JSR_METADATA_URL);
+    response = await fetchMetadata(NPM_METADATA_URL);
   } catch (error) {
     throw new DeferredUpgradeError(
       "unreachable",
-      `Cannot reach JSR to check for updates: ${errorMessage(error)}.`,
+      `Cannot reach npm to check for updates: ${errorMessage(error)}.`,
       { cause: error },
     );
   }
+  // The last release under the old names can be out before the new name is.
+  if (response.status === 404) throw notReleasedError();
   if (!response.ok) {
-    if (response.status === 404) {
-      // A deliberate deferral, not a failure: JSR publication follows the
-      // first tagged Deno release (JSR_PUBLISH_ENABLED in release.yml), so
-      // there is nothing for this command to compare against yet.
-      throw new DeferredUpgradeError("not-published", notPublishedMessage());
-    }
     throw new DeferredUpgradeError(
       "unreachable",
-      `Cannot reach JSR to check for updates: HTTP ${response.status} ${response.statusText}.`,
+      `Cannot reach npm to check for updates: HTTP ${response.status} ${response.statusText}.`,
     );
   }
   let metadata: unknown;
@@ -213,23 +209,13 @@ async function readLatestVersion(
     metadata = await response.json();
   } catch (error) {
     throw new UpgradeError(
-      `Invalid JSR package metadata: ${errorMessage(error)}.`,
+      `Invalid npm package metadata: ${errorMessage(error)}.`,
       { cause: error },
     );
   }
-  // A package can be registered and linked to its repository while carrying
-  // no releases at all; JSR serves that as 200 with `latest: null` and an
-  // empty `versions` map, so the 404 branch above never fires for the live
-  // service. Treat the empty map as the same deferral, not as malformed
-  // metadata.
-  if (
-    isRecord(metadata) &&
-    isRecord(metadata.versions) &&
-    Object.keys(metadata.versions).length === 0
-  ) {
-    throw new DeferredUpgradeError("not-published", notPublishedMessage());
-  }
-  return latestVersionFromMetadata(metadata);
+  const latest = latestVersionFromMetadata(metadata);
+  if (latest === null) throw notReleasedError();
+  return latest;
 }
 
 function quoteArgument(value: string): string {
@@ -303,9 +289,21 @@ function isDenoExecutable(path: string): boolean {
   return /^deno(?:[-.]|$)/i.test(basename(path));
 }
 
-/** Node or Bun running the engine means the npm package (or a checkout). */
+/** Node or Bun running the engine means an npm package or a checkout. */
 export function isNpmRuntime(path: string): boolean {
   return /^(?:node|bun)(?:\.exe)?$/i.test(basename(path));
+}
+
+/**
+ * The npm package the module at `url` was installed as, under its old or its
+ * new name, or null for a source checkout.
+ */
+export function npmPackageOf(url: string): string | null {
+  const names = [
+    ...url.matchAll(/\/node_modules\/((?:@[^/]+\/)?[^/]+)(?=\/)/g),
+  ];
+  const name = names.at(-1)?.[1];
+  return name === NPM_PACKAGE || name === OLD_NPM_PACKAGE ? name : null;
 }
 
 function candidateNames(): readonly string[] {
@@ -314,13 +312,21 @@ function candidateNames(): readonly string[] {
     : ["wiki"];
 }
 
+/**
+ * Whether a script that `deno install` wrote runs this package, from JSR (up to
+ * 0.7.3) or from npm.
+ */
+export function isWikiDenoShimText(text: string): boolean {
+  return (
+    /\bdeno(?:\.exe)?\b/i.test(text) &&
+    (/(?:jsr:|https:\/\/jsr\.io\/)@wazoo\/wiki(?![\w.-])/i.test(text) ||
+      /npm:\/?(?:@wazootech\/wiki|wazootech-wiki)(?![\w.-])/i.test(text))
+  );
+}
+
 async function isWikiDenoShim(path: string): Promise<boolean> {
   try {
-    const text = await sys.readTextFile(path);
-    return (
-      /\bdeno(?:\.exe)?\b/i.test(text) &&
-      /(?:jsr:|https:\/\/jsr\.io\/)@wazoo\/wiki(?:@|\/)/i.test(text)
-    );
+    return isWikiDenoShimText(await sys.readTextFile(path));
   } catch {
     return false;
   }
@@ -402,7 +408,10 @@ export function isPypiInstall(executable: string): boolean {
 
 async function findDefaultInstallTarget(): Promise<InstallTarget> {
   const executable = sys.execPath();
-  if (isNpmRuntime(executable)) return { kind: "npm" };
+  if (isNpmRuntime(executable)) {
+    const packageName = npmPackageOf(import.meta.url);
+    return packageName ? { kind: "npm", packageName } : { kind: "non-global" };
+  }
   if (!isDenoExecutable(executable)) {
     return isPypiInstall(executable)
       ? { kind: "pypi", path: executable }
@@ -449,7 +458,8 @@ async function findDefaultInstallTarget(): Promise<InstallTarget> {
 const defaultDependencies: UpgradeDependencies = {
   fetchMetadata: (url) =>
     fetch(url, {
-      headers: { Accept: "application/json" },
+      // The short form, without every version's README and history.
+      headers: { Accept: "application/vnd.npm.install-v1+json" },
       signal: AbortSignal.timeout(10_000),
     }),
   runCommand: runDenoCommand,
@@ -477,8 +487,8 @@ function updateUnavailableMessage(
   }
   if (target.kind === "npm") {
     return [
-      "This wiki CLI was installed from npm (wazootech-wiki), so wiki upgrade cannot replace it.",
-      NPM_UPGRADE,
+      `This wiki CLI was installed from npm (${target.packageName}), so wiki upgrade cannot replace it.`,
+      ...(target.packageName === OLD_NPM_PACKAGE ? NPM_RENAME : [NPM_UPGRADE]),
     ].join("\n");
   }
   if (target.kind === "standalone") {
@@ -493,9 +503,9 @@ function updateUnavailableMessage(
   }
   return [
     "This wiki CLI is not installed as a global Deno command, so wiki upgrade cannot replace it.",
-    ALTERNATE_CHANNELS[0]!,
+    NPM_UPGRADE,
     "To install or update a global Deno command, run:",
-    `  deno install --global --force --allow-all --name wiki jsr:@wazoo/wiki@${latest}/cli`,
+    `  deno install --global --force --allow-all --name wiki npm:${NPM_PACKAGE}@${latest}`,
   ].join("\n");
 }
 
@@ -511,8 +521,8 @@ export async function runUpgrade(
     // A deferred or unreachable registry is a no-op, not a failure: there is
     // no update to apply either way, so installing nothing is correct and
     // exiting non-zero would make every CI caller red for a condition that
-    // resolves itself at the first JSR release. The reason is printed so a
-    // caller can tell this apart from "you're up to date".
+    // resolves itself. The reason is printed so a caller can tell this apart
+    // from "you're up to date".
     if (error instanceof DeferredUpgradeError) {
       deps.stdout(error.message);
       return 0;
@@ -530,7 +540,7 @@ export async function runUpgrade(
   }
   const newest = parseVersion(latest);
   if (!newest) {
-    deps.stderr(`Error: invalid latest version returned by JSR (${latest}).`);
+    deps.stderr(`Error: invalid latest version returned by npm (${latest}).`);
     return 1;
   }
   const outdated = compareVersions(current, newest) < 0;
@@ -542,20 +552,6 @@ export async function runUpgrade(
 
   if (options.checkOnly) return outdated ? 1 : 0;
   if (!outdated) return 0;
-
-  if (!options.yes) {
-    let confirmed: boolean;
-    try {
-      confirmed = await deps.confirm("Upgrade now?");
-    } catch (error) {
-      deps.stderr(`Error: ${errorMessage(error)}.`);
-      return 1;
-    }
-    if (!confirmed) {
-      deps.stdout("Upgrade cancelled.");
-      return 0;
-    }
-  }
 
   let target: InstallTarget;
   try {
@@ -573,7 +569,21 @@ export async function runUpgrade(
     return 1;
   }
 
-  const packageSpecifier = `jsr:@wazoo/wiki@${latest}/cli`;
+  if (!options.yes) {
+    let confirmed: boolean;
+    try {
+      confirmed = await deps.confirm("Upgrade now?");
+    } catch (error) {
+      deps.stderr(`Error: ${errorMessage(error)}.`);
+      return 1;
+    }
+    if (!confirmed) {
+      deps.stdout("Upgrade cancelled.");
+      return 0;
+    }
+  }
+
+  const packageSpecifier = `npm:${NPM_PACKAGE}@${latest}`;
   const commandArgs = [
     "install",
     "--global",
@@ -612,6 +622,14 @@ export async function runUpgrade(
         details ? `: ${details}` : "."
       }`,
     );
+    if (/minimum dependency (?:age|date)/i.test(details)) {
+      deps.stderr(
+        [
+          "Deno waits a day before it installs a new release. Try again later, or run:",
+          `  deno install --global --force --allow-all --minimum-dependency-age=0 --name wiki --root "${target.root}" ${packageSpecifier}`,
+        ].join("\n"),
+      );
+    }
     return 1;
   }
   deps.stdout(`Upgraded to ${latest}.`);

@@ -2,8 +2,20 @@
 
 ## Unreleased
 
+## 0.7.3 — 2026-12-02
+
+The last release under the names `@wazoo/wiki` on JSR and `wazootech-wiki` on
+npm. Later versions are on npm as `@wazootech/wiki`. The PyPI package
+(`wazootech-wiki`) and the standalone binaries keep their names.
+
 ### Changed
 
+- `wiki upgrade` looks for new versions on npm, under the new name. A global Deno
+  command is upgraded in place, also when it was installed from JSR. An npm or
+  Bun install of `wazootech-wiki` gets the commands that replace it with
+  `@wazootech/wiki`. Earlier versions only look on JSR, so they will never hear
+  of a version after this one.
+- `wiki upgrade` no longer asks "Upgrade now?" when it can't replace the install.
 - `@wazoo/sparql-engine` bumped from 0.5.1 to 0.5.6 and `@wazoo/reasoner` from
   0.4.2 to 0.4.3. Some queries return corrected results, mainly with dates,
   decimals, aggregates and `VALUES`, and queries that SPARQL forbids are now
