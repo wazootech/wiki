@@ -1,7 +1,7 @@
 /**
  * The docs theme for this repository's own wiki (`docs/wiki.yml`).
  *
- * The flow lives in `@wazoo/wiki/theme` (`buildThemeSite`); this file is the
+ * The flow lives in `@wazootech/wiki/theme` (`buildThemeSite`); this file is the
  * theme: which layouts to read, the title suffix, and the two tokens that only
  * a repository with a GitHub remote can fill — the edit link and the redirect
  * target. Keeping this file thin is the point of #409: a template and this

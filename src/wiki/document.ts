@@ -16,7 +16,7 @@
  *   through `matchAll`, which clones the pattern and leaves `lastIndex` alone.
  */
 
-import { extract, LinkedMarkdownError } from "@wazoo/linked-markdown";
+import { extract, LinkedMarkdownError } from "@wazootech/linked-markdown";
 
 /** `[[slug]]` or `[[slug|display]]`. */
 export const WIKILINK_REGEX = /\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g;

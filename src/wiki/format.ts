@@ -5,7 +5,7 @@ import {
   type SparqlSelectResults,
   type SparqlValue,
   WazooSparqlEngine,
-} from "@wazoo/sparql-engine";
+} from "@wazootech/sparql-engine";
 import {
   factory,
   type RdfDataset,

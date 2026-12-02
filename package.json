@@ -1,45 +1,75 @@
 {
-  "name": "wazootech-wiki",
-  "version": "0.7.3",
-  "description": "Wiki CLI: check, query and publish a folder of Markdown notes",
+  "name": "@wazootech/wiki",
+  "version": "0.7.4",
+  "description": "Turn a folder of Markdown notes into a wiki you can check, query with SPARQL and publish as a website. A command line tool and a TypeScript library.",
+  "keywords": [
+    "wiki",
+    "markdown",
+    "knowledge-graph",
+    "knowledge-base",
+    "cli",
+    "static-site-generator",
+    "rdf",
+    "sparql",
+    "shacl",
+    "linked-data"
+  ],
+  "homepage": "https://wiki.wazoo.dev",
+  "bugs": "https://github.com/wazootech/wiki/issues",
   "repository": {
     "type": "git",
-    "url": "https://github.com/wazootech/wiki.git"
-  },
-  "homepage": "https://github.com/wazootech/wiki",
-  "bugs": {
-    "url": "https://github.com/wazootech/wiki/issues"
+    "url": "git+https://github.com/wazootech/wiki.git"
   },
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.5",
+  "engines": {
+    "node": ">=22"
+  },
   "bin": {
     "wiki": "bin/wiki.js"
   },
-  "scripts": {
-    "bench:shacl": "bun bench/shacl/run.ts",
-    "build": "bun scripts/build_npm.ts",
-    "check": "bun check --no-script",
-    "ci": "bun run fmt:check && bun run lint && bun run check && bun run test && bun run publish:dry",
-    "fmt": "bun fmt --no-script src/wiki tests bench scripts docs/build.ts package.json jsr.json tsconfig.json .oxlintrc.json",
-    "fmt:check": "bun fmt --no-script src/wiki tests bench scripts docs/build.ts package.json jsr.json tsconfig.json .oxlintrc.json --check",
-    "lint": "oxlint --deny-warnings",
-    "prepack": "bun scripts/build_npm.ts",
-    "publish:dry": "jsr publish --dry-run --allow-dirty",
-    "test": "bun test --timeout 120000 tests/"
-  },
   "files": [
     "bin/",
-    "dist/",
-    "README.md",
-    "LICENSE"
+    "dist/*.js",
+    "dist/*.d.ts",
+    "THIRD_PARTY_NOTICES.md"
   ],
-  "engines": {
-    "node": ">=20"
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
+    },
+    "./theme": {
+      "types": "./dist/theme.d.ts",
+      "default": "./dist/theme.js"
+    }
+  },
+  "scripts": {
+    "bench:shacl": "bun bench/shacl/run.ts",
+    "build": "tsdown",
+    "check": "bun check --no-script",
+    "check:package": "bun scripts/check-package.ts",
+    "ci": "bun run fmt:check && bun run lint && bun run check && bun run test",
+    "fmt": "bun fmt --no-script src/wiki tests bench scripts docs/build.ts package.json tsconfig.json tsdown.config.ts .oxlintrc.json",
+    "fmt:check": "bun fmt --no-script src/wiki tests bench scripts docs/build.ts package.json tsconfig.json tsdown.config.ts .oxlintrc.json --check",
+    "lint": "oxlint --deny-warnings",
+    "test": "bun test --timeout 120000 tests/"
   },
   "dependencies": {
     "@dprint/formatter": "0.5.1",
     "@eslint/markdown": "8.0.3",
+    "@rdfjs/types": "^2.0.1",
+    "@wazootech/linked-markdown": "^0.1.1",
+    "@wazootech/reasoner": "^0.4.4",
+    "@wazootech/sparql-engine": "^0.5.8",
     "@zazuko/env": "^3.0.0",
     "@zazuko/env-node": "^3.0.0",
     "ajv": "^8.17.1",
@@ -55,7 +85,6 @@
     "@dprint/json": "0.21.3",
     "@dprint/markdown": "0.20.0",
     "@dprint/typescript": "0.96.1",
-    "@rdfjs/types": "^2.0.1",
     "@std/assert": "npm:@jsr/std__assert@^1.0.0",
     "@std/path": "npm:@jsr/std__path@^1.0.0",
     "@std/toml": "npm:@jsr/std__toml@^1.0.0",
@@ -64,16 +93,11 @@
     "@types/markdown-it": "^14",
     "@types/n3": "^1.26.6",
     "@types/node": "^24.0.0",
-    "@wazoo/linked-markdown": "npm:@jsr/wazoo__linked-markdown@^0.1.0",
-    "@wazoo/reasoner": "npm:@jsr/wazoo__reasoner@0.4.3",
-    "@wazoo/sparql-engine": "npm:@jsr/wazoo__sparql-engine@0.5.6",
     "dprint-plugin-yaml": "0.5.0",
-    "jsr": "0.14.3",
     "lax-css": "0.3.0",
     "lax-markup": "0.3.2",
-    "oxlint": "1.95.0"
-  },
-  "publishConfig": {
-    "access": "public"
+    "oxlint": "1.95.0",
+    "tsdown": "0.23.7",
+    "typescript": "5.9.3"
   }
 }

@@ -3,7 +3,7 @@
  *
  * Port of `src/wiki/infer.py`, which is 23 lines of `owlrl`
  * (`DeductiveClosure(OWLRL_Semantics).expand(graph)`). The engine is
- * `@wazoo/reasoner`, a semi-naive OWL 2 RL materializer that keeps `owl:sameAs`
+ * `@wazootech/reasoner`, a semi-naive OWL 2 RL materializer that keeps `owl:sameAs`
  * as a union-find. It replaced `rdfjs-inference-engine` after matching it triple
  * for triple on the parity corpora (wazootech/reasoner `test:parity`).
  *
@@ -21,7 +21,7 @@
  *   cannot gain a second `price` and fail `sh:maxCount 1`.
  */
 
-import { Reasoner } from "@wazoo/reasoner";
+import { Reasoner } from "@wazootech/reasoner";
 import type { Config } from "./config.ts";
 import type { Context } from "./context.ts";
 import { getLogger } from "./logging.ts";

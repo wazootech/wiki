@@ -1,5 +1,8 @@
 name: Release
 
+# A version tag publishes the GitHub Release and the PyPI package. The same tag
+# starts publish.yml, which publishes the npm package. Run by hand, this only
+# builds the binaries. Keep the file name: PyPI trusts it by name.
 on:
   push:
     tags:
@@ -8,7 +11,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write
 
 jobs:
   verify:
@@ -34,11 +36,10 @@ jobs:
         run: |
           set -euo pipefail
           NPM_VERSION="$(node -p 'require("./package.json").version')"
-          JSR_VERSION="$(node -p 'require("./jsr.json").version')"
           ENGINE_VERSION="$(sed -n 's/^export const VERSION = "\([^"]*\)";/\1/p' src/wiki/version.ts)"
           PYPI_VERSION="$(sed -n 's/^version = "\([^"]*\)"$/\1/p' pyproject.toml)"
-          test -n "$NPM_VERSION" && test "$NPM_VERSION" = "$JSR_VERSION" && test "$NPM_VERSION" = "$ENGINE_VERSION" && test "$NPM_VERSION" = "$PYPI_VERSION" || {
-            echo "::error::Version mismatch: package.json=$NPM_VERSION jsr.json=$JSR_VERSION engine=$ENGINE_VERSION pyproject.toml=$PYPI_VERSION"
+          test -n "$NPM_VERSION" && test "$NPM_VERSION" = "$ENGINE_VERSION" && test "$NPM_VERSION" = "$PYPI_VERSION" || {
+            echo "::error::Version mismatch: package.json=$NPM_VERSION engine=$ENGINE_VERSION pyproject.toml=$PYPI_VERSION"
             exit 1
           }
           echo "version=$NPM_VERSION" >> "$GITHUB_OUTPUT"
@@ -50,11 +51,8 @@ jobs:
           VERSION="${{ steps.versions.outputs.version }}"
           test "$TAG" = "$VERSION" || { echo "::error::tag $TAG != package version $VERSION"; exit 1; }
 
-      - name: Validate JSR package contents
-        run: bun run publish:dry
-
-      # The release publishes the npm tarball, all six standalone binaries,
-      # and the GitHub release from this commit: it must not ship untested.
+      # The release publishes the six standalone binaries and the PyPI wheels
+      # from this commit: it must not ship untested.
       # (CI only runs on `main` pushes, so a tag push never triggers it.)
       - name: Type-check the engine
         run: bun run check
@@ -122,9 +120,6 @@ jobs:
 
   publish-github-release:
     name: Publish GitHub Release
-    # JSR is not published from this workflow: `publish-jsr.yml` publishes
-    # @wazoo/wiki when a new version reaches `main`, so npm consumers never
-    # depend on a JSR release happening alongside a tag.
     needs: [verify, build-standalone]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
@@ -150,67 +145,6 @@ jobs:
           files: |
             release-assets/wazootech-wiki-*
             release-assets/SHA256SUMS
-
-  publish-npm:
-    name: Publish npm
-    needs: [verify, publish-github-release]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-
-      - name: Set up Node
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: "24"
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Set up Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-        with:
-          bun-version: "1.x"
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-
-      # `npm pack` runs `prepack`, which builds `dist/`. Publishing is
-      # irreversible, so the packed package has to work first.
-      - name: Smoke test the packed package
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$RUNNER_TEMP/npm-package"
-          mkdir -p "$root/install"
-          tarball="$(npm pack --silent --pack-destination "$root" | tail -1)"
-          npm install --prefix "$root/install" --no-audit --no-fund "$root/$tarball"
-          bash scripts/smoke_cli.sh node "$root/install/node_modules/wazootech-wiki/bin/wiki.js"
-
-      - name: Publish to npm (trusted publishing / OIDC)
-        run: |
-          VERSION="${{ needs.verify.outputs.version }}"
-          if npm view "wazootech-wiki@${VERSION}" version 2>/dev/null | grep -qx "${VERSION}"; then
-            echo "wazootech-wiki@${VERSION} already on registry; skipping publish."
-            exit 0
-          fi
-          npm publish --provenance --access public
-
-      - name: Verify npm publish
-        run: |
-          VERSION="${{ needs.verify.outputs.version }}"
-          # The registry can take minutes to serve a new version (v0.2.2
-          # published fine but was invisible for over a minute), so poll for
-          # up to five minutes before calling the publish failed.
-          for attempt in $(seq 1 30); do
-            if npm view "wazootech-wiki@${VERSION}" version 2>/dev/null | grep -qx "${VERSION}"; then
-              echo "Verified wazootech-wiki@${VERSION} on registry."
-              exit 0
-            fi
-            echo "Attempt ${attempt}/30: version not visible yet; waiting..."
-            sleep 10
-          done
-          echo "::error::wazootech-wiki@${VERSION} not found on registry after retries."
-          exit 1
 
   publish-pypi:
     name: Publish PyPI

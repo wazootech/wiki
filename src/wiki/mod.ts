@@ -1,5 +1,5 @@
 /**
- * `@wazoo/wiki` public API surface (JSR entrypoint).
+ * `@wazootech/wiki` public API surface.
  *
  * The Python engine remains the comparison oracle for supported behavior until
  * the migration gate passes. Deliberately deferred capabilities are documented
@@ -51,7 +51,7 @@ export {
 // re-exported here. They hold implementation detail -- rendering values for
 // diagnostic messages, the case and digit predicates the heading lints need,
 // and the diff behind link repair -- rather than a domain concept a consumer
-// should build on, and JSR treats every export as a semver commitment. Import
+// should build on, and every export is a semver commitment. Import
 // them from their own module if you are extending them.
 export {
   getLogger,

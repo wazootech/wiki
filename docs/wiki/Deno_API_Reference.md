@@ -5,28 +5,28 @@ description: Public Deno and TypeScript API for the Wiki engine.
 
 # Deno API Reference
 
-The native Wiki engine is a Deno/TypeScript library published as [`@wazoo/wiki` on JSR](https://jsr.io/@wazoo/wiki). Its source entrypoint is `src/wiki/mod.ts`.
+The Wiki engine is a TypeScript library published as [`@wazootech/wiki` on npm](https://www.npmjs.com/package/@wazootech/wiki). It runs on Deno, Node.js and Bun. Its source entrypoint is `src/wiki/mod.ts`.
 
 ## Install
 
-Import the package directly in a Deno project:
+Add the package to a Deno project with `deno add npm:@wazootech/wiki`, or to a Node.js or Bun project with `npm install @wazootech/wiki` or `bun add @wazootech/wiki`:
 
 ```ts
-import { Wiki } from "jsr:@wazoo/wiki";
+import { Wiki } from "@wazootech/wiki";
 ```
 
-Install the `wiki` command globally from JSR (`--min-dep-age 0` bypasses Deno's 24-hour dependency age policy, which otherwise resolves a just-published version to the previous one):
+Install the `wiki` command globally with Deno (`--min-dep-age 0` bypasses Deno's 24-hour dependency age policy, which otherwise resolves a just-published version to the previous one):
 
 ```bash
-deno install --global --allow-all --name wiki --min-dep-age 0 jsr:@wazoo/wiki/cli
+deno install --global --allow-all --name wiki --min-dep-age 0 npm:@wazootech/wiki
 ```
 
-The `wazootech-wiki` npm package ships the `wiki` command for npm consumers, built to run on Node.js or Bun; it exports no library API. See [TypeScript API Reference](TypeScript_API_Reference.md).
+With npm, run `npm install -g @wazootech/wiki`. See [TypeScript API Reference](TypeScript_API_Reference.md).
 
 ## Load a wiki
 
 ```ts
-import { Wiki } from "jsr:@wazoo/wiki";
+import { Wiki } from "@wazootech/wiki";
 
 const wiki = Wiki.load("docs/wiki.yml");
 ```
@@ -79,15 +79,15 @@ const exported = await wiki.export(undefined, { format: "json-ld" });
 if (!exported.ok) throw new Error(exported.error_message ?? "Export failed");
 ```
 
-The library also exposes graph and dataset loading, Markdown formatting and rendering, link analysis and repair, source management, local serving, and wiki scaffolding. The generated package reference will be available on [JSR](https://jsr.io/@wazoo/wiki) after the first release.
+The library also exposes graph and dataset loading, Markdown formatting and rendering, link analysis and repair, source management, local serving, and wiki scaffolding. The package includes the type declarations, with a comment on most exports.
 
 ## Custom themes
 
-The built-in `wiki build` produces the default HTML. When a published site needs a different frontend, build it in TypeScript against the `@wazoo/wiki/theme` entrypoint instead of deep-importing engine internals:
+The built-in `wiki build` produces the default HTML. When a published site needs a different frontend, build it in TypeScript against the `@wazootech/wiki/theme` entrypoint instead of deep-importing engine internals:
 
 ```ts
-import { Wiki } from "jsr:@wazoo/wiki";
-import { buildSite, buildStaticSite } from "jsr:@wazoo/wiki/theme";
+import { Wiki } from "@wazootech/wiki";
+import { buildSite, buildStaticSite } from "@wazootech/wiki/theme";
 
 const wiki = Wiki.load("wiki.yml");
 
@@ -108,7 +108,7 @@ for (const page of site.pages) {
 `buildStaticSite` renders the built-in layout. A theme that ships its own layouts drives the same flow with `buildThemedSite`, which owns page walking, the page shell (table of contents, infobox, backlinks, categories, metadata panels), `%wiki.*%` substitution, the output tree, and asset copying. The theme supplies its layouts, its assets, and the values specific to its design:
 
 ```ts
-import { buildThemedSite, METADATA_VIEWS } from "jsr:@wazoo/wiki/theme";
+import { buildThemedSite, METADATA_VIEWS } from "@wazootech/wiki/theme";
 
 await buildThemedSite(wiki.config, "_site", {
   dir: "theme", // where layouts/ and assets/ live
@@ -136,7 +136,7 @@ A page's `wazoo:layout` frontmatter still wins when the file exists, and a page 
 A layout file may use more `%wiki.*%` slots than the engine fills. `renderLayout` and `renderPageLayout` accept an optional `extraTokens` map for the rest, so a theme renders its own layout without reimplementing the substitution loop:
 
 ```ts
-import { renderLayout } from "jsr:@wazoo/wiki/theme";
+import { renderLayout } from "@wazootech/wiki/theme";
 
 const html = renderLayout(
   page.title,

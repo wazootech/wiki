@@ -2,7 +2,7 @@
 
 Publish a Wiki CLI project with GitHub Actions and GitHub Pages. It needs a supported `wiki` CLI and a wiki config (`wiki.yml`, or legacy `wiki.yaml`) in the repository.
 
-The Deno workflow template uses `@wazoo/wiki` from JSR. The package is published on JSR, so the template can be copied as is.
+The Deno workflow template runs `@wazootech/wiki` from npm, and can be copied as is.
 
 This workflow only sets up deployment. When done, summarize the workflow path, artifact path, expected URL, and Pages setting; stop. Do not edit repository settings, commit, or publish without the user's approval.
 
@@ -13,12 +13,12 @@ Run `bash skills/wiki/scripts/verify.sh` before editing workflows. If the CLI or
 Use the Deno-native command in the Wiki repository's [deploy workflow](https://github.com/wazootech/wiki/blob/main/.github/workflows/deploy.yml):
 
 ```bash
-deno run -A jsr:@wazoo/wiki/cli -c CONFIG_PATH check --strict -v
-deno run -A jsr:@wazoo/wiki/cli -c CONFIG_PATH lint --strict -v
-deno run -A jsr:@wazoo/wiki/cli -c CONFIG_PATH build --output-dir _site --site-base-url SITE_BASE_URL
+deno run -A npm:@wazootech/wiki -c CONFIG_PATH check --strict -v
+deno run -A npm:@wazootech/wiki -c CONFIG_PATH lint --strict -v
+deno run -A npm:@wazootech/wiki -c CONFIG_PATH build --output-dir _site --site-base-url SITE_BASE_URL
 ```
 
-Embed [workflow-template-deno.yml](workflow-template-deno.yml) in full, substituting only `CONFIG_PATH`, `SITE_BASE_URL`, and `ARTIFACT_PATH`. It sets up Deno, uses the JSR package, and uploads the built Pages artifact. Do not mix in Python, pip, or uv setup steps.
+Embed [workflow-template-deno.yml](workflow-template-deno.yml) in full, substituting only `CONFIG_PATH`, `SITE_BASE_URL`, and `ARTIFACT_PATH`. It sets up Deno, runs the npm package, and uploads the built Pages artifact. Do not mix in Python, pip, or uv setup steps.
 
 | Setting | Rule |
 | --- | --- |
@@ -85,10 +85,10 @@ Expect `build_type: workflow`.
 With the user's approval, run the applicable checks and inspect the artifact:
 
 ```bash
-deno run -A jsr:@wazoo/wiki/cli -c path/to/wiki.yml check --strict
-deno run -A jsr:@wazoo/wiki/cli -c path/to/wiki.yml lint --strict
-deno run -A jsr:@wazoo/wiki/cli -c path/to/wiki.yml render --check
-deno run -A jsr:@wazoo/wiki/cli -c path/to/wiki.yml build --output-dir _site --site-base-url <SITE_BASE_URL>
+deno run -A npm:@wazootech/wiki -c path/to/wiki.yml check --strict
+deno run -A npm:@wazootech/wiki -c path/to/wiki.yml lint --strict
+deno run -A npm:@wazootech/wiki -c path/to/wiki.yml render --check
+deno run -A npm:@wazootech/wiki -c path/to/wiki.yml build --output-dir _site --site-base-url <SITE_BASE_URL>
 test -f <ARTIFACT_PATH>/index.html
 ```
 
@@ -100,7 +100,7 @@ test -f <ARTIFACT_PATH>/index.html
 | Pages shows repository files | Set the Pages source to GitHub Actions, not branch deployment. |
 | Assets have broken URLs | Make `--site-base-url` match `site.base_url`. |
 | `index.html` is missing | Confirm the build output directory and uploaded artifact path. |
-| `deno run` cannot resolve JSR | Check the Deno version and runner network access. |
+| `deno run` cannot resolve the npm package | Check the Deno version and runner network access. |
 
 ## Alignment checklist
 

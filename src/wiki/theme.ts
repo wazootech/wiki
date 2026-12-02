@@ -1,5 +1,5 @@
 /**
- * `@wazoo/wiki/theme` public surface (JSR entrypoint).
+ * `@wazootech/wiki/theme` public surface.
  *
  * The static-site build is a distinct layer from the semantic-wiki core in
  * `mod.ts`: it turns a validated wiki into pages, an asset manifest, and HTML.

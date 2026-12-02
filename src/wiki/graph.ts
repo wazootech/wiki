@@ -44,7 +44,7 @@ import {
   sortedTreePaths,
 } from "./fspath.ts";
 import { basename, extname, join, resolve } from "@std/path";
-import { extract, LinkedMarkdownError } from "@wazoo/linked-markdown";
+import { extract, LinkedMarkdownError } from "@wazootech/linked-markdown";
 import type { NamedNode, Quad, Term } from "./rdf.ts";
 import {
   blankNode,

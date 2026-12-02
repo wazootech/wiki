@@ -1,20 +1,20 @@
 ---
 type: TechArticle
-description: Stable Deno/TypeScript and npm entry points for validating, building, and querying a wiki.
+description: Stable TypeScript entry points for validating, building, and querying a wiki.
 ---
 
 # Wiki Programmatic API
 
-The Deno/TypeScript engine is the single Wiki implementation. Use its in-process API for Deno and TypeScript applications. The npm package exposes a runtime/bootstrap API that locates the Deno runtime and builds the `wiki` command; it does not export a `Wiki` class. The `wiki` CLI remains the primary user surface.
+The TypeScript engine is the single Wiki implementation. Use its in-process API in Node.js, Bun and Deno applications. The `wiki` CLI remains the primary user surface.
 
 See [Design Philosophies](Design_Philosophies.md) for the CLI/library boundary. RDF/XML input remains supported; RDF/XML output is explicitly deferred from the Deno cutover.
 
-## Native Deno library
+## TypeScript library
 
-The Deno library is published as [`@wazoo/wiki` on JSR](https://jsr.io/@wazoo/wiki), with `src/wiki/mod.ts` as its public entrypoint.
+The library is published as [`@wazootech/wiki` on npm](https://www.npmjs.com/package/@wazootech/wiki), with `src/wiki/mod.ts` as its public entrypoint.
 
 ```ts
-import { Wiki } from "jsr:@wazoo/wiki";
+import { Wiki } from "@wazootech/wiki";
 
 const wiki = Wiki.load("docs/wiki.yml");
 ```
@@ -93,25 +93,18 @@ if (!exported.ok) {
 }
 ```
 
-The library also exposes formatting, inline SPARQL rendering, link analysis and repair, source management, local serving, and project scaffolding. Its generated TSDoc reference is on [JSR](https://jsr.io/@wazoo/wiki).
+The library also exposes formatting, inline SPARQL rendering, link analysis and repair, source management, local serving, and project scaffolding. The package includes the type declarations, with a comment on most exports.
 
-## The `wazootech-wiki` npm package: command only
+## The command in the same package
 
-The npm package publishes the `wiki` command and nothing else. It runs on Node.js or Bun, so npm users need neither system Python nor a separate Deno installation; Node.js 18 or newer is the only requirement.
-
-```bash
-npm install -g wazootech-wiki
-```
+`@wazootech/wiki` also installs the `wiki` command. It needs Node.js 22 or newer, Bun, or Deno, and no Python.
 
 ```bash
+npm install -g @wazootech/wiki
 wiki -c docs/wiki.yml check --strict
 ```
 
-### Why there is no npm `Wiki` class
-
-This package previously exported a `Wiki` SDK whose every method spawned the CLI and returned an exit code plus captured output strings. That was a second, weaker path to work the library already does in process: a subprocess boundary discards the typed reports that make embedding worthwhile, and it forced TS and Node users to treat the library as a program to be invoked rather than code to be called.
-
-TypeScript callers embed the library (above). Callers in languages that cannot embed JavaScript use the command, and a generated client for those languages is planned work.
+TypeScript callers should embed the library (above) and not run the command from code: a subprocess returns an exit code and text, and discards the typed reports. Callers in languages that cannot embed JavaScript use the command, and a generated client for those languages is planned work.
 
 ## Deferred RDF/XML output
 

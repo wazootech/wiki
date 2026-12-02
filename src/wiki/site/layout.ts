@@ -3,8 +3,8 @@ import { readTextTolerant } from "../parser.ts";
 import type { VirtualPage } from "./types.ts";
 
 /**
- * The page layout used when a wiki sets none. Kept in the source because the
- * `jsr` publisher rejects text imports.
+ * The page layout used when a wiki sets none. Kept in the source so
+ * the build needs no file beside it.
  */
 const FALLBACK_LAYOUT_HTML = [
   "<!DOCTYPE html>",

@@ -9,30 +9,30 @@ description: Install the Deno-based wiki CLI and scaffold a new wiki.
 
 ### From npm
 
-Install with Node.js 18 or newer:
+Install with Node.js 22 or newer:
 
 ```bash
-npm install -g wazootech-wiki
+npm install -g @wazootech/wiki
 wiki --help
 ```
 
 The package provides the `wiki` command and runs on your Node.js or on Bun; system Python and Deno are not required. Use `npx` without a global install:
 
 ```bash
-npx wazootech-wiki --help
-npx wazootech-wiki init
-npx wazootech-wiki check
+npx @wazootech/wiki --help
+npx @wazootech/wiki init
+npx @wazootech/wiki check
 ```
 
 ### From Deno
 
-The `@wazoo/wiki` package is published on [JSR](https://jsr.io/@wazoo/wiki). Install the CLI globally with:
+Deno runs the same npm package. Install the CLI globally with:
 
 ```bash
-deno install --global --allow-all --name wiki --min-dep-age 0 jsr:@wazoo/wiki/cli
+deno install --global --allow-all --name wiki --min-dep-age 0 npm:@wazootech/wiki
 ```
 
-Or import `jsr:@wazoo/wiki` from a Deno project. For npm projects, use `npx jsr add @wazoo/wiki`. Deno's minimum dependency age resolves a just-published version to the previous one for about 24 hours; `--min-dep-age 0` bypasses that policy.
+To use the [library](Wiki_Programmatic_API.md) in a project, run `deno add npm:@wazootech/wiki`, `npm install @wazootech/wiki` or `bun add @wazootech/wiki`. Deno's minimum dependency age resolves a just-published version to the previous one for about 24 hours; `--min-dep-age 0` bypasses that policy.
 
 To work on Wiki itself, use the repository source:
 

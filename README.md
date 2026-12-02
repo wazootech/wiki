@@ -1,6 +1,6 @@
 # Wiki CLI
 
-[![npm version](https://img.shields.io/npm/v/wazootech-wiki)](https://www.npmjs.com/package/wazootech-wiki)
+[![npm version](https://img.shields.io/npm/v/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
 [![CI Status](https://github.com/wazootech/wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/wazootech/wiki/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/wazootech/wiki)](https://skills.sh/wazootech/wiki)
@@ -12,10 +12,9 @@ and you're set.
 
 Repository: [github.com/wazootech/wiki](https://github.com/wazootech/wiki). CLI
 command: `wiki`. Install via
-[npm](https://www.npmjs.com/package/wazootech-wiki),
-[PyPI](https://pypi.org/project/wazootech-wiki/), or
-[JSR](https://jsr.io/@wazoo/wiki), or download a standalone executable from
-[GitHub Releases](https://github.com/wazootech/wiki/releases).
+[npm](https://www.npmjs.com/package/@wazootech/wiki) or
+[PyPI](https://pypi.org/project/wazootech-wiki/), or download a standalone
+executable from [GitHub Releases](https://github.com/wazootech/wiki/releases).
 
 Starter templates: [wiki-templates](https://github.com/wazootech/wiki-templates)
 (monorepo with all starter templates). See
@@ -115,22 +114,25 @@ the [retired slugs](docs/wiki/wiki.md#retired-slugs) list. Full details:
 
 ### From npm
 
-Install the npm package with Node.js 18 or newer:
+Install the npm package with Node.js 22 or newer:
 
 ```bash
-npm install -g wazootech-wiki
+npm install -g @wazootech/wiki
 wiki --help
 ```
 
 The package runs the engine on your Node.js, so system Python and Deno are not
-required. It also runs on [Bun](https://bun.sh) (`bunx wazootech-wiki`).
-`npx wazootech-wiki` accepts the same commands and flags:
+required. `npx @wazootech/wiki` accepts the same commands and flags, and so do
+[Bun](https://bun.sh) and [Deno](https://deno.com):
 
 ```bash
-npx wazootech-wiki --help
-npx wazootech-wiki init
-npx wazootech-wiki -c docs/wiki.yml check
+npx @wazootech/wiki -c docs/wiki.yml check
+bunx @wazootech/wiki -c docs/wiki.yml check
+deno run -A npm:@wazootech/wiki -c docs/wiki.yml check
 ```
+
+Up to 0.7.3, the package was `wazootech-wiki` on npm and `@wazoo/wiki` on JSR.
+[Update an older install](docs/wiki/wiki_upgrade.md) once to get new versions.
 
 It ships JavaScript and WebAssembly only, so it has no platform-specific binary,
 and musl-based Linux such as Alpine works. Nothing more is downloaded on first
@@ -163,50 +165,30 @@ Deno.
 ### From source
 
 Install [Bun](https://bun.sh) 1.4.5 or newer, then run `bun install` and
-`bun run ci` (format, lint, type check, tests and a JSR publish dry run).
+`bun run ci` (format, lint, type check and tests).
 
 ## Programmatic APIs
 
 ### Embedding in TypeScript
 
-The engine is a TypeScript library. Import it and call it in process — there is
-no subprocess and no wrapper:
+The engine is a TypeScript library for Node.js, Bun and Deno. Install it with
+`npm install @wazootech/wiki`, or `deno add npm:@wazootech/wiki`, and call it in
+process — there is no subprocess and no wrapper:
 
 ```ts
-import { Wiki } from "jsr:@wazoo/wiki";
+import { Wiki } from "@wazootech/wiki";
 
 const wiki = Wiki.load("docs/wiki.yml");
-const report = await wiki.check({ strict: true });
+const report = await wiki.check(null, { strict: true });
 ```
 
 Methods cover the library surface: `check`, `lint`, `format`, `fix`, `render`,
 `build`, `export`, `link`, `query`, `graph`, `dataset`, `graphs`, `serve`,
 `edit`, `show`, `refs`, `install`, `update`, and `remove`, plus the static
 `Wiki.init` and `Wiki.load`. `mcp` and `upgrade` are CLI commands, not methods;
-the upgrade failure type `UpgradeError` is exported separately. The package is
-published on [JSR](https://jsr.io/@wazoo/wiki).
-
-### The `wazootech-wiki` npm package
-
-The npm package ships the `wiki` **command**, not a library API:
-
-```bash
-npm install -g wazootech-wiki
-```
-
-```bash
-wiki -c docs/wiki.yml check --strict
-```
-
-It runs on Node.js 18 or newer, or on Bun. npm users need neither Python nor
-Deno.
-
-There is deliberately no `Wiki` class in this package. A wrapper that spawns the
-CLI can only hand back an exit code and captured strings, where the embedded
-library returns typed results — so the TypeScript SDK that used to be published
-here was removed rather than kept as a second, weaker way to do the same work.
-TypeScript callers embed the library; callers in languages that cannot embed
-JavaScript use the command.
+the upgrade failure type `UpgradeError` is exported separately.
+`@wazootech/wiki/theme` exports the parts for
+[custom themes](docs/wiki/Deno_API_Reference.md#custom-themes).
 
 ## Local development
 
@@ -589,7 +571,7 @@ repository-specific metadata panel.
 #### GitHub Pages deployment
 
 Create `.github/workflows/deploy.yml` in your wiki repository. For the native
-Deno CLI, install Deno and run the JSR module.
+Deno CLI, install Deno and run the npm package.
 
 ```yaml
 name: Deploy Wiki to Pages
@@ -620,11 +602,11 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check the wiki
-        run: deno run -A jsr:@wazoo/wiki/cli -c docs/wiki.yml check --strict -v
+        run: deno run -A npm:@wazootech/wiki -c docs/wiki.yml check --strict -v
       - name: Lint the wiki
-        run: deno run -A jsr:@wazoo/wiki/cli -c docs/wiki.yml lint --strict -v
+        run: deno run -A npm:@wazootech/wiki -c docs/wiki.yml lint --strict -v
       - name: Build the site
-        run: deno run -A jsr:@wazoo/wiki/cli -c docs/wiki.yml build --output-dir _site --site-base-url /wiki
+        run: deno run -A npm:@wazootech/wiki -c docs/wiki.yml build --output-dir _site --site-base-url /wiki
       - uses: actions/upload-pages-artifact@v3
         with:
           path: "_site/wiki"

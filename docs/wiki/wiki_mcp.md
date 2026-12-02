@@ -89,7 +89,7 @@ Example shape:
 
 ```json
 {
-  "version": "0.7.3",
+  "version": "0.7.4",
   "config": "docs/wiki.yml",
   "inputs": ["docs/wiki"],
   "namespaces": {

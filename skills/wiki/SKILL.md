@@ -1,12 +1,12 @@
 ---
 name: wiki
 description: >-
-  Manages Wiki CLI end to end — install and verify wazootech-wiki, scaffold with wiki init,
+  Manages Wiki CLI end to end — install and verify @wazootech/wiki, scaffold with wiki init,
   audit vault hygiene (fmt, lint, check, render), enrich wikis from raw source material,
   edit pages through validated write verbs (new, set, patch, mv, rm, edit),
   plan and execute vault improvements, deploy to GitHub Pages, and keep code wikis
   (docs/) in sync with their source via Git-anchored delta sync.
-  Use whenever the user mentions wiki, Wiki CLI, wazootech-wiki, wiki init, wiki.yml, wiki.yaml, broken links,
+  Use whenever the user mentions wiki, Wiki CLI, @wazootech/wiki, wazootech-wiki, wiki init, wiki.yml, wiki.yaml, broken links,
   lint/check failures, creating, renaming, or deleting wiki pages, pre-PR wiki review, GitHub Pages for a wiki, docs drift, syncing documentation
   after source changes, or getting started with semantic markdown — even if they do not say "skill".
   Route to one workflow reference, complete that job, and stop.
@@ -14,7 +14,7 @@ description: >-
 
 # Wiki CLI Skill
 
-Procedural knowledge for coding agents working with [Wiki CLI](https://github.com/wazootech/wiki) (`wiki` command and the `wazootech-wiki` npm package). The TypeScript engine is available natively through `@wazoo/wiki` on JSR.
+Procedural knowledge for coding agents working with [Wiki CLI](https://github.com/wazootech/wiki) (`wiki` command and the `@wazootech/wiki` npm package, which is also the TypeScript library).
 
 Skills under `skills/` are agent knowledge — **not** wiki pages. Do not add `skills/` to `wiki.input`.
 
@@ -51,11 +51,11 @@ Before any wiki command:
 1. Run `bash skills/wiki/scripts/verify.sh` (or `.agents/skills/wiki/scripts/verify.sh` when vendored).
 1. Exit `0` → use the verified CLI or the verified Bun source checkout. It also prints whether the write verbs are available (`write verbs available` or `write verbs unavailable`); the latter routes structural edits to the hand-edit fallback in [references/edit.md](references/edit.md).
 1. Exit `2` (stale) → if this is the Wiki CLI repository, use the verified Bun source checkout. Otherwise, the PATH `wiki` is a stale install; upgrade only that installation (see [references/install.md](references/install.md#stale-cli)) with the user's approval.
-1. Exit `1` (missing) → read [references/install.md](references/install.md). The npm, JSR, PyPI, and standalone distributions are all published.
+1. Exit `1` (missing) → read [references/install.md](references/install.md). The npm, PyPI, and standalone distributions are all published.
 
 In the **Wiki CLI repository checkout**, when the PATH `wiki` is missing or stale, use `bun src/wiki/cli.ts` only when Bun and the source checkout are present; verify `--help` and `fmt --help` first.
 
-`npx wazootech-wiki <args>` is equivalent to `wiki <args>`. Deno-native projects can run `deno run -A jsr:@wazoo/wiki/cli <args>`.
+`npx @wazootech/wiki <args>` is equivalent to `wiki <args>`. Deno projects can run `deno run -A npm:@wazootech/wiki <args>`.
 
 ## Deterministic scripts
 

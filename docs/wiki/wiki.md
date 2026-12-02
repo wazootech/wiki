@@ -1,19 +1,19 @@
 ---
 type: schema:SoftwareApplication
 name: wiki
-softwareVersion: 0.7.3
+softwareVersion: 0.7.4
 description: Command-line interface for querying, validating, and publishing semantic markdown wikis.
 codeRepository: https://github.com/wazootech/wiki
 ---
 
 # `wiki`
 
-This page is the **documentation home** for **Wiki CLI** (`wiki`, distributed on npm as [**`wazootech-wiki`**](https://www.npmjs.com/package/wazootech-wiki)): the semantic knowledge **toolchain** for Markdown wikis — validate with [SHACL](SHACL.md) and JSON Schema, infer and query with [SPARQL](SPARQL.md), and publish static HTML. It compiles wikis into RDF and sits **beneath** note apps and LLM-assisted workflows — progressive enhancement, not a migration.
+This page is the **documentation home** for **Wiki CLI** (`wiki`, distributed on npm as [**`@wazootech/wiki`**](https://www.npmjs.com/package/@wazootech/wiki)): the semantic knowledge **toolchain** for Markdown wikis — validate with [SHACL](SHACL.md) and JSON Schema, infer and query with [SPARQL](SPARQL.md), and publish static HTML. It compiles wikis into RDF and sits **beneath** note apps and LLM-assisted workflows — progressive enhancement, not a migration.
 
-Wiki CLI is published on npm, PyPI, JSR, and GitHub Releases (standalone binaries). See [Getting Started](Getting_Started.md#install) for every channel. Install with npm or use a standalone executable:
+Wiki CLI is published on npm, PyPI, and GitHub Releases (standalone binaries). See [Getting Started](Getting_Started.md#install) for every channel. Install with npm or use a standalone executable:
 
 ```bash
-npm install -g wazootech-wiki
+npm install -g @wazootech/wiki
 wiki --help
 ```
 
@@ -22,7 +22,7 @@ wiki --help
 Install Wiki CLI and scaffold a wiki:
 
 ```bash
-npm install -g wazootech-wiki
+npm install -g @wazootech/wiki
 mkdir my-wiki && cd my-wiki
 wiki init
 wiki check

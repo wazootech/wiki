@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+## 0.7.4 — 2026-12-02
+
+The first release of the npm package `@wazootech/wiki`. It replaces
+`wazootech-wiki` on npm and `@wazoo/wiki` on JSR, which get no more versions. The
+PyPI package (`wazootech-wiki`) and the standalone binaries keep their names.
+
+### Migration
+
+- **npm and Bun:** run `npm uninstall -g wazootech-wiki`, then
+  `npm install -g @wazootech/wiki`. Both install the `wiki` command, so remove
+  the old package first.
+- **Deno:** replace `jsr:@wazoo/wiki/cli` with `npm:@wazootech/wiki`. From 0.7.3,
+  `wiki upgrade` does this for a global command.
+- **As a library:** install `@wazootech/wiki` from npm and replace
+  `jsr:@wazoo/wiki` with `@wazootech/wiki`, and `jsr:@wazoo/wiki/theme` with
+  `@wazootech/wiki/theme`. The exports are the same.
+
+### Added
+
+- The npm package now has the library (`@wazootech/wiki`) and the theme functions
+  (`@wazootech/wiki/theme`) as well as the `wiki` command.
+
+### Changed
+
+- The npm package needs Node.js 22 or newer. It was 18.
+- The query engine is `@wazootech/sparql-engine` 0.5.8 (was `@wazoo/sparql-engine`
+  0.5.6), the reasoner is `@wazootech/reasoner` 0.4.4 and the parser is
+  `@wazootech/linked-markdown` 0.1.1.
+
 ## 0.7.3 — 2026-12-02
 
 The last release under the names `@wazoo/wiki` on JSR and `wazootech-wiki` on
