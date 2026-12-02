@@ -311,14 +311,12 @@ class BundledEndToEndTest(TempDirTest):
         # gives pip advice rather than "replace the standalone binary".
         result = run_wiki("upgrade", "--yes", cwd=self.project, env=self.env)
         output = result.stdout + result.stderr
-        if "Cannot reach JSR" in output or "up to date" in output:
+        nothing_to_apply = ("Cannot reach npm", "has no release yet", "up to date")
+        if any(text in output for text in nothing_to_apply):
             self.skipTest("no update to apply, so no install target is consulted")
-        if "not published on JSR yet" in output:
-            # The deferral lists every channel; PyPI must be among them.
-            self.assertIn("pip install -U wazootech-wiki", output)
-        else:
-            self.assertIn("installed from PyPI", output)
-            self.assertNotIn("standalone wiki binary", output)
+        self.assertIn("installed from PyPI", output)
+        self.assertIn("pip install -U wazootech-wiki", output)
+        self.assertNotIn("standalone wiki binary", output)
 
 
 @unittest.skipIf(BUNDLED, "fallback wheel only")

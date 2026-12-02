@@ -110,7 +110,7 @@ test("the manifest describes each contributing file", async () => {
   await withTempDir((root) => {
     const { config } = wiki(root);
     const manifest = wikiManifest(config);
-    assertEquals(manifest.version, "0.7.2");
+    assertEquals(manifest.version, "0.7.3");
     assertEquals(manifest.files.length, 1);
     assertEquals(manifest.files[0]!.path, "wiki/page.md");
     assertEquals(manifest.files[0]!.size > 0, true);
@@ -398,7 +398,7 @@ test("the manifest orders paths by standard string order", async () => {
     // The manifest includes VERSION, so a version bump changes this hash.
     assertEquals(
       wikiFingerprint(config),
-      "3b02021e765accb0af27757850d6f23e17e63a461a7db85565acd80f6d93b734",
+      "33dbfaa21962aca2d907097a576fa9d5dd762a96269b00f49301cbdacf2fa7d5",
     );
   });
 });

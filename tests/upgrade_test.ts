@@ -11,16 +11,17 @@ import {
   type InstallTarget,
   isNpmRuntime,
   isPypiInstall,
-  JSR_METADATA_URL,
+  isWikiDenoShimText,
+  NPM_METADATA_URL,
+  npmPackageOf,
   runUpgrade,
   type UpgradeDependencies,
   type UpgradeOptions,
 } from "../src/wiki/upgrade.ts";
 
 const outdatedMetadata = {
-  scope: "wazoo",
-  name: "wiki",
-  latest: "0.1.4",
+  name: "@wazootech/wiki",
+  "dist-tags": { latest: "0.1.4" },
   versions: {
     "0.1.2": {},
     "0.1.3": {},
@@ -86,7 +87,7 @@ test("upgrade check reports an available version and returns outdated status", a
   const code = await runUpgrade(check, state.dependencies);
 
   assertEquals(code, 1);
-  assertEquals(state.fetched, [JSR_METADATA_URL]);
+  assertEquals(state.fetched, [NPM_METADATA_URL]);
   assertEquals(state.stdout, ["Update available: 0.1.2 -> 0.1.4"]);
   assertEquals(state.stderr, []);
   assertEquals(state.commands, []);
@@ -106,77 +107,50 @@ test("upgrade check is successful when already current", async () => {
   assertEquals(state.prompts, []);
 });
 
-test("metadata fallback selects the highest stable non-yanked version", async () => {
-  const state = harness({
-    fetchMetadata: () =>
-      Promise.resolve(
-        Response.json({
-          versions: {
-            "0.1.9": {},
-            "0.1.8": { yanked: true },
-            "0.2.0-beta.2": {},
-            "0.2.0-beta.10": {},
-          },
-        }),
-      ),
-    currentVersion: "0.1.2",
-  });
-  const code = await runUpgrade(check, state.dependencies);
+/** metadataOf answers with an npm package document. */
+function metadataOf(
+  latest: string | undefined,
+  versions: Record<string, object>,
+): Partial<UpgradeDependencies> {
+  const document = { "dist-tags": latest ? { latest } : {}, versions };
+  return { fetchMetadata: () => Promise.resolve(Response.json(document)) };
+}
 
-  assertEquals(code, 1);
-  assertEquals(state.stdout, ["Update available: 0.1.2 -> 0.1.9"]);
+test("the check asks npm for the package's new name", () => {
+  assertEquals(NPM_METADATA_URL, "https://registry.npmjs.org/@wazootech/wiki");
 });
 
-test("upgrade steps aside when JSR cannot answer", async () => {
+test("the latest tag decides, even when a higher version exists", async () => {
+  const state = harness(
+    metadataOf("0.1.8", { "0.1.8": {}, "0.1.9": {}, "0.2.0-beta.2": {} }),
+  );
+  assertEquals(await runUpgrade(check, state.dependencies), 1);
+  assertEquals(state.stdout, ["Update available: 0.1.2 -> 0.1.8"]);
+});
+
+test("without a usable latest tag, the highest stable version that isn't deprecated wins", async () => {
+  const versions = {
+    "0.1.9": {},
+    "0.1.10": { deprecated: "broken" },
+    "0.2.0-beta.10": {},
+  };
+  for (const latest of [undefined, "0.1.10", "0.2.0-beta.10"]) {
+    const state = harness(metadataOf(latest, versions));
+    assertEquals(await runUpgrade(check, state.dependencies), 1);
+    assertEquals(state.stdout, ["Update available: 0.1.2 -> 0.1.9"]);
+  }
+});
+
+test("upgrade steps aside when npm cannot answer", async () => {
   const network = harness({
     fetchMetadata: () => Promise.reject(new Error("offline")),
   });
   assertEquals(await runUpgrade(check, network.dependencies), 0);
-  assertStringIncludes(network.stdout[0]!, "Cannot reach JSR");
+  assertStringIncludes(network.stdout[0]!, "Cannot reach npm");
   assertStringIncludes(network.stdout[0]!, "offline");
-
-  const notPublished = harness({
-    fetchMetadata: () =>
-      Promise.resolve(new Response("not found", { status: 404 })),
-  });
-  assertEquals(await runUpgrade(check, notPublished.dependencies), 0);
-  assertStringIncludes(
-    notPublished.stdout[0]!,
-    "@wazoo/wiki is not published on JSR yet",
-  );
-  // Not a dead end: while JSR is unpublished the npm and standalone channels
-  // still work, so the message must say how to upgrade through them.
-  assertStringIncludes(notPublished.stdout[0]!, "npm update -g wazootech-wiki");
-  assertStringIncludes(
-    notPublished.stdout[0]!,
-    "https://github.com/wazootech/wiki/releases/latest",
-  );
 });
 
-test("a deferred registry never installs anything", async () => {
-  // The no-op has to stay a no-op: no install target is even resolved, so a
-  // deferred check cannot mutate the user's installation on its way out.
-  const state = harness({
-    fetchMetadata: () =>
-      Promise.resolve(new Response("not found", { status: 404 })),
-    findInstallTarget: () => {
-      throw new Error("findInstallTarget must not run when deferred");
-    },
-    runCommand: () => {
-      throw new Error("runCommand must not run when deferred");
-    },
-  });
-  assertEquals(
-    await runUpgrade(
-      { checkOnly: false, yes: true, verbose: false },
-      state.dependencies,
-    ),
-    0,
-  );
-  assertStringIncludes(state.stdout[0]!, "no version to compare against");
-});
-
-test("upgrade steps aside on non-404 JSR HTTP failures", async () => {
+test("upgrade steps aside on non-404 npm HTTP failures", async () => {
   const state = harness({
     fetchMetadata: () =>
       Promise.resolve(
@@ -191,25 +165,47 @@ test("upgrade steps aside on non-404 JSR HTTP failures", async () => {
   assertStringIncludes(state.stdout[0]!, "HTTP 503 Service Unavailable");
 });
 
-test("upgrade defers on a registered but unpublished JSR package", async () => {
-  // The live shape. The package is registered and linked to its repository,
-  // so JSR answers 200 rather than 404 and simply has no versions yet; the
-  // deferral has to key off that, not off the status code alone.
-  const state = harness({
+test("before the new package's first release, upgrade installs nothing and doesn't say up to date", async () => {
+  const notThere = {
     fetchMetadata: () =>
-      Promise.resolve(Response.json({ latest: null, versions: {} })),
+      Promise.resolve(new Response('{"error":"Not found"}', { status: 404 })),
+  };
+  // npm's placeholder, and the candidate that the package is created with.
+  // npm points `latest` at the candidate until a stable version is out.
+  const candidateOnly = metadataOf("0.7.4-rc.0", {
+    "0.0.0-stage": {},
+    "0.7.4-rc.0": {},
   });
-  assertEquals(await runUpgrade(check, state.dependencies), 0);
-  assertStringIncludes(state.stdout[0]!, "@wazoo/wiki is not published on JSR");
-  assertStringIncludes(state.stdout[0]!, "npm update -g wazootech-wiki");
+  for (const registry of [notThere, candidateOnly]) {
+    for (const options of [check, automaticUpgrade]) {
+      const state = harness({
+        ...registry,
+        currentVersion: "0.7.3",
+        findInstallTarget: () => {
+          throw new Error("findInstallTarget must not run when deferred");
+        },
+      });
+      assertEquals(await runUpgrade(options, state.dependencies), 0);
+      assertEquals(state.stdout, [
+        "New versions of Wiki are published on npm as @wazootech/wiki, which has no release yet, so there is nothing to upgrade to.",
+      ]);
+      assertEquals(state.stderr, []);
+      assertEquals(state.commands, []);
+    }
+  }
 });
 
-test("upgrade check rejects malformed JSR metadata", async () => {
-  const state = harness({
-    fetchMetadata: () => Promise.resolve(Response.json({ latest: null })),
-  });
-  assertEquals(await runUpgrade(check, state.dependencies), 1);
-  assertStringIncludes(state.stderr[0]!, "Invalid JSR package metadata");
+test("upgrade check rejects malformed npm metadata", async () => {
+  for (const metadata of [
+    { "dist-tags": {} },
+    { versions: { "0.7.4": { deprecated: "moved" } } },
+  ]) {
+    const state = harness({
+      fetchMetadata: () => Promise.resolve(Response.json(metadata)),
+    });
+    assertEquals(await runUpgrade(check, state.dependencies), 1);
+    assertStringIncludes(state.stderr[0]!, "Invalid npm package metadata");
+  }
 });
 
 test("declining the default confirmation never invokes the installer", async () => {
@@ -239,7 +235,7 @@ test("non-interactive confirmation failure fails closed", async () => {
   assertEquals(state.commands, []);
 });
 
-test("confirmation installs the exact JSR version into the existing global root", async () => {
+test("confirmation installs the exact npm version into the existing global root", async () => {
   const state = harness();
   const code = await runUpgrade(promptUpgrade, state.dependencies);
 
@@ -256,7 +252,7 @@ test("confirmation installs the exact JSR version into the existing global root"
     "wiki",
     "--root",
     "/tmp/deno",
-    "jsr:@wazoo/wiki@0.1.4/cli",
+    "npm:@wazootech/wiki@0.1.4",
   ]);
   assertEquals(state.stdout.at(-1), "Upgraded to 0.1.4.");
 });
@@ -268,6 +264,16 @@ test("--yes skips confirmation and still uses the injected command runner", asyn
   assertEquals(code, 0);
   assertEquals(state.prompts, []);
   assertEquals(state.commands.length, 1);
+});
+
+test("an install that can't be replaced is never asked to confirm", async () => {
+  const state = harness({
+    findInstallTarget: () =>
+      Promise.resolve({ kind: "standalone", path: "/tmp/wiki" }),
+  });
+  assertEquals(await runUpgrade(promptUpgrade, state.dependencies), 1);
+  assertEquals(state.prompts, []);
+  assertStringIncludes(state.stderr[0]!, "standalone wiki binary");
 });
 
 test("non-global and standalone installs are not overwritten", async () => {
@@ -292,7 +298,11 @@ test("non-global and standalone installs are not overwritten", async () => {
     if (target.kind === "non-global") {
       assertStringIncludes(
         state.stderr.join("\n"),
-        "npm update -g wazootech-wiki",
+        "npm install -g @wazootech/wiki@latest",
+      );
+      assertStringIncludes(
+        state.stderr.join("\n"),
+        "--name wiki npm:@wazootech/wiki@0.1.4",
       );
     } else {
       // A copied PyPI binary (uv tool / pipx on Windows) lands here too.
@@ -304,15 +314,72 @@ test("non-global and standalone installs are not overwritten", async () => {
   }
 });
 
-test("an npm install is told how to update through npm or Bun", async () => {
+test("an npm install under the new name is told how to update through npm or Bun", async () => {
   const state = harness({
-    findInstallTarget: () => Promise.resolve({ kind: "npm" }),
+    findInstallTarget: () =>
+      Promise.resolve({ kind: "npm", packageName: "@wazootech/wiki" }),
   });
   assertEquals(await runUpgrade(automaticUpgrade, state.dependencies), 1);
   assertEquals(state.commands, []);
   const message = state.stderr.join("\n");
-  assertStringIncludes(message, "installed from npm");
-  assertStringIncludes(message, "bun update -g wazootech-wiki");
+  assertStringIncludes(message, "installed from npm (@wazootech/wiki)");
+  assertStringIncludes(message, "npm install -g @wazootech/wiki@latest");
+  assertStringIncludes(message, "bun add -g @wazootech/wiki@latest");
+  assertFalse(message.includes("wazootech-wiki"), message);
+});
+
+test("an npm install under the old name is told to switch packages", async () => {
+  const state = harness({
+    findInstallTarget: () =>
+      Promise.resolve({ kind: "npm", packageName: "wazootech-wiki" }),
+  });
+  assertEquals(await runUpgrade(automaticUpgrade, state.dependencies), 1);
+  assertEquals(state.commands, []);
+  const message = state.stderr.join("\n");
+  assertStringIncludes(message, "wazootech-wiki is now @wazootech/wiki");
+  // npm refuses to replace the old package's `wiki` command, so order matters.
+  const remove = message.indexOf("npm uninstall -g wazootech-wiki");
+  const install = message.indexOf("npm install -g @wazootech/wiki");
+  assert(remove > 0 && remove < install, message);
+});
+
+test("npmPackageOf recognises the old name, the new name, and neither", () => {
+  const root = "file:///C:/Program%20Files/nodejs/node_modules";
+  const cases: [string, string | null][] = [
+    [`${root}/wazootech-wiki/dist/upgrade.js`, "wazootech-wiki"],
+    [`${root}/@wazootech/wiki/dist/upgrade.js`, "@wazootech/wiki"],
+    // pnpm's layout.
+    [
+      "file:///p/node_modules/.pnpm/@wazootech+wiki@0.7.4/node_modules/@wazootech/wiki/dist/upgrade.js",
+      "@wazootech/wiki",
+    ],
+    ["file:///home/a/wiki/src/wiki/upgrade.ts", null],
+    [`${root}/@wazootech/wiki/node_modules/other/index.js`, null],
+  ];
+  for (const [url, expected] of cases)
+    assertEquals(npmPackageOf(url), expected);
+});
+
+test("a global Deno command is recognised from JSR and from npm", () => {
+  const shim = (specifier: string) =>
+    `#!/bin/sh\n# generated by deno install\ndeno "run" "--allow-all" "--config" "/r/bin/.wiki/deno.json" "${specifier}" "$@"\n`;
+  for (const specifier of [
+    "jsr:@wazoo/wiki@0.7.2/cli",
+    "https://jsr.io/@wazoo/wiki/0.7.2/src/wiki/cli.ts",
+    "npm:@wazootech/wiki@0.7.4",
+    "npm:@wazootech/wiki",
+    "npm:wazootech-wiki@0.7.3",
+  ]) {
+    assert(isWikiDenoShimText(shim(specifier)), specifier);
+  }
+  for (const specifier of [
+    "npm:@wazootech/wiki-other@1.0.0",
+    "npm:@someone/wiki@1.0.0",
+    "jsr:@wazoo/wiki-other@1.0.0/cli",
+  ]) {
+    assertFalse(isWikiDenoShimText(shim(specifier)), specifier);
+  }
+  assertFalse(isWikiDenoShimText('node "npm:@wazootech/wiki@0.7.4"'));
 });
 
 test("Node and Bun are recognised as the npm runtime", () => {
@@ -341,6 +408,23 @@ test("installer failure is surfaced and returns failure", async () => {
   assertEquals(state.stdout.at(-1), "Update available: 0.1.2 -> 0.1.4");
 });
 
+test("a release Deno finds too new comes with the command that installs it", async () => {
+  const state = harness({
+    runCommand: () =>
+      Promise.resolve({
+        code: 1,
+        stdout: "",
+        stderr:
+          "error: Could not find npm package '@wazootech/wiki' matching '0.1.4'.\n\nA newer matching version was found, but it was not used because it was newer than the specified minimum dependency date of 2026-12-01.",
+      }),
+  });
+  assertEquals(await runUpgrade(automaticUpgrade, state.dependencies), 1);
+  assertStringIncludes(
+    state.stderr[1]!,
+    '--minimum-dependency-age=0 --name wiki --root "/tmp/deno" npm:@wazootech/wiki@0.1.4',
+  );
+});
+
 test("verbose mode exposes installer invocation and output", async () => {
   const state = harness({
     runCommand: () =>
@@ -357,7 +441,7 @@ test("verbose mode exposes installer invocation and output", async () => {
 
   assertEquals(code, 0);
   assertStringIncludes(state.stdout.join("\n"), "deno");
-  assertStringIncludes(state.stdout.join("\n"), "jsr:@wazoo/wiki@0.1.4/cli");
+  assertStringIncludes(state.stdout.join("\n"), "npm:@wazootech/wiki@0.1.4");
   assertStringIncludes(state.stdout.join("\n"), "installed package");
   assertStringIncludes(state.stderr.join("\n"), "installer detail");
 });
@@ -373,15 +457,6 @@ test("a PyPI-installed binary points at pip instead of being overwritten", async
   assertStringIncludes(message, "installed from PyPI");
   assertStringIncludes(message, "pip install -U wazootech-wiki");
   assertStringIncludes(message, "uv tool upgrade wazootech-wiki");
-});
-
-test("the unpublished-JSR deferral names the PyPI channel too", async () => {
-  const state = harness({
-    fetchMetadata: () =>
-      Promise.resolve(new Response("not found", { status: 404 })),
-  });
-  assertEquals(await runUpgrade(check, state.dependencies), 0);
-  assertStringIncludes(state.stdout[0]!, "pip install -U wazootech-wiki");
 });
 
 /**

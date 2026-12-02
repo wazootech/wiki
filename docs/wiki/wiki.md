@@ -1,7 +1,7 @@
 ---
 type: schema:SoftwareApplication
 name: wiki
-softwareVersion: 0.7.2
+softwareVersion: 0.7.3
 description: Command-line interface for querying, validating, and publishing semantic markdown wikis.
 codeRepository: https://github.com/wazootech/wiki
 ---
@@ -148,7 +148,7 @@ The `wiki-templates/templates/` subdirectories those names pointed at — `gener
 - **Remove** — delete a source from wiki.yml, cache, and lockfile ([wiki remove](wiki_remove.md))
 - **Auth** — whole-site server-side gate with local passwords or Cloudflare Access ([wiki auth](wiki_auth.md))
 - **Init** — scaffold `wiki.yml` ([wiki init](wiki_init.md))
-- **Upgrade** — check for Wiki CLI releases ([wiki upgrade](wiki_upgrade.md)); steps aside with exit 0 when JSR cannot answer
+- **Upgrade** — check for Wiki CLI releases ([wiki upgrade](wiki_upgrade.md)); steps aside with exit 0 when npm cannot answer
 
 ## Supported file formats
 
