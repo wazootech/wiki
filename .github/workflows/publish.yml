@@ -1,88 +1,195 @@
 name: Publish
 
-# Pushing a version tag publishes package.json's version to npm. npm accepts
-# this workflow file in this repository (trusted publishing), so there is no
-# token, and it records where the package was built.
+# Releases package.json's version when a push to main changes it: the version
+# tag, the GitHub Release, PyPI and npm, all from that commit. A push that
+# doesn't change the version publishes nothing.
 #
-# The same tag starts release.yml, which publishes the GitHub Release and the
-# PyPI package. npm is only published here.
+# npm is last, so a version that is on npm is a version that is completely
+# released. The tag is first, so a version can only come from one commit. Every
+# job skips what is already done: if one fails, use "Re-run failed jobs".
+#
+# npm and PyPI each accept one workflow file, and no token is stored. npm accepts
+# this one. PyPI accepts release.yml, so the `release` job starts that and waits.
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
 
 permissions:
   contents: read
 
-# One version at a time, so two close together can't publish out of order.
+# One version at a time. A running release is never cancelled.
 concurrency:
   group: publish
 
+# `bash` here also means pipefail.
+defaults:
+  run:
+    shell: bash
+
+env:
+  NAME: "@wazootech/wiki"
+
 jobs:
-  publish:
+  check:
+    name: Is there a version to release?
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      # npm signs in with this job's identity.
-      id-token: write
     outputs:
-      name: ${{ steps.version.outputs.name }}
-      version: ${{ steps.version.outputs.version }}
+      # Empty when there is nothing to release.
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: check
+        run: |
+          version=$(jq -r .version package.json)
+          url="https://registry.npmjs.org/$NAME/$version"
+          status=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "$url") || true
+          case "$status" in
+            200)
+              echo "::notice::$version is already released. To release, change the version (see AGENTS.md)."
+              exit 0
+              ;;
+            404) ;;
+            *)
+              echo "::error::npm answered $status for $url"
+              exit 1
+              ;;
+          esac
+          case "$version" in
+            *-*)
+              echo "::error::$version is a prerelease. Only stable versions are released from main."
+              exit 1
+              ;;
+          esac
+          # The second pattern is the commit of an annotated tag; it is listed last.
+          tagged=$(git ls-remote origin "refs/tags/v$version" "refs/tags/v$version^{}" | tail -1 | cut -f1)
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::The tag v$version is on commit $tagged, but npm does not have $version, so that release is not finished. Use \"Re-run failed jobs\" on the Publish run of that commit, or release a new version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    name: Test and pack
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: "1.x"
-      # Trusted publishing needs npm 11.5.1 or newer; Node.js 24.11.1 ships 11.6.2.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.11.1
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
-      - name: Check that the tag matches package.json
-        id: version
-        run: |
-          name=$(node -p 'require("./package.json").name')
-          version=$(node -p 'require("./package.json").version')
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::The tag is $GITHUB_REF_NAME, but package.json has $version, so the tag should be v$version."
-            exit 1
-          fi
-          echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile --ignore-scripts
+      # This also checks that pyproject.toml and the engine have the same version.
       - run: bun run ci
       - run: bun run build
       # Pack once, so the file that is checked is the file that is published.
-      - name: Pack
-        id: pack
+      - name: Pack, then check that exact file
         run: |
-          tarball=$(npm pack --silent --ignore-scripts)
-          test -f "$tarball"
-          echo "tarball=./$tarball" >> "$GITHUB_OUTPUT"
-      - name: Check the package on Node.js, Bun and Deno
-        run: bun run check:package "$TARBALL"
-        env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
-      # A prerelease (0.2.0-rc.0) goes to the `next` tag, so a plain install never
-      # gets it. A stable version names no tag: npm then uses `latest`, and refuses
-      # if that would move it to an older version. npm also refuses a version that
-      # is already published.
-      - name: Publish package
-        run: |
-          case "$VERSION" in
-            *-*) npm publish "$TARBALL" --access public --tag next ;;
-            *) npm publish "$TARBALL" --access public ;;
-          esac
-        env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
-          VERSION: ${{ steps.version.outputs.version }}
+          mkdir package
+          npm pack --silent --ignore-scripts --pack-destination package
+          bun run check:package package/*.tgz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: npm-package
+          path: package/*.tgz
+          if-no-files-found: error
+          overwrite: true
 
-  # A separate job, so "Re-run failed jobs" repeats this check without trying to
-  # publish the same version again.
+  release:
+    name: Tag, GitHub Release and PyPI
+    needs: [check, package]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      # Creates the tag.
+      contents: write
+      # Starts release.yml.
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v${{ needs.check.outputs.version }}
+    steps:
+      - name: Tag this commit
+        run: |
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          tagged=$(git ls-remote "$repository" "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -1 | cut -f1)
+          if [ -z "$tagged" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
+          elif [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG is at commit $tagged, not at $GITHUB_SHA."
+            exit 1
+          fi
+      # It runs on the tag: the `pypi` environment accepts only version tags, and
+      # the binaries and wheels then come from the tagged commit.
+      - name: Run release.yml on the tag
+        run: |
+          workflow="repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/dispatches"
+          run=""
+          # A new tag can take a moment to be found.
+          for attempt in 1 2 3 4 5; do
+            if run=$(gh api "$workflow" -H "X-GitHub-Api-Version: 2026-03-10" -f ref="$TAG" --jq .workflow_run_id); then break; fi
+            run=""
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::GitHub did not start release.yml on $TAG."
+            exit 1
+          fi
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run"
+          echo "Waiting for $url"
+          while true; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '"\(.status) \(.conclusion)"') || state="unknown"
+            case "$state" in
+              "completed success") break ;;
+              "completed "*)
+                echo "::error::$url ended with: ${state#completed }. Fix the cause, then use \"Re-run failed jobs\" on this run."
+                exit 1
+                ;;
+            esac
+            sleep 20
+          done
+
+  npm:
+    name: Publish npm
+    needs: [check, package, release]
+    runs-on: ubuntu-latest
+    permissions:
+      # npm signs in with this job's identity.
+      id-token: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      # Trusted publishing needs npm 11.5.1 or newer; Node.js 24.11.1 has 11.6.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.11.1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: npm-package
+      # Asked again, for a re-run after npm took the version but this job failed.
+      - name: Publish, unless npm has this version
+        run: |
+          url="https://registry.npmjs.org/$NAME/$VERSION"
+          status=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "$url") || true
+          case "$status" in
+            200) echo "::notice::$VERSION is already on npm." ;;
+            404) npm publish "./wazootech-wiki-$VERSION.tgz" --access public ;;
+            *)
+              echo "::error::npm answered $status for $url"
+              exit 1
+              ;;
+          esac
+
+  # A job of its own, so a re-run repeats only this check.
   check-published:
-    needs: publish
+    name: Use the published version
+    needs: [check, npm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -107,5 +214,4 @@ jobs:
           echo "::error::$NAME@$VERSION was published, but it does not install and run from npm."
           exit 1
         env:
-          NAME: ${{ needs.publish.outputs.name }}
-          VERSION: ${{ needs.publish.outputs.version }}
+          VERSION: ${{ needs.check.outputs.version }}

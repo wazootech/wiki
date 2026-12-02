@@ -103,9 +103,24 @@ The `Wiki` class is the in-process library surface. Unit tests under `tests/` ru
 
 ### Release workflow
 
-A release is cut by pushing a `v<VERSION>` tag after updating the shared version surfaces: `package.json`, `pyproject.toml`, `src/wiki/version.ts`, and `docs/wiki/wiki.md`. `tests/version_test.ts` checks their agreement. Three more places pin the version and are not generated: the `example shape` JSON in `docs/wiki/wiki_mcp.md`, and the version and manifest-fingerprint assertions in `tests/mcp_test.ts` and `tests/graph_cache_test.ts` (the manifest includes `VERSION`, so the fingerprint hash changes on every bump). Update `CHANGELOG.md`, regenerate docs SPARQL blocks with `bun src/wiki/cli.ts -c docs/wiki.yml render`, format and validate the docs wiki, then tag the version.
+To release, change the version in a pull request and merge it. Nothing else is needed: no tag, no GitHub Release and no sign-in. **Merging a new version publishes it everywhere**, so the pull request must say so. A merge that keeps the version publishes nothing.
 
-The tag starts two workflows, and each publishes different things. `.github/workflows/publish.yml` checks the packed package and publishes `@wazootech/wiki` to npm. `.github/workflows/release.yml` verifies versions, compiles the standalone binaries with Bun for all six targets, then publishes the GitHub Release assets and, through Trusted Publishing, `wazootech-wiki` to PyPI. npm and PyPI each trust their workflow by file name, so don't rename these files or move a publish between them. If one fails, re-run its failed jobs; the other is not affected. A merge to `main` publishes no package. The PyPI wheels are built from the published release assets after `SHA256SUMS` verifies them, so a wheel never ships before, or differently from, its release binary. The platform wheels upload before the binary-less fallback, so an index caught mid-upload never lists the fallback alone (#347). The PyPI job is gated on the repository variable `PYPI_PUBLISH_ENABLED=true` and on a `pypi` environment trusted by the PyPI project. Do not publish packages by hand.
+The version is in `package.json`, `pyproject.toml`, `src/wiki/version.ts`, and `docs/wiki/wiki.md`. `tests/version_test.ts` checks their agreement. Three more places pin the version and are not generated: the `example shape` JSON in `docs/wiki/wiki_mcp.md`, and the version and manifest-fingerprint assertions in `tests/mcp_test.ts` and `tests/graph_cache_test.ts` (the manifest includes `VERSION`, so the fingerprint hash changes on every bump). Update `CHANGELOG.md`, regenerate docs SPARQL blocks with `bun src/wiki/cli.ts -c docs/wiki.yml render`, then format and validate the docs wiki. Only stable versions are released from `main`; a prerelease such as `0.8.0-rc.0` makes the workflow fail.
+
+On every push to `main`, `.github/workflows/publish.yml` asks npm whether it has the version. If not, it releases that commit, in this order:
+
+1. It runs `bun run ci`, builds and packs the npm package, and checks that file on Node.js, Bun and Deno.
+2. It tags the commit `v<VERSION>`.
+3. It starts `.github/workflows/release.yml` on the tag and waits for it. That compiles the standalone binaries with Bun for all six targets, then publishes the GitHub Release and, through Trusted Publishing, `wazootech-wiki` to PyPI.
+4. It publishes `@wazootech/wiki` to npm, then installs it from there and uses it.
+
+npm is last, so `wiki upgrade`, which asks npm, never names a version that isn't out everywhere.
+
+- **If something fails,** fix the cause and use **Re-run failed jobs** on that `Publish` run. Each step skips what is already published. Until that release is finished, later pushes to `main` fail this workflow and name the commit. If the commit itself is bad, release a new version.
+- **Don't push `v*` tags, create releases or publish packages by hand.** A tag pushed by hand starts nothing, and a version whose tag is on another commit is refused.
+- **Don't rename these two files or move a publish between them.** npm accepts only `publish.yml`. PyPI accepts only `release.yml` with the `pypi` environment, which accepts only `v*` tags; that is why `release.yml` runs on the tag.
+
+The PyPI wheels are built from the published release assets after `SHA256SUMS` verifies them, so a wheel never ships before, or differently from, its release binary. The platform wheels upload before the binary-less fallback, so an index caught mid-upload never lists the fallback alone (#347). The PyPI job is skipped unless the repository variable `PYPI_PUBLISH_ENABLED` is `true`.
 
 ### Config schema changes
 

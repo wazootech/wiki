@@ -1,16 +1,18 @@
 name: Release
 
-# A version tag publishes the GitHub Release and the PyPI package. The same tag
-# starts publish.yml, which publishes the npm package. Run by hand, this only
-# builds the binaries. Keep the file name: PyPI trusts it by name.
+# Publishes the GitHub Release and the PyPI package of a version tag. publish.yml
+# makes the tag and starts this on it; pushing a tag by hand starts nothing. What
+# is already published is skipped, so this can run again on the same tag. On a
+# branch, it only builds the binaries. Keep the file name: PyPI trusts it by name.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# Two runs on one tag would publish the same files at the same time.
+concurrency:
+  group: release-${{ github.ref }}
 
 jobs:
   verify:
@@ -53,7 +55,7 @@ jobs:
 
       # The release publishes the six standalone binaries and the PyPI wheels
       # from this commit: it must not ship untested.
-      # (CI only runs on `main` pushes, so a tag push never triggers it.)
+      # (publish.yml already ran the tests, but this can also be run by hand.)
       - name: Type-check the engine
         run: bun run check
 
@@ -63,9 +65,6 @@ jobs:
   build-standalone:
     name: Build standalone (${{ matrix.slug }})
     needs: verify
-    if: >-
-      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
-      || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -123,6 +122,8 @@ jobs:
     needs: [verify, build-standalone]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download standalone artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -137,14 +138,27 @@ jobs:
           sha256sum wazootech-wiki-* > SHA256SUMS
           cat SHA256SUMS
 
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          tag_name: ${{ github.ref_name }}
-          generate_release_notes: true
-          files: |
-            release-assets/wazootech-wiki-*
-            release-assets/SHA256SUMS
+      # `gh` uploads to a draft and publishes it when every file is there, so a
+      # published release is complete. Its files are never replaced: a second
+      # build has other checksums, and PyPI may have the first one.
+      - name: Publish GitHub Release, unless it exists
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME"
+          status=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 -H "Authorization: Bearer $GH_TOKEN" "$url") || true
+          case "$status" in
+            200) echo "::notice::The GitHub Release $GITHUB_REF_NAME already exists." ;;
+            404)
+              gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+                release-assets/wazootech-wiki-* release-assets/SHA256SUMS
+              ;;
+            *)
+              echo "::error::GitHub answered $status for $url"
+              exit 1
+              ;;
+          esac
 
   publish-pypi:
     name: Publish PyPI
@@ -158,8 +172,7 @@ jobs:
     # the release does not, or ship before it.
     needs: [verify, publish-github-release]
     if: >-
-      vars.PYPI_PUBLISH_ENABLED == 'true' &&
-      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      vars.PYPI_PUBLISH_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
