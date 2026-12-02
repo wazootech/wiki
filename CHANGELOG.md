@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed
+
+- `@wazoo/sparql-engine` bumped from 0.5.1 to 0.5.6 and `@wazoo/reasoner` from
+  0.4.2 to 0.4.3. Some queries return corrected results, mainly with dates,
+  decimals, aggregates and `VALUES`, and queries that SPARQL forbids are now
+  rejected.
+
 ### Fixed
 
 - Running the JSR package on Node.js no longer aborts on Windows after commands
