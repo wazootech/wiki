@@ -4,7 +4,7 @@
  *
  * `rdflib` is three things to the Python engine, and the port needs all three:
  * a term model, a graph container, and an IO library. The reasoning spike
- * verified the first two (`@wazoo/sparql-engine`), but it writes no
+ * verified the first two (`@wazootech/sparql-engine`), but it writes no
  * serialization at all — it parses Turtle, TriG, N-Triples, and N-Quads and
  * emits nothing — and neither
  * `@zazuko/env` nor `@zazuko/env-node` provides what the plan assumed
@@ -14,7 +14,7 @@
  * | format | parse | write |
  * |---|---|---|
  * | Turtle, TriG, N-Triples, N-Quads, RDF/XML, JSON-LD (non-Turtle surfaces) | `@zazuko/env-node` | — |
- * | Turtle (` ```turtle ` blocks, `.ttl`) | `@wazoo/sparql-engine` | — |
+ * | Turtle (` ```turtle ` blocks, `.ttl`) | `@wazootech/sparql-engine` | — |
  * | N-Triples | — | this module, ported from rdflib's `NTSerializer` |
  * | N-Quads | — | this module, ported from `format.py`'s hand-rolled writer |
  * | Turtle, N3, TriG | — | `n3.js` |
@@ -37,7 +37,8 @@
  *   other writes user-facing exports.
  */
 
-import { dataFactory, parseTurtleQuads } from "@wazoo/sparql-engine";
+import { dataFactory, parseTurtleQuads } from "@wazootech/sparql-engine";
+import type { InternalDataFactory } from "@wazootech/sparql-engine/term";
 import env from "@zazuko/env-node";
 import { Readable } from "node:stream";
 import { Writer } from "n3";
@@ -61,7 +62,7 @@ export const XSD_DATETIME = `${XSD_NS}dateTime`;
 export const XSD_DATE = `${XSD_NS}date`;
 
 /** The RDF/JS data factory the whole port builds terms with. */
-export const factory = dataFactory;
+export const factory: InternalDataFactory = dataFactory;
 
 /** A node that can be a subject or object. */
 export function namedNode(iri: string): NamedNode {

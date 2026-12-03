@@ -10,8 +10,9 @@ ENV/
 env/
 .uv/
 
-# npm build output (`npm run build` / `prepack`; published to npm, not committed)
+# npm build output and `npm pack` files, not committed
 dist/
+*.tgz
 
 # Reasoning-engine spike build output (106 MB; exceeds GitHub's 100 MB file limit).
 # Rebuild with spike-reasoning/compile-runtime.ts — see spike-reasoning/DECISION.md.

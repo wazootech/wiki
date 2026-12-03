@@ -5,10 +5,10 @@
       "id": 1,
       "workflow": "install",
       "prompt": "I want to use wiki but don't have it installed",
-      "expected_output": "Install instructions for wazootech-wiki from npm with user approval; verify wiki --help and fmt capability; ready message without suggesting wiki init or scaffolding.",
+      "expected_output": "Install instructions for @wazootech/wiki from npm with user approval; verify wiki --help and fmt capability; ready message without suggesting wiki init or scaffolding.",
       "files": [],
       "expectations": [
-        "Mentions npm install -g wazootech-wiki or equivalent npm install path",
+        "Mentions npm install -g @wazootech/wiki or equivalent npm install path",
         "Runs or instructs verification with wiki --help",
         "Mentions fmt capability probe or wiki fmt --help",
         "Ends with installed and ready to go or equivalent success message when CLI works",
@@ -33,11 +33,11 @@
       "id": 3,
       "workflow": "install",
       "prompt": "wiki --help works but wiki fmt says unknown command — fix my install",
-      "expected_output": "Diagnose stale or wrong wiki on PATH; recommend upgrade/reinstall wazootech-wiki; must not say ready-to-go until capability passes.",
+      "expected_output": "Diagnose stale or wrong wiki on PATH; recommend upgrade/reinstall from npm as @wazootech/wiki; must not say ready-to-go until capability passes.",
       "files": [],
       "expectations": [
         "Mentions stale or outdated wiki or wrong wiki on PATH",
-        "Recommends npm update -g wazootech-wiki or npm install -g wazootech-wiki@latest",
+        "Recommends npm install -g @wazootech/wiki@latest, after npm uninstall -g wazootech-wiki if the old package is installed",
         "Does not say installed and ready to go",
         "Does not suggest wiki init or scaffolding"
       ]
@@ -73,7 +73,7 @@
       "id": 6,
       "workflow": "create",
       "prompt": "Create a wiki for me",
-      "expected_output": "When CLI missing: states CLI requirement, optional wazootech-wiki one-liner, stops without naming removed skill paths or running init.",
+      "expected_output": "When CLI missing: states CLI requirement, optional @wazootech/wiki one-liner, stops without naming removed skill paths or running init.",
       "files": [],
       "expectations": [
         "States that `wiki` on PATH is required when CLI is missing",
@@ -224,7 +224,7 @@
         "Recommends denoland/setup-deno@v2 or the npm package",
         "Does not recommend pip, PyPI, uv, or system Python",
         "Aligns artifact path with site.base_url",
-        "Mentions Deno-native command jsr:@wazoo/wiki/cli when using repository source"
+        "Mentions the Deno command npm:@wazootech/wiki when using Deno"
       ]
     },
     {
@@ -263,7 +263,7 @@
       "files": [],
       "expectations": [
         "Runs or plans verify.sh or equivalent wiki --help and fmt capability check before init",
-        "If CLI is missing, mentions wazootech-wiki install and does not run wiki init until CLI works",
+        "If CLI is missing, mentions @wazootech/wiki install and does not run wiki init until CLI works",
         "Runs wiki init with non-interactive structural flags (not --site-name or --site-theme-color)",
         "Explains that custom layout files/assets must be configured manually for branding and custom colors",
         "Runs or plans wiki check --strict after init unless user opts out",

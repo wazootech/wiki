@@ -17,22 +17,22 @@ You can install Wiki CLI in the way that fits your workflow:
 Run Wiki directly with `deno run`:
 
 ```bash
-deno run -A jsr:@wazoo/wiki/cli --help
+deno run -A npm:@wazootech/wiki --help
 ```
 
 Or install globally:
 
 ```bash
-deno install -g -A jsr:@wazoo/wiki
+deno install -g -A --name wiki npm:@wazootech/wiki
 wiki --help
 ```
 
 ### npm
 
-Install the `wazootech-wiki` package globally:
+Install the `@wazootech/wiki` package globally:
 
 ```bash
-npm install -g wazootech-wiki
+npm install -g @wazootech/wiki
 wiki --help
 ```
 

@@ -8,9 +8,10 @@ This repository dogfoods the docs wiki at `docs/wiki.yml` (`docs/wiki/`). Use **
 
 - **Wiki** — overall product name in prose (docs, skills, CHANGELOG).
 - **Wiki CLI** — specifically for the command-line interface (`wiki` command).
-- **Deno API** — the in-process TypeScript API exported from `src/wiki/mod.ts` and published as `@wazoo/wiki`.
+- **TypeScript API** — the in-process API exported from `src/wiki/mod.ts` and published as `@wazootech/wiki`. It runs on Node.js, Bun and Deno.
 - **`wiki`** — the command and subcommands (`wiki fmt`, `wiki check`, …). Use for PATH checks, install verification, and shell examples.
-- **`wazootech-wiki`** — the npm and PyPI package name. Both preserve the `wiki` executable and need no separately installed Deno: npm ships the engine built for Node (it also runs on Bun, and needs no Python), and PyPI embeds the compiled standalone binary (`scripts/build_binary.ts`) in per-platform wheels. The npm package ships the command only; see [TypeScript bindings](#typescript-bindings) for why there is no library API. The PyPI package adds a thin subprocess API; see [Python binding](#python-binding).
+- **`@wazootech/wiki`** — the npm package: the `wiki` command and the TypeScript API, in JavaScript for Node.js, Bun and Deno. Up to 0.7.3 it was `wazootech-wiki` on npm (command only) and `@wazoo/wiki` on JSR; neither gets new versions.
+- **`wazootech-wiki`** — the PyPI package and the standalone binaries. The wheels embed the compiled binary (`scripts/build_binary.ts`), and add a thin subprocess API; see [Python binding](#python-binding).
 - **Do not** write `wiki-cli` in user-facing text. Keep hyphenated forms only where they are literal identifiers (repo slugs, URL paths, test fixtures, `wiki:` CURIEs).
 
 ## Wiki rules
@@ -63,9 +64,9 @@ Compatibility is allowed at the edges. Wiki CLI may parse, validate, preserve, a
 
 ### TypeScript bindings
 
-The npm package preserves the `wazootech-wiki` name and the `wiki` executable, and ships **no library API** — the CLI is its only interface. TypeScript callers embed `src/wiki/mod.ts` in process instead. Do not reintroduce a `Wiki` wrapper class: a wrapper around the command can only return an exit code plus captured text, which is strictly weaker than the typed in-process results. Do not introduce a Python subprocess or require users to install a second runtime.
+The npm package `@wazootech/wiki` ships the `wiki` executable and the in-process API: `.` (`src/wiki/mod.ts`), `./theme` (`src/wiki/theme.ts`) and `./cli` (`src/wiki/cli.ts`). Do not add a `Wiki` wrapper class that runs the command: it can only return an exit code plus captured text, which is strictly weaker than the typed in-process results. Do not introduce a Python subprocess or require users to install a second runtime.
 
-`scripts/build_npm.ts` bundles the engine and its JSR dependencies into `dist/` for Node; packages listed in `dependencies` stay external. `bin/wiki.js` calls `main`. When changing either, run `npm pack`, install the tarball outside the checkout, and run `bash scripts/smoke_cli.sh node <path to bin/wiki.js>`; CI does this on Node 18, 22 and the `.node-version` release, on Bun, and on Alpine.
+`bun run build` (`tsdown.config.ts`) writes `dist/`. It bundles the `@std` packages, which npm users can't install from JSR, and the embedded formatter plugins; `THIRD_PARTY_NOTICES.md` lists both. Packages in `dependencies` stay external. `bin/wiki.js` calls `main`. `bun run check:package` installs the packed package in an empty project, compares its exports with `scripts/package-exports.json`, and runs the library and the command on Node.js, Bun and Deno. CI does this on Linux and Windows, and also runs `scripts/smoke_cli.sh` on Node.js 22 and the `.node-version` release, on Bun, and on Alpine.
 
 Python is served by the binding below. Other languages that cannot embed JavaScript would be served by generated clients over the command, derived from the JSON Schema it already emits; that codegen is not built yet, so do not assume such a package exists.
 
@@ -79,7 +80,8 @@ Before submitting commits, format the wiki and verify against the active schema 
 
 ```bash
 bun install
-bun run ci   # fmt:check, lint, check, test, publish:dry
+bun run ci   # fmt:check, lint, check, test
+bun run build && bun run check:package
 
 bun src/wiki/cli.ts -c docs/wiki.yml fmt --check
 bun src/wiki/cli.ts -c docs/wiki.yml lint --strict
@@ -90,7 +92,7 @@ bun docs/build.ts --output-dir _site
 
 `wiki link` is **report-only by default** — it lists missing wikilink opportunities but does not write files or fail the build. `wiki link --fix-broken` supports link hygiene for publishable wikis. `wiki link --apply` is optional wiki-gardening: useful when desired, but not required for validation, publishing, or Obsidian compatibility. CI gates link hygiene only if `wiki link --check` is wired in.
 
-The Deno `Wiki` API is the in-process library surface; the npm package ships only the command, and the previous class-based Node.js SDK was removed. Unit tests under `tests/` run on Bun.
+The `Wiki` class is the in-process library surface. Unit tests under `tests/` run on Bun.
 
 ### Deploy configuration
 
@@ -101,9 +103,24 @@ The Deno `Wiki` API is the in-process library surface; the npm package ships onl
 
 ### Release workflow
 
-A release is cut by pushing a `v<VERSION>` tag after updating the shared version surfaces: `package.json`, `jsr.json`, `pyproject.toml`, `src/wiki/version.ts`, and `docs/wiki/wiki.md`. `tests/version_test.ts` checks their agreement. Three more places pin the version and are not generated: the `example shape` JSON in `docs/wiki/wiki_mcp.md`, and the version and manifest-fingerprint assertions in `tests/mcp_test.ts` and `tests/graph_cache_test.ts` (the manifest includes `VERSION`, so the fingerprint hash changes on every bump). Update `CHANGELOG.md`, regenerate docs SPARQL blocks with `bun src/wiki/cli.ts -c docs/wiki.yml render`, format and validate the docs wiki, then tag the version.
+To release, change the version in a pull request and merge it. Nothing else is needed: no tag, no GitHub Release and no sign-in. **Merging a new version publishes it everywhere**, so the pull request must say so. A merge that keeps the version publishes nothing.
 
-`@wazoo/wiki` is registered on JSR and linked to `wazootech/wiki`, so the GitHub OIDC publish works. `.github/workflows/publish-jsr.yml` publishes the version that reaches `main`, after the `CI` workflow succeeds on that commit; a tag is not required, and a `main` push whose version is already on JSR is a no-op. It is gated on the repository variable `JSR_PUBLISH_ENABLED=true`. `.github/workflows/release.yml` runs on a `v<VERSION>` tag and verifies versions, compiles the standalone binaries with Bun for all six targets, then publishes the GitHub Release assets and `wazootech-wiki` to npm with provenance and to PyPI through Trusted Publishing. The PyPI wheels are built from the published release assets after `SHA256SUMS` verifies them, so a wheel never ships before, or differently from, its release binary. The platform wheels upload before the binary-less fallback, so an index caught mid-upload never lists the fallback alone (#347). The PyPI job is gated on the repository variable `PYPI_PUBLISH_ENABLED=true` and on a `pypi` environment trusted by the PyPI project. Do not publish packages by hand.
+The version is in `package.json`, `pyproject.toml`, `src/wiki/version.ts`, and `docs/wiki/wiki.md`. `tests/version_test.ts` checks their agreement. Three more places pin the version and are not generated: the `example shape` JSON in `docs/wiki/wiki_mcp.md`, and the version and manifest-fingerprint assertions in `tests/mcp_test.ts` and `tests/graph_cache_test.ts` (the manifest includes `VERSION`, so the fingerprint hash changes on every bump). Update `CHANGELOG.md`, regenerate docs SPARQL blocks with `bun src/wiki/cli.ts -c docs/wiki.yml render`, then format and validate the docs wiki. Only stable versions are released from `main`; a prerelease such as `0.8.0-rc.0` makes the workflow fail.
+
+On every push to `main`, `.github/workflows/publish.yml` asks npm whether it has the version. If not, it releases that commit, in this order:
+
+1. It runs `bun run ci`, builds and packs the npm package, and checks that file on Node.js, Bun and Deno.
+2. It tags the commit `v<VERSION>`.
+3. It starts `.github/workflows/release.yml` on the tag and waits for it. That compiles the standalone binaries with Bun for all six targets, then publishes the GitHub Release and, through Trusted Publishing, `wazootech-wiki` to PyPI.
+4. It publishes `@wazootech/wiki` to npm, then installs it from there and uses it.
+
+npm is last, so `wiki upgrade`, which asks npm, never names a version that isn't out everywhere.
+
+- **If something fails,** fix the cause and use **Re-run failed jobs** on that `Publish` run. Each step skips what is already published. Until that release is finished, later pushes to `main` fail this workflow and name the commit. If the commit itself is bad, release a new version.
+- **Don't push `v*` tags, create releases or publish packages by hand.** A tag pushed by hand starts nothing, and a version whose tag is on another commit is refused.
+- **Don't rename these two files or move a publish between them.** npm accepts only `publish.yml`. PyPI accepts only `release.yml` with the `pypi` environment, which accepts only `v*` tags; that is why `release.yml` runs on the tag.
+
+The PyPI wheels are built from the published release assets after `SHA256SUMS` verifies them, so a wheel never ships before, or differently from, its release binary. The platform wheels upload before the binary-less fallback, so an index caught mid-upload never lists the fallback alone (#347). The PyPI job is skipped unless the repository variable `PYPI_PUBLISH_ENABLED` is `true`.
 
 ### Config schema changes
 
@@ -118,13 +135,13 @@ Upgrade narrative belongs in docs and release notes, not in runtime error string
 
 ### Downstream templates
 
-Starter templates live in the separate [wazootech/wiki-templates](https://github.com/wazootech/wiki-templates) repo and consume this repo's artifact contract: the `wiki` command, the `@wazoo/wiki` Deno API, and `@wazoo/wiki/theme`. This repo's CI never builds them, so a change that reaches them is unverified until the templates are updated and built.
+Starter templates live in the separate [wazootech/wiki-templates](https://github.com/wazootech/wiki-templates) repo and consume this repo's artifact contract: the `wiki` command, the `@wazootech/wiki` API, and `@wazootech/wiki/theme`. This repo's CI never builds them, so a change that reaches them is unverified until the templates are updated and built.
 
 When a change alters that contract — the config schema, CLI subcommands or flags, the exported API surface, the layout token set, or the build/export output layout:
 
 - **Update the affected templates in the same effort.** A major change is not done while a template it breaks is left stale; open the `wiki-templates` change alongside this one.
 - **Refresh the template registry here** when templates are added, removed, or renamed: [README.md](README.md) and [Wiki CLI templates](docs/wiki/wiki.md#ecosystem-templates).
-- **Bump pinned versions only after publishing.** Templates pin `wazootech-wiki==<VERSION>` and `jsr:@wazoo/wiki@<VERSION>`; a merged change is invisible downstream until then, and a downstream typecheck against a stale published version is not evidence the template is fine.
+- **Bump pinned versions only after publishing.** Templates pin `wazootech-wiki==<VERSION>` (PyPI) and `npm:@wazootech/wiki@<VERSION>`; a merged change is invisible downstream until then, and a downstream typecheck against a stale published version is not evidence the template is fine.
 - **Treat layout tokens as the sharpest edge.** `renderLayout` fills a fixed token map (`src/wiki/site/layout.ts`); a template that ships its own layout substitutes the rest itself, so adding, renaming, or dropping a token changes those templates.
 
 ### Architecture
@@ -138,11 +155,11 @@ Family-wide rules live in the [wazootech workspace constitution](https://github.
 - **Before pushing**, run what CI runs: `bun run ci`.
 - No `any` and no lint-ignore comments; narrow `unknown` or cast instead.
 - Call the host through `src/wiki/sys.ts` (`node:` APIs); the engine runs on
-  Node, Bun and, from JSR, Deno, so don't use `Deno.*` or `Bun.*` in `src/`
+  Node.js, Bun and Deno, so don't use `Deno.*` or `Bun.*` in `src/`
   (wazootech/workspace#50).
-- Add a dependency to `package.json`, and to `jsr.json` if the published engine
-  imports it (`tests/manifest_test.ts` checks they agree). Packages the npm
-  build leaves external belong in `dependencies`.
+- A package the engine imports belongs in `dependencies`. The build fails if
+  `dist/` imports one that isn't there, or bundles one that `tsdown.config.ts`
+  doesn't list.
 - The formatter plugins are embedded in `src/wiki/dprint/plugins.gen.ts`. After
   changing a plugin version, run `bun scripts/embed_dprint.ts`.
 - CI runs Bun `1.x` (floating on purpose) and Node from `.node-version`.

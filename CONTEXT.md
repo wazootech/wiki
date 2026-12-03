@@ -1,4 +1,4 @@
-# Wiki CLI (`wazootech-wiki`)
+# Wiki CLI (`@wazootech/wiki`)
 
 Semantic knowledge **toolchain** for Markdown wikis: compile frontmatter and body into RDF, validate with SHACL and JSON Schema, infer with OWL-RL, query with SPARQL, and publish static HTML or serializations. Wiki CLI is the compiler and query engine — not the primary editor or note app. See [docs/wiki/wiki.md](docs/wiki/wiki.md) for scope, boundaries, and command reference.
 
@@ -7,7 +7,7 @@ Semantic knowledge **toolchain** for Markdown wikis: compile frontmatter and bod
 Issue [#273](https://github.com/wazootech/wiki/issues/273) superseded [#44](https://github.com/wazootech/wiki/issues/44): Wiki was cut over to a Deno/TypeScript engine over RDF/JS in PR [#317](https://github.com/wazootech/wiki/pull/317), merged 2026-10-08 as `9eedb0f`. This section is the record, replacing the standalone ADR that tracked the rewrite while it was in flight: it fixes the runtime, the dependency choices, the deferred RDF/XML output, and the transition gates.
 
 - **Deno/TypeScript is the sole runtime after cutover.** The Python engine, packaging, tests, CI/release steps, and Python docs builder are removed or replaced; the pinned Python checkout is only a local differential oracle during the cutover.
-- **Keep the npm contract.** `wazootech-wiki` keeps its `wiki` executable. It ships the engine built for Node and Bun and no library API.
+- **Keep the npm contract.** The npm package keeps its `wiki` executable. Since 0.7.4 it is `@wazootech/wiki`, and also ships the library API that JSR had ([#406](https://github.com/wazootech/wiki/issues/406)).
 - **Cutover gate status:** 21 pinned differential cases; 14 pass, 7 documented known differences, 0 pending, 0 failures. The suite compares normalized filesystem trees for mutating commands and includes an end-to-end RDF/XML ingestion fixture.
 - **Data and CLI contracts remain stable** — `wiki.yml`, `wiki.lock`, `.wiki/cache/*.nt|.nq`, `%wiki.*%` tokens, `<!-- sparql:start/end -->`, the SPARQL endpoint, supported subcommands, and exit codes are preserved. RDF/XML input remains supported; RDF/XML output is explicitly deferred and returns a clear unsupported-format error.
 
@@ -17,19 +17,19 @@ Kept for the reasoning trail. #44 decided to keep the **Python CLI as the source
 
 - **Why Python then** — `rdflib`, `pyshacl`, and `owlrl` composed a single coherent RDF/SHACL/OWL pipeline aligned with this repo’s core job.
 - **TypeScript at the edges only** — the npm package was a thin delivery wrapper (private venv + matching PyPI engine), not a second implementation.
-- **What changed** — the two hardest subsystems now ship as Deno packages in this org (`@wazoo/sparql-engine`, `@wazoo/linked-markdown`), the npm-only distribution requirement became concrete, and an engine spike settled the OWL-RL replacement empirically.
+- **What changed** — the two hardest subsystems now ship as TypeScript packages in this org (`@wazootech/sparql-engine`, `@wazootech/linked-markdown`), the npm-only distribution requirement became concrete, and an engine spike settled the OWL-RL replacement empirically.
 
 ## Architecture decision: Library-first API
 
-Superseded by the Deno/TypeScript cutover. The former Python library-first API (`Wiki`, Pydantic `AuditReport`, and symbols in `wiki.__all__`) no longer defines the public runtime contract. The current Deno API is exported from `src/wiki/mod.ts` as `@wazoo/wiki`; the npm package ships the `wiki` command and no `Wiki` class. See [Wiki Programmatic API](docs/wiki/Wiki_Programmatic_API.md).
+Superseded by the Deno/TypeScript cutover. The former Python library-first API (`Wiki`, Pydantic `AuditReport`, and symbols in `wiki.__all__`) no longer defines the public runtime contract. The current TypeScript API is exported from `src/wiki/mod.ts` as `@wazootech/wiki`. See [Wiki Programmatic API](docs/wiki/Wiki_Programmatic_API.md).
 
-## Architecture decision: Theme entrypoint (`@wazoo/wiki/theme`)
+## Architecture decision: Theme entrypoint (`@wazootech/wiki/theme`)
 
-The static-site build layer is a second public entrypoint, `@wazoo/wiki/theme` (`src/wiki/theme.ts`). It exists because the retired Python library exposed the site-build primitives (`wiki.site.*`, `wiki.assets`, `wiki.paths`, …) that downstream themes embedded, and because a compiled CLI cannot be re-composed: a theme must be a TypeScript program that imports the build surface, not a config knob or a subprocess.
+The static-site build layer is a second public entrypoint, `@wazootech/wiki/theme` (`src/wiki/theme.ts`). It exists because the retired Python library exposed the site-build primitives (`wiki.site.*`, `wiki.assets`, `wiki.paths`, …) that downstream themes embedded, and because a compiled CLI cannot be re-composed: a theme must be a TypeScript program that imports the build surface, not a config knob or a subprocess.
 
 - **Contract stays in the CLI.** `wiki build` and `wiki serve` are the supported default frontends; the entrypoint exports the same surface they use, so a theme and the default build cannot silently diverge.
-- **Not a `Wiki` wrapper.** `./theme` re-exports engine symbols only; `Wiki` and `Config` loading stay in `@wazoo/wiki`. The npm package still ships no library API.
-- **First consumer is in-repo.** `docs/build.ts` (this repository's docs site) imports only `@wazoo/wiki/theme`, so the entrypoint is dogfooded on every docs build. It is a thin theme: the page loop lives in `buildThemedSite`, and the `wiki-templates` wikipedia theme (the follow-on consumer) shares that flow instead of copying it ([#409](https://github.com/wazootech/wiki/issues/409)).
+- **Not a `Wiki` wrapper.** `./theme` re-exports engine symbols only; `Wiki` and `Config` loading stay in `@wazootech/wiki`.
+- **First consumer is in-repo.** `docs/build.ts` (this repository's docs site) imports only `@wazootech/wiki/theme`, so the entrypoint is dogfooded on every docs build. It is a thin theme: the page loop lives in `buildThemedSite`, and the `wiki-templates` wikipedia theme (the follow-on consumer) shares that flow instead of copying it ([#409](https://github.com/wazootech/wiki/issues/409)).
 
 ## Language
 

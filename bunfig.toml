@@ -1,13 +1,13 @@
 [install]
-# One-day supply-chain delay, as deno.json's minimumDependencyAge enforces.
-# First-party JSR packages are excluded so a just-published release resolves.
+# One-day supply-chain delay. Our own packages are excluded, so a release that
+# was just published resolves.
 minimumReleaseAge = 86400
 minimumReleaseAgeExcludes = [
-  "@jsr/wazoo__linked-markdown",
-  "@jsr/wazoo__reasoner",
-  "@jsr/wazoo__sparql-engine",
+  "@wazootech/linked-markdown",
+  "@wazootech/reasoner",
+  "@wazootech/sparql-engine",
 ]
 
 [install.scopes]
-# JSR packages resolve through JSR's npm compatibility layer.
+# The `@std` packages resolve through JSR's npm compatibility layer.
 "@jsr" = "https://npm.jsr.io"

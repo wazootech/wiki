@@ -72,7 +72,7 @@ bash skills/wiki/scripts/audit.sh -c path/to/wiki.yml [FILE...]
 
 ## Install workflow
 
-Detect whether `wiki` is on PATH, install **`wazootech-wiki`** when needed, verify with `wiki --help` and a **`fmt` capability probe**, and exit with a ready-to-go message. Does not suggest `wiki init` unless the user asks.
+Detect whether `wiki` is on PATH, install **`@wazootech/wiki`** when needed, verify with `wiki --help` and a **`fmt` capability probe**, and exit with a ready-to-go message. Does not suggest `wiki init` unless the user asks.
 
 See `skills/wiki/references/install.md`.
 
@@ -102,7 +102,7 @@ Align `site.base_url`, add `.github/workflows/deploy.yml` from the Deno-native t
 
 Workflow asset (embed the template in full; substitute `CONFIG_PATH`, `SITE_BASE_URL`, `ARTIFACT_PATH` only):
 
-- `skills/wiki/references/workflow-template-deno.yml` — Deno-native JSR CLI
+- `skills/wiki/references/workflow-template-deno.yml` — Deno CLI
 
 See `skills/wiki/references/deploy.md` (which includes the Deploy Alignment Checklist) and [Deploying to GitHub Pages](Deploying_to_GitHub_Pages.md).
 

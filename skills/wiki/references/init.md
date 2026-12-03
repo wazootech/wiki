@@ -1,6 +1,6 @@
 # Initialize wiki
 
-Scaffold a new [Wiki CLI](https://github.com/wazootech/wiki) project: `wiki init` (Phase A) plus a tweak step (Phase B). Requires `wiki` on PATH, installed from npm as `wazootech-wiki`; its npm package includes the Deno runtime.
+Scaffold a new [Wiki CLI](https://github.com/wazootech/wiki) project: `wiki init` (Phase A) plus a tweak step (Phase B). Requires `wiki` on PATH, installed from npm as `@wazootech/wiki`.
 
 This workflow **only** scaffolds or customizes a wiki project. When done, summarize and **stop**. If the CLI is missing, state the blocker and stop — read [install.md](install.md) only when the user wants install help.
 
@@ -21,7 +21,7 @@ wiki fmt --help
 
 If either fails:
 
-1. Say that **creating a wiki requires `wiki` on PATH** (install Wiki CLI — package **`wazootech-wiki`**).
+1. Say that **creating a wiki requires `wiki` on PATH** (install Wiki CLI — package **`@wazootech/wiki`**).
 1. If `--help` passes but `fmt` fails, note stale or shadowed `wiki` — upgrade/reinstall before init.
 1. **Do not** run `wiki init`, write scaffold files, or paste a step-by-step Python installation guide.
 1. **Stop.**

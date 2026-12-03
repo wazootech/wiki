@@ -67,16 +67,16 @@ jobs:
           deno run -A scripts/update_daily.ts
 
       - name: Format
-        run: deno run -A jsr:@wazoo/wiki fmt
+        run: deno run -A npm:@wazootech/wiki fmt
 
       - name: Lint (strict)
-        run: deno run -A jsr:@wazoo/wiki lint --strict
+        run: deno run -A npm:@wazootech/wiki lint --strict
 
       - name: Check (strict)
-        run: deno run -A jsr:@wazoo/wiki check --strict
+        run: deno run -A npm:@wazootech/wiki check --strict
 
       - name: Build
-        run: deno run -A jsr:@wazoo/wiki build
+        run: deno run -A npm:@wazootech/wiki build
 
       - name: Commit and push if changed
         run: |
@@ -91,7 +91,7 @@ jobs:
           fi
 ```
 
-Notes for dogfooding this repo: if you're running these commands against `docs/wiki.yml`, pass `-c docs/wiki.yml` (e.g. `deno run -A jsr:@wazoo/wiki -c docs/wiki.yml fmt`). GitHub Actions automatically provides `GITHUB_TOKEN` with the permissions granted to the job, so you don't need to set it explicitly.
+Notes for dogfooding this repo: if you're running these commands against `docs/wiki.yml`, pass `-c docs/wiki.yml` (e.g. `deno run -A npm:@wazootech/wiki -c docs/wiki.yml fmt`). GitHub Actions automatically provides `GITHUB_TOKEN` with the permissions granted to the job, so you don't need to set it explicitly.
 
 ### 3) Tips
 

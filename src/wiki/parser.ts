@@ -29,7 +29,7 @@ import {
   extract,
   LinkedMarkdownError,
   LMD_NO_FRONTMATTER,
-} from "@wazoo/linked-markdown";
+} from "@wazootech/linked-markdown";
 import { parse as parseToml } from "@std/toml";
 import { parse as parseYaml } from "@std/yaml";
 import { annotateScalars } from "./scalars.ts";

@@ -9,7 +9,7 @@ codeRepository: https://github.com/wazootech/linked-markdown
 
 # Linked Markdown
 
-The **Linked Markdown protocol** (specifically the `wazootech/linked-markdown` protocol implemented by `wazootech-wiki`) specifies how a directory of Markdown files with structured metadata and hyperlink connections is compiled into a semantic RDF graph.
+The **Linked Markdown protocol** (specifically the `wazootech/linked-markdown` protocol implemented by `@wazootech/wiki`) specifies how a directory of Markdown files with structured metadata and hyperlink connections is compiled into a semantic RDF graph.
 
 It bridges the gap between readable Markdown documents (Zettelkasten notes or documentation sites) and graph-based data querying, enabling validation using [SHACL](SHACL.md) and extraction using [SPARQL](SPARQL.md).
 

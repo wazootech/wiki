@@ -51,8 +51,8 @@ function removeRoot(root: string): void {
 /**
  * The internal helpers must not be reachable from the package entrypoint.
  *
- * `jsr.json` maps "." to `src/wiki/mod.ts`, and JSR treats every export of the
- * entrypoint as a semver commitment. These answer implementation questions --
+ * `package.json` maps "." to the build of `src/wiki/mod.ts`, and every export of
+ * the entrypoint is a semver commitment. These answer implementation questions --
  * how a diagnostic renders a value, whether a heading word is uppercase, how
  * two strings differ -- rather than describing the domain, so a consumer should
  * not build on them. Exporting one would make removing it later a breaking
@@ -79,7 +79,7 @@ test("the entrypoint does not export internal helpers", () => {
     assert(
       !exported.includes(name),
       `'${name}' is exported from mod.ts. These helpers are internal; ` +
-        "exporting them commits the package to them under JSR semver.",
+        "exporting them commits the package to them under semver.",
     );
   }
 });

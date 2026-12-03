@@ -27,7 +27,7 @@ wiki_help_ok() {
 }
 
 source_checkout_ready() {
-  command -v bun >/dev/null 2>&1 && [[ -f "${REPO_ROOT}/jsr.json" && -f "${REPO_ROOT}/src/wiki/cli.ts" ]] && \
+  command -v bun >/dev/null 2>&1 && [[ -f "${REPO_ROOT}/package.json" && -f "${REPO_ROOT}/src/wiki/cli.ts" ]] && \
     (cd "${REPO_ROOT}" && wiki_supports_engine bun src/wiki/cli.ts)
 }
 

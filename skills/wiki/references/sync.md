@@ -53,7 +53,7 @@ No explicit directive (or no `AGENTS.md`) means `minimal` — the default.
 the source structure changes:
 
 1. **No line numbers in wiki docs.** Symbol citations reference the symbol by
-   name, linked to its JSR doc page (root exports) or GitHub blob (deep
+   name, linked to its API documentation page (root exports) or GitHub blob (deep
    imports) — never `L<line>`. `deno doc --json` stays in the procedure as a
    *verification* tool (confirm the symbol exists and is publicly exported)
    instead of a source of citation lines.
@@ -214,7 +214,7 @@ referenced path in the wiki resolves on disk.
   a "known gap" entry for something that was fixed.
 - Keep prose edits minimal; cite exact paths and, when opted in, `L<line>`
   references.
-- **Default style**: cite symbols by name with a link (JSR doc page for root
+- **Default style**: cite symbols by name with a link (API documentation page for root
   exports, GitHub blob for deep imports); never introduce `L<line>` citations,
   number tables, or counts. When the diff added a benchmark or a test, add the
   methodology prose and link to README.md's numbers instead of duplicating
