@@ -294,7 +294,7 @@
 
     "@vocabulary/sh": ["@vocabulary/sh@1.1.6", "", { "peerDependencies": { "@rdfjs/types": "^2.0.0" } }, "sha512-8IfAQoKh57THz8LA2+n1jaY/VC2XaqMNSsJgzBKSSrj20y5PSMAawb6dMsxoLxqDIPBDs1TFRl/9CijUnwbBUA=="],
 
-    "@wazootech/linked-markdown": ["@wazootech/linked-markdown@0.1.1", "", {}, "sha512-ToVCy26FYR6+pwoP0XhMxd8ndYnZaizpd90p5teRRLLuRzd0vns0UrNPrqVHMMs0TlWN5hAvQ2nCB516uQlBCQ=="],
+    "@wazootech/linked-markdown": ["@wazootech/linked-markdown@0.1.1", "", {}, "sha512-Ga7qrsRGUZE8aCgnl2j3tcCqjwJO7kFUXMXhU6Sl+SVUpnVB8mMAnYoGq0ZTOUpuQt3f2IpDEw4kaVf22O2UTw=="],
 
     "@wazootech/reasoner": ["@wazootech/reasoner@0.4.4", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.8" } }, "sha512-bUG5zPvNMdAXCGqusUwuaG+eeo5G8hk0EAP0XZ2uc0xMAR/W3/Na+y27+zKSACo6Dh40XzKeSizIJN12TvjxTw=="],
 
