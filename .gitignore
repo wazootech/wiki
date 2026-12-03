@@ -58,3 +58,6 @@ skills-lock.json
 # Python bytecode (the PyPI binding's tests run against an installed wheel)
 __pycache__/
 *.pyc
+# Mutation tests.
+.stryker-tmp/
+reports/
