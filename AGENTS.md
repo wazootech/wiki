@@ -153,7 +153,7 @@ See [CONTEXT.md](CONTEXT.md) for domain language and [Wiki Configuration](docs/w
 Family-wide rules live in the [wazootech workspace constitution](https://github.com/wazootech/workspace/blob/main/AGENTS.md#code-health-standards); this repo's specifics:
 
 - **Before pushing**, run what CI runs: `bun run ci`.
-- `bun run mutation` finds gaps in the tests: Stryker changes the code in small ways and lists every change that no test notices. It runs each week ([`mutation.yml`](.github/workflows/mutation.yml)) and only reports. Locally, run one file, with its area from `stryker.config.mjs`: `MUTATION_AREA=pages bun run mutation --mutate src/wiki/fnmatch.ts`. Some survivors behave the same as the original, so don't write a test just to raise the score.
+- After writing tests, run `bun run mutation --mutate src/wiki/fnmatch.ts` on the source files they cover, one by one or with commas. Add `:10-40` to a path to check only those lines. Stryker changes the code in small ways and lists each change that no test noticed ("Survived"). Read that list: each one is a gap in the tests, or a change that makes no difference. Don't write a test just to raise the score, and don't run it in CI. It refuses the files that delete folders (such as `sources.ts`), because a changed copy could delete the wrong one on your machine.
 - No `any` and no lint-ignore comments; narrow `unknown` or cast instead.
 - Call the host through `src/wiki/sys.ts` (`node:` APIs); the engine runs on
   Node.js, Bun and Deno, so don't use `Deno.*` or `Bun.*` in `src/`

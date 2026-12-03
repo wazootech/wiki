@@ -1,48 +1,34 @@
 import process from "node:process";
 
-// The source gives Stryker about 23,000 changes to try, and each one runs a whole test
-// command. So this covers the code where a wrong result does most harm, split into
-// areas that each run only the tests that cover them. mutation.yml runs one job per
-// area. Left out: the command line (cli.ts), wiki.ts, the schemas, building and styling
-// a site, sources, formatting, `wiki init` and `wiki upgrade`.
-const areas = {
-  // Who may read a private site.
-  auth: { mutate: ["auth/**/*.ts"], tests: ["auth_"] },
-  // Changes to people's files.
-  edit: { mutate: ["edit.ts"], tests: ["edit_"] },
-  "edit-steps": { mutate: ["edit_ops.ts"], tests: ["edit_"] },
-  fix: {
-    mutate: ["batch.ts", "fix.ts", "link_fix.ts"],
-    tests: [
+// The tests that cover each source file in src/wiki/. Each change runs them all, so a
+// file that isn't listed, which gets every test, takes much longer.
+const suites = [
+  [["auth/"], ["auth_"]],
+  [["edit.ts", "edit_ops.ts"], ["edit_"]],
+  [
+    ["batch.ts", "fix.ts", "link_fix.ts"],
+    [
       "audit_test",
       "cli_test",
       "derived_metadata",
       "edit_graph_verbs",
       "link_engine",
     ],
-  },
-  derived: { mutate: ["derived.ts"], tests: ["derived_metadata"] },
-  // Whether a page is valid.
-  validate: {
-    mutate: [
+  ],
+  [["derived.ts"], ["derived_metadata"]],
+  [
+    [
       "audit.ts",
       "check_report.ts",
       "frontmatter_schema.ts",
       "json_schema.ts",
       "shacl.ts",
     ],
-    tests: [
-      "audit_",
-      "check_report",
-      "frontmatter_schema",
-      "json_schema",
-      "shacl",
-    ],
-  },
-  "shape-lint": { mutate: ["shape_lint.ts"], tests: ["audit_", "shape_lint"] },
-  // The data that queries, exports and other tools read.
-  graph: {
-    mutate: [
+    ["audit_", "check_report", "frontmatter_schema", "json_schema", "shacl"],
+  ],
+  [["shape_lint.ts"], ["audit_", "shape_lint"]],
+  [
+    [
       "context.ts",
       "document.ts",
       "export.ts",
@@ -53,7 +39,7 @@ const areas = {
       "rdf.ts",
       "scalars.ts",
     ],
-    tests: [
+    [
       "context",
       "document",
       "export_test",
@@ -64,15 +50,13 @@ const areas = {
       "rdf_",
       "shacl",
     ],
-  },
-  // What other programs can read and change.
-  serve: {
-    mutate: ["mcp.ts", "sparql_service.ts", "site/server.ts"],
-    tests: ["mcp", "site_server", "sparql_service"],
-  },
-  // Which pages links point to, and which pages a public site shows.
-  pages: {
-    mutate: [
+  ],
+  [
+    ["mcp.ts", "sparql_service.ts", "site/server.ts"],
+    ["mcp", "site_server", "sparql_service"],
+  ],
+  [
+    [
       "fnmatch.ts",
       "fspath.ts",
       "headings.ts",
@@ -80,9 +64,8 @@ const areas = {
       "paths.ts",
       "wiki_links.ts",
       "site/public.ts",
-      "site/publish.ts",
     ],
-    tests: [
+    [
       "config",
       "fnmatch",
       "fspath",
@@ -93,28 +76,44 @@ const areas = {
       "site_build",
       "wiki_links",
     ],
-  },
-};
+  ],
+];
 
-const area = areas[process.env.MUTATION_AREA];
-if (!area) {
+// These delete whole folders. A changed copy can delete the wrong one, and the tests run
+// on your own machine.
+const deletes =
+  /\*|\/(init_scaffold|sources|sys|wiki|site\/output_dir|site\/publish|site\/theme_build)\.ts|^(?!src\/)/;
+
+const at = process.argv.findIndex((arg) => arg === "--mutate" || arg === "-m");
+if (at === -1) {
+  throw new Error("Name the files: bun run mutation --mutate <path>");
+}
+const files = process.argv[at + 1].split(",");
+const unsafe = files.find((file) => deletes.test(file));
+if (unsafe) {
   throw new Error(
-    `Set MUTATION_AREA to one of: ${Object.keys(areas).join(", ")}`,
+    `${unsafe}: name files in src/ one by one, and none that deletes folders`,
   );
 }
+const tests = files.flatMap(
+  (file) =>
+    suites.find(([sources]) =>
+      sources.some((source) => file.startsWith(`src/wiki/${source}`)),
+    )?.[1] ?? [""],
+);
 
-const tests = area.tests.map((name) => `tests/${name}`).join(" ");
 export default {
   testRunner: "command",
-  commandRunner: { command: `bun test --bail --timeout 120000 ${tests}` },
+  commandRunner: {
+    command: `bun test --bail --timeout 120000 ${tests.map((name) => `tests/${name}`).join(" ")}`,
+  },
   coverageAnalysis: "off",
   // Bun ignores types, and the edit this would make breaks on the HTML in docs/.
   disableTypeChecks: false,
-  mutate: area.mutate.map((files) => `src/wiki/${files}`),
-  concurrency: 4,
-  // Stryker times the tests alone, then runs four at once, which is slower. With the
-  // usual limit (1.5 times), tests that were only slow counted as caught.
+  concurrency: 2,
+  // Two test runs go at once, which is slower than the one Stryker times first. With
+  // the usual limit (1.5 times), tests that were only slow counted as caught.
   timeoutFactor: 5,
-  reporters: ["clear-text", "html", "json"],
+  reporters: ["clear-text", "html"],
   thresholds: { break: null },
 };
