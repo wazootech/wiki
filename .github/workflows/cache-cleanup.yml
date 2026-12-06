@@ -1,0 +1,24 @@
+name: cache-cleanup
+
+# A pull request's caches serve only that pull request, so delete them when it
+# closes instead of letting them hold space until GitHub evicts them
+# (wazootech/wiki-theia#13).
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+
+jobs:
+  delete-pr-caches:
+    # A fork's pull request gets a read-only token, which cannot delete.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: gh cache delete --all --ref "refs/pull/$PR/merge" --succeed-on-no-caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
