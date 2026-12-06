@@ -254,6 +254,9 @@ jobs:
           name: pypi-wheel-${{ matrix.target }}
           path: dist/wheels/*.whl
           if-no-files-found: error
+          # Only pypi-tests in this run reads it; the 90-day default kept about
+          # 60 GB of wheels (wazootech/wiki-theia#13).
+          retention-days: 1
 
   pypi-tests:
     name: PyPI Package Checks (${{ matrix.os }})

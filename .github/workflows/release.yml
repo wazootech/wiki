@@ -116,6 +116,8 @@ jobs:
           name: standalone-${{ matrix.slug }}
           path: dist/standalone/wazootech-wiki-*
           if-no-files-found: error
+          # The release keeps the binaries; a week leaves room to re-run it.
+          retention-days: 7
 
   publish-github-release:
     name: Publish GitHub Release
