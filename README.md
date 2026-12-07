@@ -1,6 +1,7 @@
 # Wiki CLI
 
 [![npm version](https://img.shields.io/npm/v/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
+[![npm downloads](https://img.shields.io/npm/dm/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
 [![CI Status](https://github.com/wazootech/wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/wazootech/wiki/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/wazootech/wiki)](https://skills.sh/wazootech/wiki)
