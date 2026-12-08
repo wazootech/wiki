@@ -1,0 +1,36 @@
+// Cloudflare Workers Builds config for wiki.wazoo.dev
+// (wazootech/workspace#67).
+//
+// Static assets only: no Worker script. docs/build.ts writes the docs wiki to
+// _site/, the same directory the Pages workflow uploads. Workers Builds needs
+// this build command:
+//
+//   bun install --frozen-lockfile --ignore-scripts && bun docs/build.ts --output-dir _site
+//
+// and runs `npx wrangler preview` (open beta; needs the `previews` block below)
+// on non-production branches, so every pull request gets a preview at
+// <branch>.preview.wiki.wazoo.dev. The route below is preview-only:
+// `enabled: false` keeps production traffic off the hostname, and Cloudflare
+// manages its DNS record and certificate.
+//
+// Production: GitHub Pages still serves wiki.wazoo.dev. The cutover adds a
+// `wiki.wazoo.dev` custom-domain route here and removes the Pages workflow.
+{
+  "$schema": "https://unpkg.com/wrangler@4.112.0/config-schema.json",
+  "name": "wiki",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "_site",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {},
+  "routes": [
+    {
+      "pattern": "preview.wiki.wazoo.dev",
+      "custom_domain": true,
+      "previews_enabled": true,
+      "enabled": false,
+    },
+  ],
+}
