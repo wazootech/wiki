@@ -2,8 +2,7 @@
 // (wazootech/workspace#67).
 //
 // Static assets only: no Worker script. docs/build.ts writes the docs wiki to
-// _site/, the same directory the Pages workflow uploads. Workers Builds needs
-// this build command:
+// _site/. Workers Builds needs this build command:
 //
 //   bun install --frozen-lockfile --ignore-scripts && bun docs/build.ts --output-dir _site
 //
@@ -13,8 +12,10 @@
 // `enabled: false` keeps production traffic off the hostname, and Cloudflare
 // manages its DNS record and certificate.
 //
-// Production: GitHub Pages still serves wiki.wazoo.dev. The cutover adds a
-// `wiki.wazoo.dev` custom-domain route here and removes the Pages workflow.
+// Production: the `wiki.wazoo.dev` custom domain serves the site from this
+// Worker; GitHub Pages is retired. The build emits no 404.html, so unknown
+// paths get the Workers default 404. CI (ci.yml) runs the docs audits and the
+// site build on every pull request.
 {
   "$schema": "https://unpkg.com/wrangler@4.112.0/config-schema.json",
   "name": "wiki",
@@ -26,6 +27,10 @@
   "preview_urls": true,
   "previews": {},
   "routes": [
+    {
+      "pattern": "wiki.wazoo.dev",
+      "custom_domain": true,
+    },
     {
       "pattern": "preview.wiki.wazoo.dev",
       "custom_domain": true,

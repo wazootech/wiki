@@ -96,11 +96,10 @@ The `Wiki` class is the in-process library surface. Unit tests under `tests/` ru
 
 ### Deploy configuration
 
-- Platform: GitHub Pages, moving to Cloudflare Workers (`wrangler.jsonc`; wazootech/workspace#67)
+- Platform: Cloudflare Workers static assets (`wrangler.jsonc`), deployed by Workers Builds from `main`
 - Production URL: https://wiki.wazoo.dev
-- Deploy workflow: `.github/workflows/deploy.yml`
 - Previews: Workers Builds serves each branch at `<branch>.preview.wiki.wazoo.dev`
-- Verification: after landing docs/site changes, wait for the **Deploy Wiki to Pages** workflow and verify the production URL loads.
+- Verification: after landing docs/site changes, wait for the **Workers Builds: wiki** check on the merge commit and verify the production URL loads.
 
 ### Release workflow
 
