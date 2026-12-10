@@ -65,7 +65,7 @@
     "test": "bun test --timeout 120000 tests/"
   },
   "dependencies": {
-    "@dprint/formatter": "0.5.1",
+    "@dprint/formatter": "0.6.0",
     "@eslint/markdown": "8.0.3",
     "@rdfjs/types": "^2.0.1",
     "@wazootech/linked-markdown": "^0.1.1",
