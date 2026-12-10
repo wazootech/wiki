@@ -23,7 +23,7 @@
         "yaml": "2.9.1",
       },
       "devDependencies": {
-        "@dprint/json": "0.21.3",
+        "@dprint/json": "0.28.3",
         "@dprint/markdown": "0.20.0",
         "@dprint/typescript": "0.96.1",
         "@std/assert": "npm:@jsr/std__assert@^1.0.0",
@@ -125,7 +125,7 @@
 
     "@dprint/formatter": ["@dprint/formatter@0.5.1", "", {}, "sha512-cdZUrm0iv/FnnY3CKE2dEcVhNEzrC551aE2h2mTFwQCRBrqyARLDnb7D+3PlXTUVp3s34ftlnGOVCmhLT9DeKA=="],
 
-    "@dprint/json": ["@dprint/json@0.21.3", "", {}, "sha512-fOmRKstf4kVZunnJcrGg1SNzoU6Y11mnLR1SbHQ7PwVvOUQTTUeCtxm3oLy/56nf69kaZmrdeegWXyxnTM5WDQ=="],
+    "@dprint/json": ["@dprint/json@0.28.3", "", {}, "sha512-cUZTm9xqsJtYqmmnr+UQPb9HEEeWDBPJKGDq4Ju6ZPmIaTg3ziHROHzng/Vvun1oGTtG6aVIzXVoMQlMDyt+Sw=="],
 
     "@dprint/markdown": ["@dprint/markdown@0.20.0", "", {}, "sha512-qvynFdQZwul4Y+hoMP02QerEhM5VItb4cO8/qpQrSuQuYvDU+bIseiheVAetSpWlNPBU1JK8bQKloiCSp9lXnA=="],
 

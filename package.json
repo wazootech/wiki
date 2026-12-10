@@ -83,7 +83,7 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@dprint/json": "0.21.3",
+    "@dprint/json": "0.28.3",
     "@dprint/markdown": "0.20.0",
     "@dprint/typescript": "0.96.1",
     "@std/assert": "npm:@jsr/std__assert@^1.0.0",
