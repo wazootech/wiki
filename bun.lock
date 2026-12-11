@@ -25,7 +25,7 @@
       "devDependencies": {
         "@dprint/json": "0.21.3",
         "@dprint/markdown": "0.20.0",
-        "@dprint/typescript": "0.96.1",
+        "@dprint/typescript": "0.104.1",
         "@std/assert": "npm:@jsr/std__assert@^1.0.0",
         "@std/path": "npm:@jsr/std__path@^1.0.0",
         "@std/toml": "npm:@jsr/std__toml@^1.0.0",
@@ -129,7 +129,7 @@
 
     "@dprint/markdown": ["@dprint/markdown@0.20.0", "", {}, "sha512-qvynFdQZwul4Y+hoMP02QerEhM5VItb4cO8/qpQrSuQuYvDU+bIseiheVAetSpWlNPBU1JK8bQKloiCSp9lXnA=="],
 
-    "@dprint/typescript": ["@dprint/typescript@0.96.1", "", {}, "sha512-mz/nINSFQh1R5i2Qy90SWOCCK4SgNGRkNhCZba7LYmUkE4Zi8/45p8l8pqc9yN1fb4XY5Muhrzdh5Q3jFsYimw=="],
+    "@dprint/typescript": ["@dprint/typescript@0.104.1", "", {}, "sha512-pDdlFopDB1pyBzttTXDMus1uDP07LHASOJDHnO635pLrZl8uCstejW9iAMqulVARKonyGmc6X2Hjb4ONufMDWQ=="],
 
     "@eslint-community/eslint-utils": ["@eslint-community/eslint-utils@4.10.1", "", { "dependencies": { "eslint-visitor-keys": "^3.4.3" }, "peerDependencies": { "eslint": "^6.0.0 || ^7.0.0 || >=8.0.0" } }, "sha512-cuadcxVFE8sDK6iWJbs8Sn0av2Nrh2QSGQhVlBW9AaAHqHwjWsZHT8LJ4hFGPh7ASBV2deFdM7H/DPjulmh8rg=="],
 
