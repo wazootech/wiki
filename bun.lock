@@ -24,7 +24,7 @@
       },
       "devDependencies": {
         "@dprint/json": "0.21.3",
-        "@dprint/markdown": "0.20.0",
+        "@dprint/markdown": "0.31.0",
         "@dprint/typescript": "0.96.1",
         "@std/assert": "npm:@jsr/std__assert@^1.0.0",
         "@std/path": "npm:@jsr/std__path@^1.0.0",
@@ -127,7 +127,7 @@
 
     "@dprint/json": ["@dprint/json@0.21.3", "", {}, "sha512-fOmRKstf4kVZunnJcrGg1SNzoU6Y11mnLR1SbHQ7PwVvOUQTTUeCtxm3oLy/56nf69kaZmrdeegWXyxnTM5WDQ=="],
 
-    "@dprint/markdown": ["@dprint/markdown@0.20.0", "", {}, "sha512-qvynFdQZwul4Y+hoMP02QerEhM5VItb4cO8/qpQrSuQuYvDU+bIseiheVAetSpWlNPBU1JK8bQKloiCSp9lXnA=="],
+    "@dprint/markdown": ["@dprint/markdown@0.31.0", "", {}, "sha512-V1YQxnqqiLKCIE2JgkxaIM7GlEujICz5cxnv9HBl4CspFgJXvUkE1tG51Xaz8DTFNgFaN7bOUNOTKbNHkjYelQ=="],
 
     "@dprint/typescript": ["@dprint/typescript@0.96.1", "", {}, "sha512-mz/nINSFQh1R5i2Qy90SWOCCK4SgNGRkNhCZba7LYmUkE4Zi8/45p8l8pqc9yN1fb4XY5Muhrzdh5Q3jFsYimw=="],
 
