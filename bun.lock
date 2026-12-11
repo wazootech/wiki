@@ -35,7 +35,7 @@
         "@types/markdown-it": "^14",
         "@types/n3": "^1.26.6",
         "@types/node": "^24.0.0",
-        "dprint-plugin-yaml": "0.5.0",
+        "dprint-plugin-yaml": "0.6.0",
         "lax-css": "0.3.0",
         "lax-markup": "0.3.2",
         "oxlint": "1.97.0",
@@ -535,7 +535,7 @@
 
     "diff-match-patch": ["diff-match-patch@1.0.5", "", {}, "sha512-IayShXAgj/QMXgB0IWmKx+rOPuGMhqm5w6jvFxmVenXKIzRqTAAsbBPT3kWQeGANj3jGgvcvv4yK6SxqYmikgw=="],
 
-    "dprint-plugin-yaml": ["dprint-plugin-yaml@0.5.0", "", {}, "sha512-ZocMPCbIa2qO8r0jyN1wnRjXAtKwwPMmEFXHOKfTmrecZPopUzTDFg8uUPOSvjJdWYrlpmFfOAw4FFcyI7px0g=="],
+    "dprint-plugin-yaml": ["dprint-plugin-yaml@0.6.0", "", {}, "sha512-jFCM6LxutTjfiSR7BtDhbZA2OvuqYY9xksULg0vdu0nZV1hiaupvRfJHGZSiQS9aLmqMNc+5WcHpOBSwxCK7qQ=="],
 
     "dts-resolver": ["dts-resolver@3.0.0", "", { "peerDependencies": { "oxc-resolver": ">=11.0.0" }, "optionalPeers": ["oxc-resolver"] }, "sha512-1T1f+z+4tl9XD+m+0HBgWoL/nm0bOIffyWaUuUSBlFg/86IWvfx+wjNaO/ybU0AJzG9/Mi5hBUgGV6zCmWEN7Q=="],
 
