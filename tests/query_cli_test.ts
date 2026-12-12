@@ -25,13 +25,16 @@ test("query CLI handles JSON output, output files, and --jq", async () => {
   try {
     const wiki = `${root}/wiki`;
     sys.mkdirSync(wiki);
-    sys.writeTextFileSync(`${root}/wiki.yml`, "wiki:\n  input: [wiki]\n");
+    sys.writeTextFileSync(
+      `${root}/wiki.yml`,
+      "wiki:\n  input: [wiki]\ngraph:\n  context:\n    people: https://schema.org/\n    'display name': https://example.org/\n    malformed: 'not an IRI'\n",
+    );
     sys.writeTextFileSync(
       `${wiki}/Ada.md`,
-      "---\ntype: schema:Person\nname: Ada\n---\n# Ada\n",
+      "---\ntype: schema:Person\npeople:name: Ada\n---\n# Ada\n",
     );
     const query =
-      "SELECT ?name WHERE { ?person a <https://schema.org/Person> ; <https://schema.org/name> ?name }";
+      "SELECT ?name WHERE { ?person a schema:Person ; people:name ?name }";
     const outputPath = `${root}/results.json`;
     const output = await runQueryCli(
       [
@@ -39,6 +42,7 @@ test("query CLI handles JSON output, output files, and --jq", async () => {
         "wiki.yml",
         "query",
         "--no-inference",
+        "--cache",
         query,
         "--format",
         "json",
@@ -58,6 +62,7 @@ test("query CLI handles JSON output, output files, and --jq", async () => {
         "wiki.yml",
         "query",
         "--no-inference",
+        "--cache",
         "--jq",
         "results.bindings[].name.value",
         query,
@@ -66,6 +71,21 @@ test("query CLI handles JSON output, output files, and --jq", async () => {
     );
     assertEquals(filtered.code, 0, filtered.stderr);
     assertEquals(filtered.stdout, "Ada\n");
+
+    const overridden = await runQueryCli(
+      [
+        "-c",
+        "wiki.yml",
+        "query",
+        "--no-inference",
+        "--jq",
+        "results.bindings[].iri.value",
+        "PREFIX people: <https://override.example/> SELECT (people:name AS ?iri) WHERE {}",
+      ],
+      root,
+    );
+    assertEquals(overridden.code, 0, overridden.stderr);
+    assertEquals(overridden.stdout, "https://override.example/name\n");
 
     const filteredEmpty = await runQueryCli(
       [
