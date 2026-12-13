@@ -216,8 +216,7 @@ test("MCP factory exposes typed tools/resources and validates request errors", a
       params: {
         name: "query_sparql",
         arguments: {
-          query:
-            "SELECT ?given WHERE { ?s <https://schema.org/givenName> ?given }",
+          query: "SELECT ?given WHERE { ?s schema:givenName ?given }",
           inference: false,
         },
       },

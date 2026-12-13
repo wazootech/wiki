@@ -69,9 +69,7 @@ import {
   findLinkOpportunities,
 } from "./link_suggest.ts";
 import { formatInternalLink } from "./links.ts";
-import { type QueryFormat, runQuery } from "./format.ts";
-import { resolvePath } from "./jqfilter.ts";
-import { describeText } from "./describe.ts";
+import { type QueryOptions, queryWiki } from "./wiki_query.ts";
 import type { RdfDataset, RdfGraph } from "./rdf.ts";
 import {
   install as installSources,
@@ -105,21 +103,13 @@ import type {
 import type { Lockfile } from "./schemas/sources.ts";
 
 export { usesNamedGraphs } from "./graph.ts";
+export type { QueryOptions } from "./wiki_query.ts";
 
 /** Options shared by the graph accessors. */
 export interface GraphOptions {
   readonly infer?: boolean;
   readonly reload?: boolean;
   readonly diskCache?: boolean;
-}
-
-export interface QueryOptions {
-  readonly format?: QueryFormat;
-  readonly noInference?: boolean;
-  readonly reload?: boolean;
-  readonly cache?: boolean;
-  readonly jq?: string | null;
-  readonly pretty?: boolean;
 }
 
 export interface RenderOptions {
@@ -407,27 +397,8 @@ export class Wiki {
     return new DocumentBatch(this.config, files ?? null).format(options);
   }
 
-  async query(
-    sparqlQuery: string,
-    options: QueryOptions = {},
-  ): Promise<string> {
-    const graph = await loadQueryGraph(this.config, sparqlQuery, {
-      infer: !(options.noInference ?? false),
-      reload: options.reload ?? false,
-      diskCache: options.cache ?? false,
-    });
-    const result = await runQuery(graph, sparqlQuery, {
-      format:
-        options.jq !== undefined && options.jq !== null
-          ? "json"
-          : (options.format ?? "table"),
-      baseIri: this.config.base_iri,
-      pretty: options.pretty ?? false,
-    });
-    if (options.jq === undefined || options.jq === null) return result;
-    return resolvePath(JSON.parse(result), options.jq)
-      .map(describeText)
-      .join("\n");
+  query(sparqlQuery: string, options: QueryOptions = {}): Promise<string> {
+    return queryWiki(this.config, sparqlQuery, options);
   }
 
   async render(

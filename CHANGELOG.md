@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- SPARQL queries through `wiki query`, the TypeScript API, MCP, and the HTTP
+  endpoint use the wiki's configured prefixes by default. A query can override
+  them with its own `PREFIX` declarations.
+
 ## 0.7.4 — 2026-12-02
 
 The first release of the npm package `@wazootech/wiki`. It replaces
