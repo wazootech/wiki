@@ -27,7 +27,7 @@ The relevant Wiki CLI anchors are:
 - `src/wiki/graph.ts` recursively converts mappings to blank nodes, absolute HTTP values to URI objects, known CURIEs to URI objects, and unknown CURIE-like values to literals.
 - `src/wiki/graph.ts` skips only `id`, `type`, and `@type` as structural keys, then passes every other frontmatter field through to RDF.
 - `src/wiki/context.ts` provides `schema`, `dcterms`, `foaf`, `dc`, and `wazoo` bindings, but a binding alone does not map an unprefixed OKF key to a different predicate.
-- `src/wiki/export.ts` (`EXPORT_FORMATS`) implements the current export surface: `dict`, `json-ld`, Turtle, XML, N3, N-Triples, TriG, and N-Quads.
+- `src/wiki/export.ts` (`EXPORT_FORMATS`) implements the current export surface: `json`, `json-ld`, Turtle, XML, N3, N-Triples, TriG, and N-Quads.
 - `docs/wiki.yml:16-34` sets `@vocab` to `https://schema.org/`, configures `schema:articleBody`, and does not define `raw:` or `memory:` prefixes.
 
 A direct export probe using the proposed fields confirmed the current behavior: `sources`, `generated`, `verified`, `status`, `stale_after`, and `okf_version` become `schema:*` predicates under this wiki configuration; nested mappings become blank nodes; `stale_after` becomes an `xsd:dateTime` literal; and an unknown value such as `raw:calendar/abc` remains a literal rather than becoming a URI.

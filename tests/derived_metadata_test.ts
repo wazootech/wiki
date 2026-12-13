@@ -737,9 +737,9 @@ function exportWiki(): string {
 test("wiki export includes derived values; explicit keys stay as written", async () => {
   const root = exportWiki();
   try {
-    const dict = await runCli(root, ["export", "wiki/Page.md"]);
-    assertEquals(dict.code, 0, dict.stderr);
-    const page = JSON.parse(dict.stdout).rdf;
+    const defaultExport = await runCli(root, ["export", "wiki/Page.md"]);
+    assertEquals(defaultExport.code, 0, defaultExport.stderr);
+    const page = JSON.parse(defaultExport.stdout).rdf;
     assertEquals(page["schema:headline"], "Page Title");
     assertEquals(page["schema:dateCreated"], "2026-02-03T04:05:06Z");
     assertEquals(page["schema:dateModified"], "2026-02-03T04:05:06Z");

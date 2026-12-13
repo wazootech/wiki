@@ -4,6 +4,7 @@ import { join } from "@std/path";
 import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
 
 import {
+  EXPORT_FORMATS,
   normalizeExportFormat,
   normalizeExportMode,
 } from "../src/wiki/export.ts";
@@ -34,6 +35,19 @@ function setup() {
 function cleanup(root: string): void {
   sys.removeSync(root, { recursive: true });
 }
+
+test("export uses json as the sole canonical frontmatter format", () => {
+  assertEquals(
+    EXPORT_FORMATS.filter((name) =>
+      ["dict", "json", "application/json"].includes(name),
+    ),
+    ["json"],
+  );
+  for (const name of ["json", " application/JSON ", "dict"]) {
+    assertEquals(normalizeExportFormat(name), "json");
+  }
+  assertEquals(normalizeExportFormat("application/ld+json"), "json-ld");
+});
 
 test("export normalizes format aliases and defaults unknown API modes to expanded", () => {
   assertEquals(normalizeExportFormat("TURTLE"), "turtle");
@@ -72,7 +86,7 @@ test("export does not treat SPARQL results XML as RDF/XML", () => {
   assertEquals(normalizeExportFormat("application/rdf+xml"), "xml");
 });
 
-test("export emits per-document dictionaries and expanded JSON-LD", async () => {
+test("export emits per-document JSON records and expanded JSON-LD", async () => {
   const { root, ada, wiki } = setup();
   try {
     const all = await wiki.export();

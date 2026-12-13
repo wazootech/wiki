@@ -667,19 +667,19 @@ wiki init --git
 
 ### `export`
 
-Compile and export parsed **Frontmatter** blocks of documents in a supported RDF
-format.
+Export parsed **frontmatter** as JSON by default, or serialize the derived RDF
+graph in a supported format.
 
 When run without a file argument, exports all documents in the wiki directory.
 
-**Note:** `dict` and `json-ld` outputs are wrapped with `name` and `rdf`.
+**Note:** `json` and `json-ld` outputs are wrapped with `name` and `rdf`.
 Supported serialized output formats are `turtle`, `n3`, `nt`, `trig`, and
 `nquads`. RDF/XML input remains supported for `.rdf` and `.xml` files; RDF/XML
 output is deferred, and `-f xml` fails clearly rather than substituting another
 format.
 
 ```bash
-# Export parsed frontmatter of the entire wiki as dict (default)
+# Export parsed frontmatter of the entire wiki as JSON (default)
 wiki export
 
 # Export a single file
@@ -698,10 +698,9 @@ wiki export wiki/rdf.md -f turtle
 wiki export -f json-ld -o wiki-export.json
 ```
 
-The `--format` choices are `dict`, `json-ld`, `turtle`, `n3`, `nt`, `trig`, and
-`nquads`. RDF/XML parsing remains supported for input `.rdf` and `.xml` files.
-RDF/XML output is deferred from the Deno cutover; `-f xml` returns a clear
-unsupported-format error.
+The `--format` choices are `json`, `json-ld`, `turtle`, `n3`, `nt`, `trig`, and
+`nquads`. Use `application/json` as an alias for `json`. The legacy `dict` alias
+is deprecated and remains available for one release cycle.
 
 ### `file`
 

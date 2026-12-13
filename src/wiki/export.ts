@@ -22,19 +22,15 @@ import {
   UnsupportedFormatError,
 } from "./rdf.ts";
 import type { ExportResult } from "./schemas/reports.ts";
+import {
+  DEFAULT_EXPORT_FORMAT,
+  EXPORT_FORMATS,
+  type ExportFormat,
+  FORMAT_ALIASES,
+  RAW_FORMATS,
+} from "./export_formats.ts";
 
-export const EXPORT_FORMATS = [
-  "dict",
-  "json-ld",
-  "turtle",
-  "xml",
-  "n3",
-  "nt",
-  "trig",
-  "nquads",
-] as const;
-
-export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+export { EXPORT_FORMATS, type ExportFormat } from "./export_formats.ts";
 export type ExportMode = "expanded" | "compacted";
 
 export interface ExportOptions {
@@ -42,63 +38,12 @@ export interface ExportOptions {
   readonly mode?: string;
 }
 
-const RAW_FORMATS = new Set<ExportFormat>([
-  "turtle",
-  "xml",
-  "n3",
-  "nt",
-  "trig",
-  "nquads",
-]);
-
-/**
- * Media types and shorthand that name an {@link ExportFormat}.
- *
- * `application/sparql-results+xml` is deliberately absent. It serializes a
- * SPARQL *result set*, not an RDF graph, so it is not an alias for RDF/XML
- * even though both are `+xml`. `sparql_service.ts` serves result sets as
- * `application/sparql-results+json` only. Aliasing it here would route a
- * result-set request to the RDF/XML serializer and report the deferred-writer
- * error, which describes the wrong problem. Left unmapped, it fails as an
- * unknown export format, which is actionable.
- */
-const FORMAT_ALIASES: Readonly<Record<string, ExportFormat>> = Object.assign(
-  // A null prototype, so a format literally named `constructor` or `toString`
-  // resolves to nothing instead of inheriting `Object.prototype` members. The
-  // lookup below is fed a raw user-supplied string, so the inherited members
-  // were reachable as bogus exports.
-  Object.create(null) as Record<string, ExportFormat>,
-  {
-    "application/ld+json": "json-ld",
-    "application/n-quads": "nquads",
-    "application/n-triples": "nt",
-    "application/rdf+xml": "xml",
-    "rdf+xml": "xml",
-    "rdf/xml": "xml",
-    "application/trig": "trig",
-    "application/x-turtle": "turtle",
-    jsonld: "json-ld",
-    "n-quads": "nquads",
-    "n-triples": "nt",
-    nq: "nquads",
-    ntriples: "nt",
-    rdf: "xml",
-    "text/n3": "n3",
-    "text/turtle": "turtle",
-    tt: "turtle",
-    ttl: "turtle",
-  } as const,
-);
-
 export function normalizeExportFormat(format: string): ExportFormat {
   const raw = format.trim().toLowerCase();
   const canonical = Object.hasOwn(FORMAT_ALIASES, raw)
     ? FORMAT_ALIASES[raw]!
     : raw;
-  if (
-    canonical === "dict" ||
-    EXPORT_FORMATS.includes(canonical as ExportFormat)
-  ) {
+  if (EXPORT_FORMATS.includes(canonical as ExportFormat)) {
     return canonical as ExportFormat;
   }
   try {
@@ -125,9 +70,8 @@ function compactedJsonLdContext(config: Config): Record<string, string> {
  * One document, serialized with the metadata the graph derives (wiki#318).
  *
  * The RDF formats compile through {@link frontmatterToGraph} with the derived
- * values, so they match the wiki graph. `dict` is the data dict with each
- * derived value the graph would add appended under its `schema:` key; a key
- * the frontmatter already sets is left exactly as written.
+ * values, so they match the wiki graph. JSON keeps the frontmatter record and
+ * adds derived values under their `schema:` keys only when missing.
  */
 async function serializeDocument(
   data: Record<string, unknown>,
@@ -137,7 +81,7 @@ async function serializeDocument(
   mode: ExportMode,
   derived: DerivedMetadata,
 ): Promise<unknown> {
-  if (format === "dict") {
+  if (format === "json") {
     const record: Record<string, unknown> = { ...data };
     for (const addition of derivedAdditions(data, derived, config)) {
       record[addition.key] = addition.value;
@@ -192,7 +136,7 @@ export async function exportFrontmatter(
   files: readonly string[] | null = null,
   options: ExportOptions = {},
 ): Promise<ExportResult> {
-  const format = normalizeExportFormat(options.format ?? "dict");
+  const format = normalizeExportFormat(options.format ?? DEFAULT_EXPORT_FORMAT);
   const mode = normalizeExportMode(options.mode ?? "expanded");
   const selected =
     files && files.length > 0
