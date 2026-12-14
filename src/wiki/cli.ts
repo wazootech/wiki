@@ -804,6 +804,9 @@ async function parseExportCommandArgs(
 
   try {
     const { normalizeExportFormat } = await import("./export.ts");
+    if (format.trim().toLowerCase() === "dict") {
+      console.error("wiki export: 'dict' is deprecated, use 'json' instead");
+    }
     return { files, output, format: normalizeExportFormat(format), mode };
   } catch (error) {
     return usageError(`Error: ${errorText(error)}`);

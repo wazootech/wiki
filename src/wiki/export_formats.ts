@@ -1,5 +1,7 @@
+/** DEFAULT_EXPORT_FORMAT selects the format when the caller omits it. */
 export const DEFAULT_EXPORT_FORMAT = "json";
 
+/** EXPORT_FORMATS lists canonical names for help and validation. */
 export const EXPORT_FORMATS = [
   DEFAULT_EXPORT_FORMAT,
   "json-ld",
@@ -11,7 +13,10 @@ export const EXPORT_FORMATS = [
   "nquads",
 ] as const;
 
+/** ExportFormat is a canonical format name after alias resolution. */
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+/** RAW_FORMATS identifies formats that emit unwrapped RDF for a single file. */
 export const RAW_FORMATS = new Set<ExportFormat>([
   "turtle",
   "xml",
@@ -22,7 +27,7 @@ export const RAW_FORMATS = new Set<ExportFormat>([
 ]);
 
 /**
- * Media types and shorthand that name an {@link ExportFormat}.
+ * FORMAT_ALIASES maps media types and shorthand to canonical export names.
  *
  * `application/sparql-results+xml` is deliberately absent. It serializes a
  * SPARQL *result set*, not an RDF graph, so it is not an alias for RDF/XML
@@ -63,6 +68,7 @@ export const FORMAT_ALIASES: Readonly<Record<string, ExportFormat>> =
     } as const,
   );
 
+/** exportHelp returns the usage text for wiki export. */
 export function exportHelp(): string {
   const formats = EXPORT_FORMATS.map((name) => {
     if (name === DEFAULT_EXPORT_FORMAT) return `${name} (default)`;

@@ -699,8 +699,8 @@ wiki export -f json-ld -o wiki-export.json
 ```
 
 The `--format` choices are `json`, `json-ld`, `turtle`, `n3`, `nt`, `trig`, and
-`nquads`. Use `application/json` as an alias for `json`. The legacy `dict` alias
-is deprecated and remains available for one release cycle.
+`nquads`. Use `application/json` as an alias for `json`. For one release cycle,
+the CLI still accepts `-f dict` and warns on stderr. Switch to `-f json`.
 
 ### `file`
 

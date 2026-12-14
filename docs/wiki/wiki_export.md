@@ -29,7 +29,7 @@ wiki export wiki/Page.md --mode compacted -f json-ld
 
 RDF/XML **input** is supported for `.rdf` and `.xml` files under `wiki.input`. RDF/XML **output** is deferred from the Deno cutover: `-f xml` is rejected with a clear unsupported-format error and never falls back to another format.
 
-Use `json` (or `application/json`) for the parsed frontmatter record. Use `json-ld` for the RDF graph serialized as JSON-LD. The old `dict` spelling is a deprecated alias for `json` for one release cycle.
+Use `json` (or `application/json`) for the parsed frontmatter record. Use `json-ld` for the RDF graph serialized as JSON-LD. For one release cycle, the CLI still accepts `-f dict` and warns on stderr. Switch to `-f json` to keep the same output without the warning.
 
 ## Output shape
 

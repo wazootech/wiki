@@ -46,6 +46,7 @@ test("export CLI writes JSON, raw RDF, and explicitly rejects deferred RDF/XML",
       root,
     );
     assertEquals(defaultExport.code, 0);
+    assertEquals(defaultExport.stderr, "");
     const payload = JSON.parse(defaultExport.stdout) as {
       name: string;
       rdf: { name: string };
@@ -53,13 +54,26 @@ test("export CLI writes JSON, raw RDF, and explicitly rejects deferred RDF/XML",
     assertEquals(payload.name, "Ada.md");
     assertEquals(payload.rdf.name, "Ada");
 
-    for (const format of ["json", "application/json", "dict"]) {
+    for (const format of ["json", "application/json"]) {
       const result = await runExportCli(
         ["-c", config, "export", "-f", format, ada],
         root,
       );
       assertEquals(result, defaultExport);
     }
+    for (const args of [["-f", "dict"], ["--format= DICT "]]) {
+      const result = await runExportCli(
+        ["-c", config, "export", ...args, ada],
+        root,
+      );
+      assertEquals(result.code, 0);
+      assertEquals(result.stdout, defaultExport.stdout);
+      assertEquals(
+        result.stderr.trim(),
+        "wiki export: 'dict' is deprecated, use 'json' instead",
+      );
+    }
+
     const help = await runExportCli(["-c", config, "export", "--help"], root);
     assertEquals(help.code, 0);
     assertStringIncludes(help.stdout, "json (default)");
