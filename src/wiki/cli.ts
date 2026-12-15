@@ -24,6 +24,7 @@
  * through text-mode stdout, while `console.error` writes `\n`. The migration
  * targets normalised output, not byte parity — see CONTEXT.md.
  */
+import { DEFAULT_EXPORT_FORMAT, exportHelp } from "./export_formats.ts";
 import * as sys from "./sys.ts";
 import { pathExists } from "./fspath.ts";
 import { basename } from "@std/path";
@@ -730,7 +731,7 @@ async function parseExportCommandArgs(
 ): Promise<ParsedExportCommand | number> {
   const files: string[] = [];
   let output: string | null = null;
-  let format = "dict";
+  let format: string = DEFAULT_EXPORT_FORMAT;
   let mode: "expanded" | "compacted" = "expanded";
   let optionsEnded = false;
 
@@ -747,15 +748,7 @@ async function parseExportCommandArgs(
     } else if (token === "--") {
       optionsEnded = true;
     } else if (token === "--help" || token === "-h") {
-      console.log(
-        "Usage: wiki export [OPTIONS] [FILES]...\n\n" +
-          "Export document frontmatter, with the values the graph derives,\n" +
-          "as RDF or JSON-LD.\n\n" +
-          "Options:\n" +
-          "  -o, --output PATH   File to write serialized RDF output\n" +
-          "  -f, --format FORMAT dict, json-ld, turtle, xml (deferred), n3, nt, trig, nquads\n" +
-          "      --mode MODE     expanded or compacted JSON-LD",
-      );
+      console.log(exportHelp());
       return EXIT_OK;
     } else if (token === "-f" || token === "--format") {
       const value = args[index + 1];
@@ -811,6 +804,9 @@ async function parseExportCommandArgs(
 
   try {
     const { normalizeExportFormat } = await import("./export.ts");
+    if (format.trim().toLowerCase() === "dict") {
+      console.error("wiki export: 'dict' is deprecated, use 'json' instead");
+    }
     return { files, output, format: normalizeExportFormat(format), mode };
   } catch (error) {
     return usageError(`Error: ${errorText(error)}`);
@@ -2517,7 +2513,7 @@ const COMMANDS: readonly CommandDefinition[] = [
   },
   {
     names: ["export"],
-    description: "Export document frontmatter as RDF or JSON-LD.",
+    description: "Export document frontmatter as JSON or RDF.",
     run: async ({ args, configPath, wikiInputs }) => {
       const parsed = await parseExportCommandArgs(args);
       if (typeof parsed === "number") return parsed;

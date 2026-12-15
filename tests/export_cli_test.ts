@@ -41,14 +41,43 @@ test("export CLI writes JSON, raw RDF, and explicitly rejects deferred RDF/XML",
       "---\nid: wiki:Bob\ntype: schema:Person\nname: Bob\n---\n",
     );
 
-    const dict = await runExportCli(["-c", config, "export", ada], root);
-    assertEquals(dict.code, 0);
-    const payload = JSON.parse(dict.stdout) as {
+    const defaultExport = await runExportCli(
+      ["-c", config, "export", ada],
+      root,
+    );
+    assertEquals(defaultExport.code, 0);
+    assertEquals(defaultExport.stderr, "");
+    const payload = JSON.parse(defaultExport.stdout) as {
       name: string;
       rdf: { name: string };
     };
     assertEquals(payload.name, "Ada.md");
     assertEquals(payload.rdf.name, "Ada");
+
+    for (const format of ["json", "application/json"]) {
+      const result = await runExportCli(
+        ["-c", config, "export", "-f", format, ada],
+        root,
+      );
+      assertEquals(result, defaultExport);
+    }
+    for (const args of [["-f", "dict"], ["--format= DICT "]]) {
+      const result = await runExportCli(
+        ["-c", config, "export", ...args, ada],
+        root,
+      );
+      assertEquals(result.code, 0);
+      assertEquals(result.stdout, defaultExport.stdout);
+      assertEquals(
+        result.stderr.trim(),
+        "wiki export: 'dict' is deprecated, use 'json' instead",
+      );
+    }
+
+    const help = await runExportCli(["-c", config, "export", "--help"], root);
+    assertEquals(help.code, 0);
+    assertStringIncludes(help.stdout, "json (default)");
+    assertStringIncludes(help.stdout, "application/json");
 
     const turtle = await runExportCli(
       ["-c", config, "export", "--format", "turtle", ada],

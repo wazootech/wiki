@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed
+
+- `wiki export` now calls its default format `json` and accepts
+  `application/json`. For one release cycle the CLI still accepts `-f dict`
+  and warns on stderr. Use `-f json` for identical output without the warning.
+- **Breaking TypeScript change.** When you upgrade, replace `"dict"` with
+  `"json"` in `ExportFormat` values and comparisons. `ExportFormat` no longer
+  includes `"dict"`, and `normalizeExportFormat("dict")` returns `"json"`.
+  The CLI grace period does not apply to these changes.
+  See [#464](https://github.com/wazootech/wiki/issues/464).
+
 ### Fixed
 
 - SPARQL queries through `wiki query`, the TypeScript API, MCP, and the HTTP

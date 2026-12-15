@@ -181,7 +181,7 @@ Files with raw RDF extensions are parsed by the Deno RDF/JS stack using the form
 
 | Context                              | Formats                                                                               |
 | ------------------------------------ | ------------------------------------------------------------------------------------- |
-| `wiki export`                        | `dict` (default), `json-ld`, `turtle`, `xml` (deferred), `n3`, `nt`, `trig`, `nquads` |
+| `wiki export`                        | `json` (default), `json-ld`, `turtle`, `xml` (deferred), `n3`, `nt`, `trig`, `nquads` |
 | `wiki query`                         | `table` (default), `json`, `csv`, `tsv`, `turtle`, `n3`, `markdown`                   |
 | Repository docs-theme metadata panel | `json-ld`, `turtle`, `n3`, `nt`, `trig`, `nquads`                                     |
 
@@ -278,7 +278,7 @@ ORDER BY ?command
 | [wiki_build](wiki_build.md)           | Generate a static HTML site from the wiki.                                                                             |
 | [wiki_check](wiki_check.md)           | Integrity checks — SHACL validation, JSON Schema frontmatter, route safety, and layout frontmatter.                    |
 | [wiki_edit](wiki_edit.md)             | Change a wiki through validated, atomic edits instead of hand-written Markdown.                                        |
-| [wiki_export](wiki_export.md)         | Export document frontmatter as RDF or JSON-LD.                                                                         |
+| [wiki_export](wiki_export.md)         | Export document frontmatter as JSON or RDF.                                                                            |
 | [wiki_file](wiki_file.md)             | Create, change, move, delete, or inspect one wiki document file through validated, link-aware edits.                   |
 | [wiki_file_mv](wiki_file_mv.md)       | Move or rename a page and repoint every link and metadata reference to it, as a validated edit.                        |
 | [wiki_file_new](wiki_file_new.md)     | Create a page of a known type, with its required fields first, as a validated edit.                                    |
