@@ -9,8 +9,8 @@
         "@eslint/markdown": "8.0.3",
         "@rdfjs/types": "^2.0.1",
         "@wazootech/linked-markdown": "^0.1.1",
-        "@wazootech/reasoner": "^0.4.4",
-        "@wazootech/sparql-engine": "^0.5.8",
+        "@wazootech/reasoner": "^0.4.7",
+        "@wazootech/sparql-engine": "^0.5.19",
         "@zazuko/env": "^3.0.0",
         "@zazuko/env-node": "^3.0.0",
         "ajv": "^8.17.1",
@@ -425,9 +425,9 @@
 
     "@wazootech/linked-markdown": ["@wazootech/linked-markdown@0.1.1", "", {}, "sha512-Ga7qrsRGUZE8aCgnl2j3tcCqjwJO7kFUXMXhU6Sl+SVUpnVB8mMAnYoGq0ZTOUpuQt3f2IpDEw4kaVf22O2UTw=="],
 
-    "@wazootech/reasoner": ["@wazootech/reasoner@0.4.4", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.8" } }, "sha512-bUG5zPvNMdAXCGqusUwuaG+eeo5G8hk0EAP0XZ2uc0xMAR/W3/Na+y27+zKSACo6Dh40XzKeSizIJN12TvjxTw=="],
+    "@wazootech/reasoner": ["@wazootech/reasoner@0.4.7", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.8" } }, "sha512-+67cytY2O7gN8Tqvj9bNZd8C7fDUh6Hddy0nmY9KNWAezs+6qYNZQ+TPfUheyYbb4jYO7iSPYVrmXjmOLi9InQ=="],
 
-    "@wazootech/sparql-engine": ["@wazootech/sparql-engine@0.5.8", "", { "dependencies": { "@rdfjs/types": "^2.0.1" } }, "sha512-PhEsUt6be7O0mciO9y0ZwXbF6adtoeLFl6nKScfBWXIGTdp+0LRFlAeP/rDDPyV/ik5HF3ZAm0sV1iOC7SqPYw=="],
+    "@wazootech/sparql-engine": ["@wazootech/sparql-engine@0.5.19", "", { "dependencies": { "@rdfjs/types": "^2.0.1" } }, "sha512-qieGqgZguvxNCU2OtrRJpPJPBBhN7p2898wzay6VllaLhsMQwB2uAZ27sY99R0ZwKPDScsrIIzbmxKmJJSzm1g=="],
 
     "@yuku-toolchain/darwin-arm64": ["@yuku-toolchain/darwin-arm64@0.30.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-Z5HPRP/iE8PX60dhwCchXBrlX8uHEVKQoBGt9kpJhy0e0iuA00B4vvMabbiL3/DH17wVJoasEFnXGdH30T0/Qw=="],
 
