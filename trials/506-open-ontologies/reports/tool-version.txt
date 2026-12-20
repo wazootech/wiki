@@ -1,0 +1,16 @@
+Tool: open-ontologies
+Version: v2.1.0
+Release: https://github.com/fabio-rovai/open-ontologies/releases/tag/v2.1.0
+Route: native Windows x86_64 binary (open-ontologies-x86_64-pc-windows-msvc.exe)
+Asset: https://github.com/fabio-rovai/open-ontologies/releases/download/v2.1.0/open-ontologies-x86_64-pc-windows-msvc.exe
+SHA256: 1d81ff3933868bfed001b63d8bdd6f9cb3c0807389d4e3064a51a41d7d60f480
+Hash check: matches SHASUMS.txt from the same release.
+Local binary (outside repo): <local temp dir>\open-ontologies-v2.1.0.exe
+Storage mode: OPEN_ONTOLOGIES_STORAGE_MODE=persistent with a dedicated --data-dir per run (outside the repository).
+
+Exit codes observed:
+- validate: 0 ok (Turtle syntax valid); 1 otherwise (not observed here).
+- shacl: 0 conforms; 1 non-conforming; 2 not determined (conforms:null) -- 2 must be treated as NOT CHECKED, never a pass.
+- vocab-check: JSON `conforms` is the signal. In this trial a non-conforming result still exited 0, so exit code alone must not be used as a pass.
+- lint: 0 even with informational issues (46 missing_domain info findings in our draft ontology).
+- plan: 0 with conservativity verdict `undecided_not_an_extension` and risk_score `high` because oo-cert is unavailable locally; treated as a finding, not a failure.

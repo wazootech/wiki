@@ -1,0 +1,65 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix twin: <https://wazoo.dev/twins#> .
+@prefix ex:   <https://example.invalid/twins/> .
+
+# Defective copy of fixture for issue #506 trial.
+# Contains seeded defects. NO personal data.
+
+# --- GOOD BASELINE NODES (kept so shape targets exist) ---
+ex:person-alex a twin:Person ;
+  rdfs:label "Alex Example" ;
+  twin:name "Alex Example" ;
+  twin:role "Engineer" ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "2026-10-01T09:00:00Z"^^xsd:dateTime ;
+  twin:blame "twin" .
+
+ex:org-acme a twin:Organization ;
+  rdfs:label "Acme Co" ;
+  twin:name "Acme Co" ;
+  twin:orgType "company" ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "2026-10-01T09:00:00Z"^^xsd:dateTime ;
+  twin:blame "twin" .
+
+# --- DEFECT 1: missing required property (Task missing twin:status) ---
+ex:task-missing-status a twin:Task ;
+  rdfs:label "Broken task" ;
+  twin:description "Task missing required status." ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "2026-10-02T10:00:00Z"^^xsd:dateTime ;
+  twin:blame "twin" .
+
+# --- DEFECT 2: misspelled class (twin:Persn instead of twin:Person) ---
+ex:person-typo a twin:Persn ;
+  rdfs:label "Typo Person" ;
+  twin:name "Typo Person" ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "2026-10-02T10:00:00Z"^^xsd:dateTime ;
+  twin:blame "twin" .
+
+# --- DEFECT 3: undeclared predicate (twin:favoriteColor not in ontology) ---
+ex:person-undeclared-pred a twin:Person ;
+  rdfs:label "Colorful Person" ;
+  twin:name "Colorful Person" ;
+  twin:favoriteColor "blue" ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "2026-10-02T10:00:00Z"^^xsd:dateTime ;
+  twin:blame "twin" .
+
+# --- DEFECT 4: missing provenance (no source, no retrievedAt, no blame) ---
+ex:event-missing-provenance a twin:Event ;
+  rdfs:label "Unprovenanced meeting" ;
+  twin:start "2026-10-03T16:00:00Z"^^xsd:dateTime ;
+  twin:kind "meeting" .
+
+# --- DEFECT 5: malformed date (retrievedAt is not a valid xsd:dateTime lexical form) ---
+ex:deadline-bad-date a twin:Deadline ;
+  rdfs:label "Bad date deadline" ;
+  twin:description "Deadline with malformed date." ;
+  twin:due "next Tuesday"^^xsd:dateTime ;
+  twin:source "fixture:synthetic" ;
+  twin:retrievedAt "yesterday"^^xsd:dateTime ;
+  twin:blame "twin" .

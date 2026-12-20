@@ -1,0 +1,333 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix twin: <https://wazoo.dev/twins#> .
+
+# Draft ontology for the Twins "World" graph (subject of issue #506 trial).
+# Grounded in wazoo-twins src/world/schema.ts (Classes, Props, RequiredProps).
+# This file declares every class and property the fixture data uses, including
+# labels, provenance predicates, and supersession predicates, so vocab-check
+# can treat it as the closed-world vocabulary reference.
+#
+# Status: DRAFT for review. Not a published ontology.
+
+<https://wazoo.dev/twins>
+  a owl:Ontology ;
+  rdfs:label "Twins ontology (draft)" ;
+  rdfs:comment "Draft vocabulary for a Twin's World graph: people, commitments, events, audit records, procedures, and provenance. Derived from wazoo-twins schema.ts for the open-ontologies trial." .
+
+### Classes
+
+twin:Person a owl:Class ;
+  rdfs:label "Person" ;
+  rdfs:comment "A human the Twin knows about." .
+
+twin:Organization a owl:Class ;
+  rdfs:label "Organization" ;
+  rdfs:comment "A company, group, or institution." .
+
+twin:Commitment a owl:Class ;
+  rdfs:label "Commitment" ;
+  rdfs:comment "A promise or obligation with a status." .
+
+twin:Deadline a owl:Class ;
+  rdfs:label "Deadline" ;
+  rdfs:comment "A dated obligation with a consequence." .
+
+twin:Task a owl:Class ;
+  rdfs:label "Task" ;
+  rdfs:comment "A unit of work; also used for open-question records." .
+
+twin:Thread a owl:Class ;
+  rdfs:label "Thread" ;
+  rdfs:comment "A conversation thread in a channel with participants." .
+
+twin:Decision a owl:Class ;
+  rdfs:label "Decision" ;
+  rdfs:comment "A recorded decision with rationale and time." .
+
+twin:Event a owl:Class ;
+  rdfs:label "Event" ;
+  rdfs:comment "A calendar/event record with start time and kind." .
+
+twin:Opportunity a owl:Class ;
+  rdfs:label "Opportunity" ;
+  rdfs:comment "A tracked opportunity with a pipeline stage." .
+
+twin:Run a owl:Class ;
+  rdfs:label "Run" ;
+  rdfs:comment "An audit record of one agent run." .
+
+twin:Action a owl:Class ;
+  rdfs:label "Action" ;
+  rdfs:comment "An audit record of one action taken during a run." .
+
+twin:Approval a owl:Class ;
+  rdfs:label "Approval" ;
+  rdfs:comment "An audit record of an approval decision." .
+
+twin:Procedure a owl:Class ;
+  rdfs:label "Procedure" ;
+  rdfs:comment "A named procedure; steps are separate ProcedureStep nodes." .
+
+twin:ProcedureStep a owl:Class ;
+  rdfs:label "ProcedureStep" ;
+  rdfs:comment "One step in a Procedure, addressable for correction." .
+
+### Common / descriptive properties
+
+twin:name a owl:DatatypeProperty ;
+  rdfs:label "name" ;
+  rdfs:comment "Human name of a person, organization, opportunity, or procedure." ;
+  rdfs:range xsd:string .
+
+twin:label a owl:DatatypeProperty ;
+  rdfs:label "label" ;
+  rdfs:comment "Display label for a fact/node (used by the Twin store)." ;
+  rdfs:range xsd:string .
+
+twin:description a owl:DatatypeProperty ;
+  rdfs:label "description" ;
+  rdfs:comment "Free-text description of the thing." ;
+  rdfs:range xsd:string .
+
+twin:status a owl:DatatypeProperty ;
+  rdfs:label "status" ;
+  rdfs:comment "Lifecycle/status value (e.g. open, done, open-question)." ;
+  rdfs:range xsd:string .
+
+### Person / organization properties
+
+twin:role a owl:DatatypeProperty ;
+  rdfs:label "role" ;
+  rdfs:comment "Role or title held by a person." ;
+  rdfs:range xsd:string .
+
+twin:org a owl:ObjectProperty ;
+  rdfs:label "org" ;
+  rdfs:comment "Organization a person belongs to." ;
+  rdfs:range twin:Organization .
+
+
+twin:relationship a owl:DatatypeProperty ;
+  rdfs:label "relationship" ;
+  rdfs:comment "Relationship label between the Twin owner and a person." ;
+  rdfs:range xsd:string .
+
+twin:orgType a owl:DatatypeProperty ;
+  rdfs:label "orgType" ;
+  rdfs:comment "Kind of organization." ;
+  rdfs:range xsd:string .
+
+### Commitment / deadline / task properties
+
+twin:due a owl:DatatypeProperty ;
+  rdfs:label "due" ;
+  rdfs:comment "Due date/time (ISO 8601 string in current Twin data)." ;
+  rdfs:range xsd:dateTime .
+
+twin:consequence a owl:DatatypeProperty ;
+  rdfs:label "consequence" ;
+  rdfs:comment "Consequence of missing a deadline/commitment." ;
+  rdfs:range xsd:string .
+
+twin:owner a owl:ObjectProperty ;
+  rdfs:label "owner" ;
+  rdfs:comment "Person responsible for a task/commitment." ;
+  rdfs:range twin:Person .
+
+twin:nextAction a owl:DatatypeProperty ;
+  rdfs:label "nextAction" ;
+  rdfs:comment "Next concrete action." ;
+  rdfs:range xsd:string .
+
+### Thread properties
+
+twin:channel a owl:DatatypeProperty ;
+  rdfs:label "channel" ;
+  rdfs:comment "Channel where a thread lives (email, slack, etc.)." ;
+  rdfs:range xsd:string .
+
+twin:participants a owl:DatatypeProperty ;
+  rdfs:label "participants" ;
+  rdfs:comment "Participants in a thread (serialized representation)." ;
+  rdfs:range xsd:string .
+
+twin:lastMessage a owl:DatatypeProperty ;
+  rdfs:label "lastMessage" ;
+  rdfs:comment "Summary or id of last message." ;
+  rdfs:range xsd:string .
+
+twin:needsReply a owl:DatatypeProperty ;
+  rdfs:label "needsReply" ;
+  rdfs:comment "Whether the thread needs a reply." ;
+  rdfs:range xsd:boolean .
+
+### Decision properties
+
+twin:decidedAt a owl:DatatypeProperty ;
+  rdfs:label "decidedAt" ;
+  rdfs:comment "When a decision was made." ;
+  rdfs:range xsd:dateTime .
+
+twin:rationale a owl:DatatypeProperty ;
+  rdfs:label "rationale" ;
+  rdfs:comment "Why the decision was made." ;
+  rdfs:range xsd:string .
+
+### Event properties
+
+twin:start a owl:DatatypeProperty ;
+  rdfs:label "start" ;
+  rdfs:comment "Event start time." ;
+  rdfs:range xsd:dateTime .
+
+twin:end a owl:DatatypeProperty ;
+  rdfs:label "end" ;
+  rdfs:comment "Event end time." ;
+  rdfs:range xsd:dateTime .
+
+twin:attendees a owl:DatatypeProperty ;
+  rdfs:label "attendees" ;
+  rdfs:comment "Event attendees (serialized representation)." ;
+  rdfs:range xsd:string .
+
+twin:kind a owl:DatatypeProperty ;
+  rdfs:label "kind" ;
+  rdfs:comment "Event kind/category." ;
+  rdfs:range xsd:string .
+
+### Opportunity properties
+
+twin:stage a owl:DatatypeProperty ;
+  rdfs:label "stage" ;
+  rdfs:comment "Pipeline stage for an opportunity." ;
+  rdfs:range xsd:string .
+
+### Audit properties (Run / Action / Approval)
+
+twin:agent a owl:DatatypeProperty ;
+  rdfs:label "agent" ;
+  rdfs:comment "Agent that performed a run." ;
+  rdfs:range xsd:string .
+
+twin:task a owl:DatatypeProperty ;
+  rdfs:label "task" ;
+  rdfs:comment "Task/request a run handled." ;
+  rdfs:range xsd:string .
+
+twin:started a owl:DatatypeProperty ;
+  rdfs:label "started" ;
+  rdfs:comment "Run start time." ;
+  rdfs:range xsd:dateTime .
+
+twin:ended a owl:DatatypeProperty ;
+  rdfs:label "ended" ;
+  rdfs:comment "Run end time." ;
+  rdfs:range xsd:dateTime .
+
+twin:outcome a owl:DatatypeProperty ;
+  rdfs:label "outcome" ;
+  rdfs:comment "Outcome of a run." ;
+  rdfs:range xsd:string .
+
+twin:actor a owl:DatatypeProperty ;
+  rdfs:label "actor" ;
+  rdfs:comment "Actor that performed an action." ;
+  rdfs:range xsd:string .
+
+twin:actionType a owl:DatatypeProperty ;
+  rdfs:label "actionType" ;
+  rdfs:comment "Type of action performed." ;
+  rdfs:range xsd:string .
+
+twin:target a owl:DatatypeProperty ;
+  rdfs:label "target" ;
+  rdfs:comment "Target of an action." ;
+  rdfs:range xsd:string .
+
+twin:approvedBy a owl:DatatypeProperty ;
+  rdfs:label "approvedBy" ;
+  rdfs:comment "Who approved an action/approval record." ;
+  rdfs:range xsd:string .
+
+twin:at a owl:DatatypeProperty ;
+  rdfs:label "at" ;
+  rdfs:comment "Timestamp of an action/approval." ;
+  rdfs:range xsd:dateTime .
+
+twin:approvalDecision a owl:DatatypeProperty ;
+  rdfs:label "approvalDecision" ;
+  rdfs:comment "Approval decision value (approved/denied/auto)." ;
+  rdfs:range xsd:string .
+
+### Provenance and supersession properties
+
+twin:source a owl:DatatypeProperty ;
+  rdfs:label "source" ;
+  rdfs:comment "Source system or document a fact was derived from." ;
+  rdfs:range xsd:string .
+
+twin:retrievedAt a owl:DatatypeProperty ;
+  rdfs:label "retrievedAt" ;
+  rdfs:comment "When the fact was retrieved/observed." ;
+  rdfs:range xsd:dateTime .
+
+twin:supersededBy a owl:ObjectProperty ;
+  rdfs:label "supersededBy" ;
+  rdfs:comment "Node that supersedes this one." .
+
+twin:supersedesStatement a owl:ObjectProperty ;
+  rdfs:label "supersedesStatement" ;
+  rdfs:comment "Statement/node this fact supersedes (correction link)." .
+
+twin:blame a owl:DatatypeProperty ;
+  rdfs:label "blame" ;
+  rdfs:comment "Who asserted the fact: the owner, twin, or a named sub-agent." ;
+  rdfs:range xsd:string .
+
+### Procedure properties
+
+twin:procedure a owl:ObjectProperty ;
+  rdfs:label "procedure" ;
+  rdfs:comment "Procedure a step belongs to." ;
+  rdfs:range twin:Procedure .
+
+twin:stepIndex a owl:DatatypeProperty ;
+  rdfs:label "stepIndex" ;
+  rdfs:comment "Ordinal index of a procedure step." ;
+  rdfs:range xsd:integer .
+
+twin:precondition a owl:DatatypeProperty ;
+  rdfs:label "precondition" ;
+  rdfs:comment "Precondition for a procedure step." ;
+  rdfs:range xsd:string .
+
+twin:expectedOutcome a owl:DatatypeProperty ;
+  rdfs:label "expectedOutcome" ;
+  rdfs:comment "Expected outcome of a procedure step." ;
+  rdfs:range xsd:string .
+
+twin:evidence a owl:DatatypeProperty ;
+  rdfs:label "evidence" ;
+  rdfs:comment "Evidence supporting a procedure step or claim." ;
+  rdfs:range xsd:string .
+
+### Open-question property
+
+twin:question a owl:DatatypeProperty ;
+  rdfs:label "question" ;
+  rdfs:comment "Question text for an UNVERIFIED/open-question Task." ;
+  rdfs:range xsd:string .
+
+### Proposed addition (trial change-review)
+
+twin:Alert a owl:Class ;
+  rdfs:label "Alert" ;
+  rdfs:comment "A time-sensitive alert surfaced to the Twin owner." .
+
+twin:severity a owl:DatatypeProperty ;
+  rdfs:label "severity" ;
+  rdfs:comment "Alert severity level." ;
+  rdfs:range xsd:string .

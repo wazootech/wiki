@@ -1,0 +1,237 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix twin: <https://wazoo.dev/twins#> .
+
+# SHACL shapes for the Twins ontology (issue #506 trial).
+# Restates existing required-property rules from wazoo-twins/src/world/schema.ts
+# as sh:minCount 1, requires a label, and requires provenance on every fact.
+# Datatype checks are included only where the ontology declares an obvious range
+# and are marked PROPOSED (not enforced by validateFact today).
+
+### Reusable property shapes
+
+twin:LabelShape a sh:PropertyShape ;
+  sh:path rdfs:label ;
+  sh:minCount 1 ;
+  sh:datatype xsd:string ;
+  sh:message "Every fact must have an rdfs:label (maps to validateFact label requirement)." .
+
+twin:SourceShape a sh:PropertyShape ;
+  sh:path twin:source ;
+  sh:minCount 1 ;
+  sh:datatype xsd:string ;
+  sh:message "PROPOSED: every fact must carry provenance twin:source (guardrail; not enforced by validateFact)." .
+
+twin:RetrievedAtShape a sh:PropertyShape ;
+  sh:path twin:retrievedAt ;
+  sh:minCount 1 ;
+  sh:datatype xsd:dateTime ;
+  sh:message "PROPOSED: every fact must carry provenance twin:retrievedAt as xsd:dateTime (guardrail; datatype proposed from ontology range)." .
+
+twin:BlameShape a sh:PropertyShape ;
+  sh:path twin:blame ;
+  sh:minCount 1 ;
+  sh:datatype xsd:string ;
+  sh:message "PROPOSED: every fact must carry twin:blame (who asserted it; not enforced by validateFact)." .
+
+### Person
+
+twin:PersonShape a sh:NodeShape ;
+  sh:targetClass twin:Person ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:name ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Person requires twin:name (schema.ts RequiredProps.Person)." 
+  ] .
+
+### Organization
+
+twin:OrganizationShape a sh:NodeShape ;
+  sh:targetClass twin:Organization ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:name ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Organization requires twin:name." 
+  ] .
+
+### Commitment
+
+twin:CommitmentShape a sh:NodeShape ;
+  sh:targetClass twin:Commitment ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:description ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Commitment requires twin:description." 
+  ] ;
+  sh:property [
+    sh:path twin:status ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Commitment requires twin:status." 
+  ] .
+
+### Deadline
+
+twin:DeadlineShape a sh:NodeShape ;
+  sh:targetClass twin:Deadline ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:description ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Deadline requires twin:description." 
+  ] ;
+  sh:property [
+    sh:path twin:due ;
+    sh:minCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:message "Deadline requires twin:due (PROPOSED datatype xsd:dateTime per ontology range)." 
+  ] .
+
+### Task
+
+twin:TaskShape a sh:NodeShape ;
+  sh:targetClass twin:Task ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:description ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Task requires twin:description." 
+  ] ;
+  sh:property [
+    sh:path twin:status ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Task requires twin:status." 
+  ] .
+
+### Thread
+
+twin:ThreadShape a sh:NodeShape ;
+  sh:targetClass twin:Thread ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:channel ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Thread requires twin:channel." 
+  ] ;
+  sh:property [
+    sh:path twin:participants ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Thread requires twin:participants." 
+  ] ;
+  sh:property [
+    sh:path twin:needsReply ;
+    sh:datatype xsd:boolean ;
+    sh:message "PROPOSED: twin:needsReply should be xsd:boolean when present." 
+  ] .
+
+### Decision
+
+twin:DecisionShape a sh:NodeShape ;
+  sh:targetClass twin:Decision ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:description ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Decision requires twin:description." 
+  ] ;
+  sh:property [
+    sh:path twin:decidedAt ;
+    sh:minCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:message "Decision requires twin:decidedAt (PROPOSED datatype xsd:dateTime per ontology range)." 
+  ] .
+
+### Event
+
+twin:EventShape a sh:NodeShape ;
+  sh:targetClass twin:Event ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:start ;
+    sh:minCount 1 ;
+    sh:datatype xsd:dateTime ;
+    sh:message "Event requires twin:start (PROPOSED datatype xsd:dateTime per ontology range)." 
+  ] ;
+  sh:property [
+    sh:path twin:kind ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Event requires twin:kind." 
+  ] .
+
+### Opportunity
+
+twin:OpportunityShape a sh:NodeShape ;
+  sh:targetClass twin:Opportunity ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [
+    sh:path twin:name ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Opportunity requires twin:name." 
+  ] ;
+  sh:property [
+    sh:path twin:stage ;
+    sh:minCount 1 ;
+    sh:datatype xsd:string ;
+    sh:message "Opportunity requires twin:stage." 
+  ] .
+
+### Run (audit)
+
+twin:RunShape a sh:NodeShape ;
+  sh:targetClass twin:Run ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [ sh:path twin:agent ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Run requires twin:agent." ] ;
+  sh:property [ sh:path twin:task ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Run requires twin:task." ] ;
+  sh:property [ sh:path twin:started ; sh:minCount 1 ; sh:datatype xsd:dateTime ; sh:message "Run requires twin:started (PROPOSED datatype)." ] ;
+  sh:property [ sh:path twin:outcome ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Run requires twin:outcome." ] .
+
+### Action (audit)
+
+twin:ActionShape a sh:NodeShape ;
+  sh:targetClass twin:Action ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [ sh:path twin:actor ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Action requires twin:actor." ] ;
+  sh:property [ sh:path twin:actionType ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Action requires twin:actionType." ] ;
+  sh:property [ sh:path twin:target ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Action requires twin:target." ] ;
+  sh:property [ sh:path twin:at ; sh:minCount 1 ; sh:datatype xsd:dateTime ; sh:message "Action requires twin:at (PROPOSED datatype)." ] .
+
+### Approval (audit)
+
+twin:ApprovalShape a sh:NodeShape ;
+  sh:targetClass twin:Approval ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [ sh:path twin:description ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Approval requires twin:description." ] ;
+  sh:property [ sh:path twin:approvedBy ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Approval requires twin:approvedBy." ] ;
+  sh:property [ sh:path twin:approvalDecision ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Approval requires twin:approvalDecision." ] ;
+  sh:property [ sh:path twin:at ; sh:minCount 1 ; sh:datatype xsd:dateTime ; sh:message "Approval requires twin:at (PROPOSED datatype)." ] .
+
+### Procedure
+
+twin:ProcedureShape a sh:NodeShape ;
+  sh:targetClass twin:Procedure ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [ sh:path twin:name ; sh:minCount 1 ; sh:datatype xsd:string ; sh:message "Procedure requires twin:name." ] .
+
+### ProcedureStep
+
+twin:ProcedureStepShape a sh:NodeShape ;
+  sh:targetClass twin:ProcedureStep ;
+  sh:property twin:LabelShape, twin:SourceShape, twin:RetrievedAtShape, twin:BlameShape ;
+  sh:property [ sh:path twin:procedure ; sh:minCount 1 ; sh:class twin:Procedure ; sh:message "ProcedureStep requires twin:procedure (PROPOSED sh:class check)." ] ;
+  sh:property [ sh:path twin:stepIndex ; sh:minCount 1 ; sh:datatype xsd:integer ; sh:message "ProcedureStep requires twin:stepIndex (PROPOSED datatype xsd:integer)." ] .
