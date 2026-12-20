@@ -1,0 +1,14 @@
+{
+  "nodes": 3383,
+  "links": 10151,
+  "observations": 894,
+  "observationsMissingScore": 243,
+  "linksMissingLocation": 3,
+  "graphMetadataQuads": 9,
+  "quadsPerNodeWithLocation": 7,
+  "quadsPerNodeWithoutLocation": 6,
+  "quadsPerLinkWithLocation": 8,
+  "quadsPerLinkWithoutLocation": 8,
+  "quadsPerObservation": 6,
+  "expectedQuads": 110238
+}

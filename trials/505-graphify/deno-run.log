@@ -1,0 +1,21 @@
+Q0a: Reconcile node count: 1 row(s)
+[{"nodes":"3383"}]
+Q0b: Reconcile link/statement count: 1 row(s)
+[{"edges":"10151"}]
+Q0c: Reconcile also_seen observation count: 1 row(s)
+[{"observations":"894"}]
+Q1a: Functions that call MemoryStore methods directly: 41 row(s)
+[{"caller":".add()","method":".addQuad()"},{"caller":".commit()","method":".addQuad()"},{"caller":".commit()","method":".removeQuad()"}]
+Q1b: One-hop callers of those callers: 39 row(s)
+[{"outer":".applyDeleteInsert()","directCaller":"buildDatasetStore()"},{"outer":".compareQueryReference()","directCaller":".parseResultSetTtl()"},{"outer":".compareUpdate()","directCaller":".storeQuadRecords()"}]
+Q2: Files importing src/store/memory-store.ts (imports, imports_from, re_exports): 140 row(s)
+[{"rel":"imports","file":"bench/budget.ts"},{"rel":"imports","file":"bench/engine_bench.ts"},{"rel":"imports","file":"bench/heldout-fuzz.ts"}]
+Q3: Symbols contained in numeric-arithmetic.ts and what they call: 25 row(s)
+[{"symbol":"compareNumericTerms()","callee":"compareExactDecimals()"},{"symbol":"compareNumericTerms()","callee":"compareNumericValues()"},{"symbol":"compareNumericTerms()","callee":"exactDecimalOperand()"}]
+Q4a: INFERRED edges by relation and count: 2 row(s)
+[{"rel":"calls","n":"183"},{"rel":"indirect_call","n":"72"}]
+Q4b: INFERRED edges with score and source location: 255 row(s)
+[{"rel":"calls","score":"0.85","file":"bench/budget.ts","loc":"L178","sourceLabel":"main()","targetLabel":".execute()"},{"rel":"calls","score":"0.85","file":"bench/engine_bench.ts","loc":"L1349","sourceLabel":"benchConstructTrio()","targetLabel":".execute()"},{"rel":"calls","score":"0.85","file":"bench/engine_bench.ts","loc":"L1312","sourceLabel":"benchSelectTrio()","targetLabel":".execute()"}]
+Q5: Communities containing symbols from src/store/: 12 row(s)
+[{"community":"52","symbols":"24"},{"community":"59","symbols":"21"},{"community":"7","symbols":"20"}]
+quads=110238; independent checks written to query-checks.json

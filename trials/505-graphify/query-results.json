@@ -1,0 +1,3138 @@
+{
+  "quadCount": 110238,
+  "queries": [
+    {
+      "title": "Q0a: Reconcile node count",
+      "rows": [
+        {
+          "nodes": "3383"
+        }
+      ]
+    },
+    {
+      "title": "Q0b: Reconcile link/statement count",
+      "rows": [
+        {
+          "edges": "10151"
+        }
+      ]
+    },
+    {
+      "title": "Q0c: Reconcile also_seen observation count",
+      "rows": [
+        {
+          "observations": "894"
+        }
+      ]
+    },
+    {
+      "title": "Q1a: Functions that call MemoryStore methods directly",
+      "rows": [
+        {
+          "caller": ".add()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": ".commit()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": ".commit()",
+          "method": ".removeQuad()"
+        },
+        {
+          "caller": ".constructor()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": ".countQuads()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".currentQuads()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".delete()",
+          "method": ".removeQuad()"
+        },
+        {
+          "caller": ".deleteGraph()",
+          "method": ".removeMatches()"
+        },
+        {
+          "caller": ".getQuads()",
+          "method": ".smallestBucket()"
+        },
+        {
+          "caller": ".import()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": ".match()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".match()",
+          "method": ".match()"
+        },
+        {
+          "caller": ".parseResultSetTtl()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": ".parseResultSetTtl()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".remove()",
+          "method": ".removeQuad()"
+        },
+        {
+          "caller": ".removeMatches()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".removeMatches()",
+          "method": ".removeQuad()"
+        },
+        {
+          "caller": ".scanSize()",
+          "method": ".smallestBucket()"
+        },
+        {
+          "caller": ".storeQuadRecords()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": ".storeQuadStrings()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "assertSame()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "buildDatasetStore()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "classifyEntry()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "collectGraphData()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "collectValues()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "described()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "evaluate()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "firstRow()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "listTerms()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "loadManifest()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "loadManifest()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "loadRdfManifest()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "memoryQuadsOf()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "memoryQuadsOf()",
+          "method": ".scanSize()"
+        },
+        {
+          "caller": "parseTestCase()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "run()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "runCli()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "streamed()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "updated()",
+          "method": ".addQuad()"
+        },
+        {
+          "caller": "updated()",
+          "method": ".getQuads()"
+        },
+        {
+          "caller": "valuesOf()",
+          "method": ".getQuads()"
+        }
+      ]
+    },
+    {
+      "title": "Q1b: One-hop callers of those callers",
+      "rows": [
+        {
+          "outer": ".applyDeleteInsert()",
+          "directCaller": "buildDatasetStore()"
+        },
+        {
+          "outer": ".compareQueryReference()",
+          "directCaller": ".parseResultSetTtl()"
+        },
+        {
+          "outer": ".compareUpdate()",
+          "directCaller": ".storeQuadRecords()"
+        },
+        {
+          "outer": ".compareUpdate()",
+          "directCaller": ".storeQuadStrings()"
+        },
+        {
+          "outer": ".countQuads()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".currentQuads()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".datasetFor()",
+          "directCaller": "buildDatasetStore()"
+        },
+        {
+          "outer": ".deleteGraph()",
+          "directCaller": ".removeMatches()"
+        },
+        {
+          "outer": ".executeUpdate()",
+          "directCaller": ".commit()"
+        },
+        {
+          "outer": ".match()",
+          "directCaller": ".currentQuads()"
+        },
+        {
+          "outer": ".match()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".match()",
+          "directCaller": ".match()"
+        },
+        {
+          "outer": ".parseResultSetTtl()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".removeMatches()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".storeQuadRecords()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": ".storeQuadStrings()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "assertSame()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "classifyEntry()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "collectGraphData()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "collectValues()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "collectValues()",
+          "directCaller": "listTerms()"
+        },
+        {
+          "outer": "evaluate()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "listTerms()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "loadAllCases()",
+          "directCaller": "loadManifest()"
+        },
+        {
+          "outer": "loadManifest()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "loadManifest()",
+          "directCaller": "listTerms()"
+        },
+        {
+          "outer": "loadManifest()",
+          "directCaller": "parseTestCase()"
+        },
+        {
+          "outer": "loadRdfManifest()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "loadRdfManifest()",
+          "directCaller": "classifyEntry()"
+        },
+        {
+          "outer": "loadRdfManifest()",
+          "directCaller": "listTerms()"
+        },
+        {
+          "outer": "memoryQuads()",
+          "directCaller": "memoryQuadsOf()"
+        },
+        {
+          "outer": "memoryQuadsOf()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "memoryQuadsOf()",
+          "directCaller": ".scanSize()"
+        },
+        {
+          "outer": "parseTestCase()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "parseTestCase()",
+          "directCaller": "collectGraphData()"
+        },
+        {
+          "outer": "parseTestCase()",
+          "directCaller": "collectValues()"
+        },
+        {
+          "outer": "streamed()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "updated()",
+          "directCaller": ".getQuads()"
+        },
+        {
+          "outer": "valuesOf()",
+          "directCaller": ".getQuads()"
+        }
+      ]
+    },
+    {
+      "title": "Q2: Files importing src/store/memory-store.ts (imports, imports_from, re_exports)",
+      "rows": [
+        {
+          "rel": "imports",
+          "file": "bench/budget.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "bench/engine_bench.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "bench/heldout-fuzz.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "bench/memory-probe.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "bench/parse-profile.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "cli/run-cli.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "playground/datasets/verify.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/execution-limits.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/fresh-blank-nodes.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/load-policy.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/path-scan.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/pattern-compiler.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/pattern-work.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/update-evaluator-load.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/update-evaluator-pending.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/update-evaluator-test-helpers.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/evaluator/update-evaluator.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/graph-scoped-store.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/planner/join-cost-estimator.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/planner/join-order-search.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/planner/pattern-statistics.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/quad-match.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/quad-store.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/serialize/json-results.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store-kind.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store/memory-store-equivalence.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store/memory-store.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store/memory-transaction.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store/memory-transaction.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/store/pending-changes-store.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-abort.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-aggregate-errors.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-aggregates.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-dataset-clauses.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-derived-integers.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-directional-literals.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-exists-algebra.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-exists-graph-scope.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-graph-ask.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-limits.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-optional.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-order-by.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-query-forms.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-select-star.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-service.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-size-limits.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-solution-modifiers.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-stream-limits.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-string-functions.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-test-helpers.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-update-commit.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-update-data.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-update-limits.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine-update-templates.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "src/wazoo-sparql-engine.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/fuzz/expression-explanations.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/fuzz/expression-oracle.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/parity/canonical-store.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/parity/parity-fixtures.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/parity/parity-harness.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/signed-zero.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/exists-ref.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/manifest-helpers.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/manifest.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/non-literal-strings.test.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/rdf-harness.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/runner.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/sparql12-gap.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/sparql12-main.ts"
+        },
+        {
+          "rel": "imports",
+          "file": "test/w3c/str-blank-node.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "bench/budget.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "bench/engine_bench.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "bench/heldout-fuzz.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "bench/memory-probe.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "bench/parse-profile.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "cli/run-cli.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/execution-limits.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/fresh-blank-nodes.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/load-policy.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/path-scan.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/pattern-compiler.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/pattern-work.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/update-evaluator-load.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/update-evaluator-pending.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/update-evaluator-test-helpers.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/evaluator/update-evaluator.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/graph-scoped-store.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/planner/join-cost-estimator.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/planner/join-order-search.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/planner/pattern-statistics.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/quad-match.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/quad-store.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/serialize/json-results.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store-kind.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store/memory-store-equivalence.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store/memory-store.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store/memory-transaction.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store/memory-transaction.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/store/pending-changes-store.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-abort.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-aggregate-errors.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-aggregates.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-dataset-clauses.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-derived-integers.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-directional-literals.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-exists-algebra.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-exists-graph-scope.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-graph-ask.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-limits.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-optional.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-order-by.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-query-forms.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-select-star.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-service.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-size-limits.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-solution-modifiers.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-stream-limits.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-string-functions.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-test-helpers.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-update-commit.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-update-data.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-update-limits.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine-update-templates.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "src/wazoo-sparql-engine.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/fuzz/expression-explanations.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/fuzz/expression-oracle.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/parity/canonical-store.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/parity/parity-fixtures.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/parity/parity-harness.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/signed-zero.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/exists-ref.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/manifest-helpers.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/manifest.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/non-literal-strings.test.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/rdf-harness.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/runner.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/sparql12-gap.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/sparql12-main.ts"
+        },
+        {
+          "rel": "imports_from",
+          "file": "test/w3c/str-blank-node.test.ts"
+        },
+        {
+          "rel": "re_exports",
+          "file": "src/mod.ts"
+        }
+      ]
+    },
+    {
+      "title": "Q3: Symbols contained in numeric-arithmetic.ts and what they call",
+      "rows": [
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "compareExactDecimals()"
+        },
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "compareNumericValues()"
+        },
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "exactDecimalOperand()"
+        },
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "numericValue()"
+        },
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "promotedNumber()"
+        },
+        {
+          "symbol": "compareNumericTerms()",
+          "callee": "promotedType()"
+        },
+        {
+          "symbol": "floatingArithmetic()"
+        },
+        {
+          "symbol": "negateNumeric()",
+          "callee": "exactDecimalOperand()"
+        },
+        {
+          "symbol": "negateNumeric()",
+          "callee": "formatExactDecimal()"
+        },
+        {
+          "symbol": "negateNumeric()",
+          "callee": "formatNumber()"
+        },
+        {
+          "symbol": "negateNumeric()",
+          "callee": "numericValue()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "decimalArithmetic()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "exactDecimalOperand()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "floatingArithmetic()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "formatExactDecimal()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "formatNumber()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "numericValue()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "promotedNumber()"
+        },
+        {
+          "symbol": "numericArithmetic()",
+          "callee": "promotedType()"
+        },
+        {
+          "symbol": "promotedNumber()",
+          "callee": "floatFromText()"
+        },
+        {
+          "symbol": "promotedNumber()",
+          "callee": "numberFromNumeric()"
+        },
+        {
+          "symbol": "promotedType()"
+        },
+        {
+          "symbol": "roundDecimal()",
+          "callee": "exactDecimalOperand()"
+        },
+        {
+          "symbol": "roundDecimal()",
+          "callee": "formatExactDecimal()"
+        },
+        {
+          "symbol": "roundDecimal()",
+          "callee": "roundExactDecimal()"
+        }
+      ]
+    },
+    {
+      "title": "Q4a: INFERRED edges by relation and count",
+      "rows": [
+        {
+          "rel": "calls",
+          "n": "183"
+        },
+        {
+          "rel": "indirect_call",
+          "n": "72"
+        }
+      ]
+    },
+    {
+      "title": "Q4b: INFERRED edges with score and source location",
+      "rows": [
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/budget.ts",
+          "loc": "L178",
+          "sourceLabel": "main()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L1349",
+          "sourceLabel": "benchConstructTrio()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L1312",
+          "sourceLabel": "benchSelectTrio()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L1391",
+          "sourceLabel": "benchUpdateTrio()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L672",
+          "sourceLabel": "oxigraphBindingRecord()",
+          "targetLabel": ".keys()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L675",
+          "sourceLabel": "oxigraphBindingRecord()",
+          "targetLabel": ".get()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L764",
+          "sourceLabel": "verifyAskEquality()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L793",
+          "sourceLabel": "verifyConstructEquality()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L837",
+          "sourceLabel": "verifyConstructIsoEquality()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L714",
+          "sourceLabel": "verifySelectEquality()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L894",
+          "sourceLabel": "verifyUpdateEquality()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L285",
+          "sourceLabel": "oxigraphBindingRecord()",
+          "targetLabel": ".keys()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L288",
+          "sourceLabel": "oxigraphBindingRecord()",
+          "targetLabel": ".get()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L800",
+          "sourceLabel": "runWazoo()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "cli/run-cli.ts",
+          "loc": "L82",
+          "sourceLabel": "runCli()",
+          "targetLabel": ".readTextFile()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "cli/run-cli.ts",
+          "loc": "L84",
+          "sourceLabel": "runCli()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "cli/run-cli.ts",
+          "loc": "L91",
+          "sourceLabel": "runCli()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".parse()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".executeUpdate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".evaluateQuery()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".parse()",
+          "targetLabel": ".parse()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".applyDeleteInsert()",
+          "targetLabel": ".forStore()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L16",
+          "sourceLabel": ".applyDeleteWhere()",
+          "targetLabel": ".evaluateBgp()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".aggregateResolver()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".bgpEvaluatorFor()",
+          "targetLabel": ".forStore()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".havingPasses()",
+          "targetLabel": ".filterPassesWithAggregates()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".orderBindings()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".orderBindings()",
+          "targetLabel": ".evaluateWithAggregates()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".projectSolutionToTermBinding()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".projectSolutionToTermBinding()",
+          "targetLabel": ".evaluateWithAggregates()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".filterPasses()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".evaluatePattern()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": ".evaluatePattern()",
+          "targetLabel": ".filterPasses()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate-helpers.ts",
+          "loc": "L101",
+          "sourceLabel": "isNew()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate-helpers.ts",
+          "loc": "L97",
+          "sourceLabel": "isNew()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate-helpers.ts",
+          "loc": "L97",
+          "sourceLabel": "isNew()",
+          "targetLabel": ".rowSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate-helpers.ts",
+          "loc": "L25",
+          "sourceLabel": "minMaxAggregate()",
+          "targetLabel": ".countReading()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate.ts",
+          "loc": "L156",
+          "sourceLabel": "aggregateValue()",
+          "targetLabel": ".countSum()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate.ts",
+          "loc": "L73",
+          "sourceLabel": "groupSolutions()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate.ts",
+          "loc": "L76",
+          "sourceLabel": "groupSolutions()",
+          "targetLabel": ".countKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate.ts",
+          "loc": "L82",
+          "sourceLabel": "groupSolutions()",
+          "targetLabel": ".countCopy()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/aggregate.ts",
+          "loc": "L86",
+          "sourceLabel": "groupSolutions()",
+          "targetLabel": ".dropKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L334",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".countPattern()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L397",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".filterPasses()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L443",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L461",
+          "sourceLabel": ".evaluateExistsPattern()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L775",
+          "sourceLabel": ".evaluatePattern()",
+          "targetLabel": ".filterPasses()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L868",
+          "sourceLabel": ".evaluatePattern()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L928",
+          "sourceLabel": ".evaluatePattern()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L1094",
+          "sourceLabel": ".evaluateWithReordering()",
+          "targetLabel": ".statsFor()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L1149",
+          "sourceLabel": ".evaluateWithReordering()",
+          "targetLabel": ".estimateJoinCost()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L573",
+          "sourceLabel": ".optionalExpressionFilter()",
+          "targetLabel": ".filterPasses()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/counted-keys.ts",
+          "loc": "L16",
+          "sourceLabel": ".add()",
+          "targetLabel": ".countKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/counted-keys.ts",
+          "loc": "L19",
+          "sourceLabel": ".add()",
+          "targetLabel": ".dropKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/counted-keys.ts",
+          "loc": "L28",
+          "sourceLabel": ".addTerm()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/counted-text.ts",
+          "loc": "L45",
+          "sourceLabel": "countedReplace()",
+          "targetLabel": ".replace()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/expression-evaluator.ts",
+          "loc": "L295",
+          "sourceLabel": ".counted()",
+          "targetLabel": ".countReading()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/expression-evaluator.ts",
+          "loc": "L1197",
+          "sourceLabel": ".evaluateFunctionCall()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L36",
+          "sourceLabel": "buildHashIndex()",
+          "targetLabel": ".countKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L39",
+          "sourceLabel": "buildHashIndex()",
+          "targetLabel": ".dropKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L60",
+          "sourceLabel": "indexByVariable()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L61",
+          "sourceLabel": "indexByVariable()",
+          "targetLabel": ".countKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L63",
+          "sourceLabel": "indexByVariable()",
+          "targetLabel": ".dropKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/hash-index.ts",
+          "loc": "L95",
+          "sourceLabel": "keySize()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/inner-join.ts",
+          "loc": "L81",
+          "sourceLabel": "innerJoinHash()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/inner-join.ts",
+          "loc": "L54",
+          "sourceLabel": "innerJoinNested()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/inner-join.ts",
+          "loc": "L58",
+          "sourceLabel": "innerJoinNested()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-hash-index.ts",
+          "loc": "L102",
+          "sourceLabel": "compatibleCandidates()",
+          "targetLabel": ".readingWork()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-hash-index.ts",
+          "loc": "L76",
+          "sourceLabel": "compatibleCandidates()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-path-pattern.ts",
+          "loc": "L25",
+          "sourceLabel": "joinPathPattern()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-path-pattern.ts",
+          "loc": "L73",
+          "sourceLabel": "joinPathPattern()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-reified.ts",
+          "loc": "L27",
+          "sourceLabel": "joinReifiesPattern()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-reified.ts",
+          "loc": "L60",
+          "sourceLabel": "joinReifiesPattern()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-reified.ts",
+          "loc": "L114",
+          "sourceLabel": "joinTripleTermObject()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-reified.ts",
+          "loc": "L86",
+          "sourceLabel": "joinTripleTermObject()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-triple-pattern.ts",
+          "loc": "L117",
+          "sourceLabel": "joinTriplePattern()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-values.ts",
+          "loc": "L22",
+          "sourceLabel": "joinValues()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/join-values.ts",
+          "loc": "L27",
+          "sourceLabel": "joinValues()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/left-join.ts",
+          "loc": "L95",
+          "sourceLabel": "leftJoinHash()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/left-join.ts",
+          "loc": "L59",
+          "sourceLabel": "leftJoinNested()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/left-join.ts",
+          "loc": "L65",
+          "sourceLabel": "leftJoinNested()",
+          "targetLabel": ".countRow()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/load-policy.test.ts",
+          "loc": "L44",
+          "sourceLabel": "run()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/load-remote.ts",
+          "loc": "L26",
+          "sourceLabel": "readCapped()",
+          "targetLabel": ".text()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/minus.ts",
+          "loc": "L53",
+          "sourceLabel": "minusNested()",
+          "targetLabel": ".countComparisons()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-closure.ts",
+          "loc": "L71",
+          "sourceLabel": "oneOrMore()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-closure.ts",
+          "loc": "L87",
+          "sourceLabel": "oneOrMoreSync()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-closure.ts",
+          "loc": "L115",
+          "sourceLabel": ".add()",
+          "targetLabel": ".addTerm()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-closure.ts",
+          "loc": "L22",
+          "sourceLabel": "zeroOrMore()",
+          "targetLabel": ".addTerm()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-closure.ts",
+          "loc": "L44",
+          "sourceLabel": "zeroOrMoreSync()",
+          "targetLabel": ".addTerm()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/path-sync.ts",
+          "loc": "L44",
+          "sourceLabel": "graphNodesSync()",
+          "targetLabel": ".addTerm()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/pattern-compiler.test.ts",
+          "loc": "L27",
+          "sourceLabel": "values()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-having.ts",
+          "loc": "L51",
+          "sourceLabel": "havingPasses()",
+          "targetLabel": ".filterPassesWithAggregates()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-pipeline.ts",
+          "loc": "L137",
+          "sourceLabel": "applySelectPipeline()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-pipeline.ts",
+          "loc": "L85",
+          "sourceLabel": "applySelectPipeline()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-project.ts",
+          "loc": "L77",
+          "sourceLabel": "projectSolutionToTermBinding()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-project.ts",
+          "loc": "L78",
+          "sourceLabel": "projectSolutionToTermBinding()",
+          "targetLabel": ".evaluateWithAggregates()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-resolver.ts",
+          "loc": "L28",
+          "sourceLabel": "aggregateResolver()",
+          "targetLabel": ".evaluate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/select-results.ts",
+          "loc": "L25",
+          "sourceLabel": "selectResults()",
+          "targetLabel": ".countOutput()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/sparql-evaluator.ts",
+          "loc": "L90",
+          "sourceLabel": ".bgpEvaluatorFor()",
+          "targetLabel": ".forStore()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/sparql-evaluator.ts",
+          "loc": "L359",
+          "sourceLabel": ".evaluateConstruct()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/sparql-evaluator.ts",
+          "loc": "L359",
+          "sourceLabel": ".evaluateConstruct()",
+          "targetLabel": ".quadSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/sparql-evaluator.ts",
+          "loc": "L305",
+          "sourceLabel": ".evaluateDescribe()",
+          "targetLabel": ".quadSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/sparql-evaluator.ts",
+          "loc": "L306",
+          "sourceLabel": ".evaluateDescribe()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/substitute-triple-term.ts",
+          "loc": "L58",
+          "sourceLabel": "buildTripleTerm()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator-pending.test.ts",
+          "loc": "L75",
+          "sourceLabel": "afterUpdate()",
+          "targetLabel": ".engine()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator-pending.test.ts",
+          "loc": "L33",
+          "sourceLabel": ".match()",
+          "targetLabel": ".match()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L625",
+          "sourceLabel": ".applyDeleteInsert()",
+          "targetLabel": ".forStore()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L673",
+          "sourceLabel": ".applyDeleteWhere()",
+          "targetLabel": ".evaluateBgp()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L771",
+          "sourceLabel": ".deleteMatches()",
+          "targetLabel": ".quadSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L772",
+          "sourceLabel": ".deleteMatches()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L205",
+          "sourceLabel": ".executeUpdate()",
+          "targetLabel": ".add()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L206",
+          "sourceLabel": ".executeUpdate()",
+          "targetLabel": ".delete()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/evaluator/update-evaluator.ts",
+          "loc": "L211",
+          "sourceLabel": ".executeUpdate()",
+          "targetLabel": ".commit()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/graph-scoped-store.ts",
+          "loc": "L143",
+          "sourceLabel": "buildDatasetStore()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/parser/generate-parser.ts",
+          "loc": "L731",
+          "sourceLabel": "generateTypedParserSource()",
+          "targetLabel": ".emitCase()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/parser/generate-parser.ts",
+          "loc": "L777",
+          "sourceLabel": "generateTypedParserSource()",
+          "targetLabel": ".valueUnion()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/parser/lr-runtime.ts",
+          "loc": "L348",
+          "sourceLabel": ".parse()",
+          "targetLabel": ".lex()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/parser/lr-runtime.ts",
+          "loc": "L416",
+          "sourceLabel": ".syntaxError()",
+          "targetLabel": ".showPosition()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-index.ts",
+          "loc": "L42",
+          "sourceLabel": "indexQuads()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-index.ts",
+          "loc": "L43",
+          "sourceLabel": "indexQuads()",
+          "targetLabel": ".countKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-index.ts",
+          "loc": "L47",
+          "sourceLabel": "indexQuads()",
+          "targetLabel": ".dropKey()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-index.ts",
+          "loc": "L91",
+          "sourceLabel": "probeQuadIndex()",
+          "targetLabel": ".termSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-match.ts",
+          "loc": "L88",
+          "sourceLabel": "memoryQuadsOf()",
+          "targetLabel": ".scanSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-match.ts",
+          "loc": "L89",
+          "sourceLabel": "memoryQuadsOf()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-store-stream.ts",
+          "loc": "L20",
+          "sourceLabel": "matchQuadsViaStream()",
+          "targetLabel": ".countScan()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/quad-store-stream.ts",
+          "loc": "L34",
+          "sourceLabel": "matchQuadsViaStream()",
+          "targetLabel": ".countScannedQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-store-equivalence.test.ts",
+          "loc": "L105",
+          "sourceLabel": "assertSame()",
+          "targetLabel": ".match()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-store-equivalence.test.ts",
+          "loc": "L88",
+          "sourceLabel": "assertSame()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-store.test.ts",
+          "loc": "L19",
+          "sourceLabel": "collect()",
+          "targetLabel": ".on()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-transaction.test.ts",
+          "loc": "L39",
+          "sourceLabel": "valuesOf()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-transaction.ts",
+          "loc": "L49",
+          "sourceLabel": ".commit()",
+          "targetLabel": ".removeQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/memory-transaction.ts",
+          "loc": "L52",
+          "sourceLabel": ".commit()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/pending-changes-store.ts",
+          "loc": "L36",
+          "sourceLabel": ".add()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/pending-changes-store.ts",
+          "loc": "L77",
+          "sourceLabel": ".currentQuads()",
+          "targetLabel": ".quadSize()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/pending-changes-store.ts",
+          "loc": "L80",
+          "sourceLabel": ".currentQuads()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/pending-changes-store.ts",
+          "loc": "L44",
+          "sourceLabel": ".delete()",
+          "targetLabel": ".removeQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/store/quad-stream.test.ts",
+          "loc": "L17",
+          "sourceLabel": "drain()",
+          "targetLabel": ".on()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-derived-integers.test.ts",
+          "loc": "L14",
+          "sourceLabel": "firstRow()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-directional-literals.test.ts",
+          "loc": "L29",
+          "sourceLabel": "firstObject()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-directional-literals.test.ts",
+          "loc": "L200",
+          "sourceLabel": "orderedObjects()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-directional-literals.test.ts",
+          "loc": "L240",
+          "sourceLabel": "projected()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-exists-algebra.test.ts",
+          "loc": "L27",
+          "sourceLabel": "projected()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-exists-graph-scope.test.ts",
+          "loc": "L25",
+          "sourceLabel": "projected()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-exists-graph-scope.test.ts",
+          "loc": "L182",
+          "sourceLabel": "resultOf()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-query-forms.test.ts",
+          "loc": "L17",
+          "sourceLabel": "described()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-query-forms.test.ts",
+          "loc": "L57",
+          "sourceLabel": "run()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-select-star.test.ts",
+          "loc": "L9",
+          "sourceLabel": "selectVars()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-stream-limits.test.ts",
+          "loc": "L54",
+          "sourceLabel": "stopped()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-stream-limits.test.ts",
+          "loc": "L42",
+          "sourceLabel": "streamed()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-test-helpers.ts",
+          "loc": "L29",
+          "sourceLabel": "aggregateRows()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-test-helpers.ts",
+          "loc": "L95",
+          "sourceLabel": "bindValue()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-test-helpers.ts",
+          "loc": "L69",
+          "sourceLabel": "pathBindings()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-update-templates.test.ts",
+          "loc": "L13",
+          "sourceLabel": "updated()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-update-templates.test.ts",
+          "loc": "L23",
+          "sourceLabel": "updated()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine.ts",
+          "loc": "L207",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".parse()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine.ts",
+          "loc": "L230",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".executeUpdate()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine.ts",
+          "loc": "L238",
+          "sourceLabel": ".execute()",
+          "targetLabel": ".evaluateQuery()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/fuzz/expression-explanations.ts",
+          "loc": "L61",
+          "sourceLabel": "evaluateRows()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/fuzz/expression-oracle.ts",
+          "loc": "L72",
+          "sourceLabel": "runWazoo()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/parity/parity-harness.ts",
+          "loc": "L257",
+          "sourceLabel": "assertQueryParity()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/parity/parity-harness.ts",
+          "loc": "L353",
+          "sourceLabel": "assertUpdateParity()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/exists-ref.ts",
+          "loc": "L227",
+          "sourceLabel": "wazooProjected()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest-helpers.ts",
+          "loc": "L89",
+          "sourceLabel": "collectGraphData()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest-helpers.ts",
+          "loc": "L50",
+          "sourceLabel": "collectValues()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest-helpers.ts",
+          "loc": "L20",
+          "sourceLabel": "listTerms()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest.ts",
+          "loc": "L223",
+          "sourceLabel": "loadManifest()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest.ts",
+          "loc": "L228",
+          "sourceLabel": "loadManifest()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/manifest.ts",
+          "loc": "L47",
+          "sourceLabel": "parseTestCase()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/rdf-harness.ts",
+          "loc": "L267",
+          "sourceLabel": "classifyEntry()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/rdf-harness.ts",
+          "loc": "L107",
+          "sourceLabel": "listTerms()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/rdf-harness.ts",
+          "loc": "L159",
+          "sourceLabel": "loadRdfManifest()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L471",
+          "sourceLabel": ".compareQuery()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L324",
+          "sourceLabel": ".compareQueryReference()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L693",
+          "sourceLabel": ".compareUpdate()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L356",
+          "sourceLabel": ".compareUpdateReference()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L398",
+          "sourceLabel": ".parseResultSetTtl()",
+          "targetLabel": ".addQuad()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L401",
+          "sourceLabel": ".parseResultSetTtl()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L745",
+          "sourceLabel": ".storeQuadRecords()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L740",
+          "sourceLabel": ".storeQuadStrings()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/sparql12-gap.ts",
+          "loc": "L179",
+          "sourceLabel": "runWazoo()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/sparql12-main.ts",
+          "loc": "L149",
+          "sourceLabel": "evaluate()",
+          "targetLabel": ".execute()"
+        },
+        {
+          "rel": "calls",
+          "score": "0.85",
+          "file": "test/w3c/sparql12-main.ts",
+          "loc": "L177",
+          "sourceLabel": "evaluate()",
+          "targetLabel": ".getQuads()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L1205",
+          "sourceLabel": "engine_bench.ts",
+          "targetLabel": "askQuery()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L1230",
+          "sourceLabel": "engine_bench.ts",
+          "targetLabel": "constructQuery()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L798",
+          "sourceLabel": "verifyConstructEquality()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L841",
+          "sourceLabel": "verifyConstructIsoEquality()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L876",
+          "sourceLabel": "storeQuadStrings()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L808",
+          "sourceLabel": "verifyConstructEquality()",
+          "targetLabel": "canonicalizeComunicaTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L850",
+          "sourceLabel": "verifyConstructIsoEquality()",
+          "targetLabel": "canonicalizeComunicaTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L746",
+          "sourceLabel": "verifySelectEquality()",
+          "targetLabel": "oxigraphBindingRecord()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/engine_bench.ts",
+          "loc": "L913",
+          "sourceLabel": "verifyUpdateEquality()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L887",
+          "sourceLabel": "runOxigraph()",
+          "targetLabel": "oxigraphBindingRecord()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L900",
+          "sourceLabel": "runOxigraph()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L830",
+          "sourceLabel": "runWazoo()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L743",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateBgp()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L744",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateJoinChain()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L745",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateOptional()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L746",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateUnion()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L747",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateMinus()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L748",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateFilterNumeric()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L749",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateFilterString()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L750",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateBindValues()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L751",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateAggregate()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L752",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateOrderLimit()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L753",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generatePath()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L754",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateAsk()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/heldout-fuzz.ts",
+          "loc": "L755",
+          "sourceLabel": "heldout-fuzz.ts",
+          "targetLabel": "generateConstruct()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "bench/latency-check.ts",
+          "loc": "L56",
+          "sourceLabel": "latency-check.ts",
+          "targetLabel": "key()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "cli/native-coverage.ts",
+          "loc": "L114",
+          "sourceLabel": "native-coverage.ts",
+          "targetLabel": "relativeFile()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "docs/link-check.ts",
+          "loc": "L96",
+          "sourceLabel": "link-check.ts",
+          "targetLabel": "worker()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": "gs()",
+          "targetLabel": "dn()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L13",
+          "sourceLabel": "ke()",
+          "targetLabel": "we()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": "na()",
+          "targetLabel": "ai()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L1",
+          "sourceLabel": "xs()",
+          "targetLabel": "ii()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/app.js",
+          "loc": "L12",
+          "sourceLabel": "z()",
+          "targetLabel": "we()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/datasets/verify.ts",
+          "loc": "L115",
+          "sourceLabel": "verify.ts",
+          "targetLabel": "quadKey()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "playground/datasets/verify.ts",
+          "loc": "L118",
+          "sourceLabel": "verify.ts",
+          "targetLabel": "q()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/evaluator/bgp-evaluator.ts",
+          "loc": "L1180",
+          "sourceLabel": "patternListContainsExists()",
+          "targetLabel": "patternContainsExists()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/evaluator/load-policy.ts",
+          "loc": "L117",
+          "sourceLabel": "assertLoadAllowed()",
+          "targetLabel": "isBlockedAddress()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/evaluator/pattern-compiler.test.ts",
+          "loc": "L50",
+          "sourceLabel": "pattern-compiler.test.ts",
+          "targetLabel": "wildcards()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/evaluator/select-pipeline.ts",
+          "loc": "L151",
+          "sourceLabel": "applySelectPipeline()",
+          "targetLabel": "withoutBlankNodes()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/lexer-dispatch.test.ts",
+          "loc": "L145",
+          "sourceLabel": "lexer-dispatch.test.ts",
+          "targetLabel": "toSticky()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/literal-terms.ts",
+          "loc": "L41",
+          "sourceLabel": "literalOf()",
+          "targetLabel": "literalEquals()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/term-values.ts",
+          "loc": "L102",
+          "sourceLabel": "term-values.ts",
+          "targetLabel": "defaultGraphEquals()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/term-values.ts",
+          "loc": "L65",
+          "sourceLabel": "blankNodeTerm()",
+          "targetLabel": "blankNodeEquals()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/term-values.ts",
+          "loc": "L44",
+          "sourceLabel": "namedNodeTerm()",
+          "targetLabel": "namedNodeEquals()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/parser/term-values.ts",
+          "loc": "L86",
+          "sourceLabel": "variableTerm()",
+          "targetLabel": "variableEquals()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/planner/join-order-search.ts",
+          "loc": "L135",
+          "sourceLabel": "searchBestJoinOrder()",
+          "targetLabel": "patternVariables()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/store/memory-store-equivalence.test.ts",
+          "loc": "L88",
+          "sourceLabel": "assertSame()",
+          "targetLabel": "referenceQuadKey()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/store/memory-store-equivalence.test.ts",
+          "loc": "L16",
+          "sourceLabel": "referenceQuadKey()",
+          "targetLabel": "termKey()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/store/memory-store-equivalence.test.ts",
+          "loc": "L47",
+          "sourceLabel": ".match()",
+          "targetLabel": "referenceQuadKey()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L153",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newNamedNode()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L154",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newBlankNode()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L155",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newLiteral()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L156",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "variableTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L158",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newQuad()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L159",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newFromTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/data-factory.ts",
+          "loc": "L160",
+          "sourceLabel": "data-factory.ts",
+          "targetLabel": "newFromQuad()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/sha512.ts",
+          "loc": "L118",
+          "sourceLabel": "sha384Hex()",
+          "targetLabel": "word64Hex()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/term/sha512.ts",
+          "loc": "L126",
+          "sourceLabel": "sha512Hex()",
+          "targetLabel": "word64Hex()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "src/wazoo-sparql-engine-update-limits.test.ts",
+          "loc": "L19",
+          "sourceLabel": "contents()",
+          "targetLabel": "termKey()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/fuzz/expression-explanations.ts",
+          "loc": "L82",
+          "sourceLabel": "operandRows()",
+          "targetLabel": "renderExpression()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/fuzz/expression-explanations.ts",
+          "loc": "L244",
+          "sourceLabel": "expression-explanations.ts",
+          "targetLabel": "oxigraphDropsQuotient()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/parity/parity-harness.ts",
+          "loc": "L212",
+          "sourceLabel": "compareResult()",
+          "targetLabel": "canonicalQuadString()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/parity/parity-harness.ts",
+          "loc": "L139",
+          "sourceLabel": "runComunicaConstruct()",
+          "targetLabel": "canonicalComunicaQuadString()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/manifest.ts",
+          "loc": "L119",
+          "sourceLabel": "parseTestCase()",
+          "targetLabel": "filePath()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L553",
+          "sourceLabel": ".runComunicaQuery()",
+          "targetLabel": "canonicalizeComunicaTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L568",
+          "sourceLabel": ".runComunicaQuery()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L784",
+          "sourceLabel": ".conformanceReport()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L828",
+          "sourceLabel": "evaluate()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L461",
+          "sourceLabel": ".resultSetStrings()",
+          "targetLabel": "bindingRecord()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L746",
+          "sourceLabel": ".storeQuadRecords()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/runner.ts",
+          "loc": "L741",
+          "sourceLabel": ".storeQuadStrings()",
+          "targetLabel": "canonicalizeRdfTerm()"
+        },
+        {
+          "rel": "indirect_call",
+          "score": "0.85",
+          "file": "test/w3c/w3c-main.ts",
+          "loc": "L129",
+          "sourceLabel": "w3c-main.ts",
+          "targetLabel": "readFixture()"
+        }
+      ]
+    },
+    {
+      "title": "Q5: Communities containing symbols from src/store/",
+      "rows": [
+        {
+          "community": "52",
+          "symbols": "24"
+        },
+        {
+          "community": "59",
+          "symbols": "21"
+        },
+        {
+          "community": "7",
+          "symbols": "20"
+        },
+        {
+          "community": "66",
+          "symbols": "20"
+        },
+        {
+          "community": "23",
+          "symbols": "14"
+        },
+        {
+          "community": "91",
+          "symbols": "13"
+        },
+        {
+          "community": "2",
+          "symbols": "12"
+        },
+        {
+          "community": "31",
+          "symbols": "6"
+        },
+        {
+          "community": "26",
+          "symbols": "3"
+        },
+        {
+          "community": "128",
+          "symbols": "3"
+        },
+        {
+          "community": "8",
+          "symbols": "2"
+        },
+        {
+          "community": "28",
+          "symbols": "1"
+        }
+      ]
+    }
+  ]
+}

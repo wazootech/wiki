@@ -1,0 +1,10 @@
+[graphify extract] incremental scan of C:\Users\ethan\AppData\Local\Temp\graphify-trial\src
+[graphify extract] --code-only: skipping 30 non-code file(s) (23 docs, 0 papers, 7 images) ΓÇö no LLM extraction
+[graphify extract] 0 code, 0 docs, 0 papers, 0 images changed; 369 unchanged; 0 deleted
+[graphify extract] 2503 file(s) not classified (no supported extension or shebang), skipped: .gitattributes, .gitignore, .prettierignore, .ruby-version, .sync-base, @comunica%2Factor-http-fetch@5.5.0.patch (+2497 more)
+[graphify extract] warning: 2503 of 2902 files seen (86%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+[graphify extract] AST extraction on 0 code files...
+[graphify extract] wrote C:\Users\ethan\AppData\Local\Temp\graphify-trial\src\graphify-out\graph.json: 3383 nodes, 10151 edges, 132 communities
+[graphify extract] wrote C:\Users\ethan\AppData\Local\Temp\graphify-trial\src\graphify-out\.graphify_analysis.json
+[graphify extract] incremental summary: 369 files cached/unchanged, 0 re-extracted, 0 deleted
+[graphify extract] next: run `graphify cluster-only C:\Users\ethan\AppData\Local\Temp\graphify-trial\src` to generate GRAPH_REPORT.md and name communities

@@ -1,0 +1,25 @@
+[graphify extract] scanning C:\Users\ethan\AppData\Local\Temp\graphify-trial\src
+[graphify extract] --code-only: skipping 30 non-code file(s) (23 docs, 0 papers, 7 images) ΓÇö no LLM extraction
+[graphify extract] found 369 code, 0 docs, 0 papers, 0 images
+[graphify extract] 2503 file(s) not classified (no supported extension or shebang), skipped: .gitattributes, .gitignore, .prettierignore, .ruby-version, .sync-base, @comunica%2Factor-http-fetch@5.5.0.patch (+2497 more)
+[graphify extract] warning: 2503 of 2902 files seen (86%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+[graphify extract] AST extraction on 369 code files...
+  AST cache: 0/369 files served from cache (0%); 369 to extract
+  AST extraction: 100/369 uncached files (27%) [6 workers]
+  AST extraction: 200/369 uncached files (54%) [6 workers]
+  AST extraction: 300/369 uncached files (81%) [6 workers]
+  AST extraction: 369/369 uncached files (100%) [6 workers]
+uvx :   warning: 1 file(s) had syntax errors and may be partially extracted: src/parser/sparql-context.ts (error 
+region at line 1, 177 symbol(s) extracted)
+At line:6 char:1
++ uvx --from graphifyy==0.9.131 graphify extract . --code-only 2>&1 | T ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  warning: 1 fi...l(s) extracted):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  warning: 44 code file(s) yielded no symbols (0.17 MB) ΓÇö a data file, or source this extractor models no symbols 
+for: bench/cli-bench-stats.test.ts, cli/main.ts, cli/node-main.ts, playground/bundle-entry.ts, src/evaluator/join.ts 
+(+39 more)
+[graphify extract] wrote C:\Users\ethan\AppData\Local\Temp\graphify-trial\src\graphify-out\graph.json: 3383 nodes, 10151 edges, 132 communities
+[graphify extract] wrote C:\Users\ethan\AppData\Local\Temp\graphify-trial\src\graphify-out\.graphify_analysis.json
+[graphify extract] next: run `graphify cluster-only C:\Users\ethan\AppData\Local\Temp\graphify-trial\src` to generate GRAPH_REPORT.md and name communities

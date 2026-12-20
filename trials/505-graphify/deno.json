@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "@/": "../../../../../repos/sparql-engine/src/"
+  }
+}

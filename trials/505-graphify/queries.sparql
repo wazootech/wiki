@@ -1,0 +1,88 @@
+# === Q0a: Reconcile node count ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT (COUNT(DISTINCT ?n) AS ?nodes) WHERE { ?n cg:nodeId ?id }
+
+# === Q0b: Reconcile link/statement count ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT (COUNT(DISTINCT ?e) AS ?edges) WHERE { ?e cg:relation ?rel ; cg:confidence ?conf }
+
+# === Q0c: Reconcile also_seen observation count ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT (COUNT(DISTINCT ?o) AS ?observations) WHERE { ?o a cg:Observation }
+
+# === Q1a: Functions that call MemoryStore methods directly ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?caller ?method WHERE {
+  ?e a cg:calls ; cg:source ?c ; cg:target ?m .
+  ?c rdfs:label ?caller .
+  ?m rdfs:label ?method ; cg:sourceFile "src/store/memory-store.ts" .
+  FILTER(STRSTARTS(?method, "."))
+}
+ORDER BY ?caller ?method
+
+# === Q1b: One-hop callers of those callers ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?outer ?directCaller WHERE {
+  ?e1 a cg:calls ; cg:source ?c ; cg:target ?m .
+  ?m cg:sourceFile "src/store/memory-store.ts" ; rdfs:label ?method .
+  FILTER(STRSTARTS(?method, "."))
+  ?c rdfs:label ?directCaller .
+  ?e2 a cg:calls ; cg:source ?o ; cg:target ?c .
+  ?o rdfs:label ?outer .
+}
+ORDER BY ?outer ?directCaller
+
+# === Q2: Files importing src/store/memory-store.ts (imports, imports_from, re_exports) ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT DISTINCT ?rel ?file WHERE {
+  ?e cg:relation ?rel ; cg:source ?s ; cg:target ?t .
+  FILTER(?rel = "imports" || ?rel = "imports_from" || ?rel = "re_exports")
+  ?s cg:sourceFile ?file .
+  ?t cg:sourceFile "src/store/memory-store.ts" .
+}
+ORDER BY ?rel ?file
+
+# === Q3: Symbols contained in numeric-arithmetic.ts and what they call ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?symbol ?callee WHERE {
+  ?c a cg:contains ; cg:source ?f ; cg:target ?s .
+  ?f rdfs:label "numeric-arithmetic.ts" .
+  ?s rdfs:label ?symbol .
+  OPTIONAL {
+    ?e a cg:calls ; cg:source ?s ; cg:target ?t .
+    ?t rdfs:label ?callee .
+  }
+}
+ORDER BY ?symbol ?callee
+
+# === Q4a: INFERRED edges by relation and count ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT ?rel (COUNT(*) AS ?n) WHERE {
+  ?e cg:confidence "INFERRED" ; cg:relation ?rel .
+}
+GROUP BY ?rel
+ORDER BY DESC(?n)
+
+# === Q4b: INFERRED edges with score and source location ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?rel ?score ?file ?loc ?sourceLabel ?targetLabel WHERE {
+  ?e cg:confidence "INFERRED" ; cg:relation ?rel ; cg:confidenceScore ?score ;
+     cg:sourceFile ?file ; cg:source ?s ; cg:target ?t .
+  OPTIONAL { ?e cg:sourceLocation ?loc }
+  ?s rdfs:label ?sourceLabel .
+  ?t rdfs:label ?targetLabel .
+}
+ORDER BY ?rel ?file
+
+# === Q5: Communities containing symbols from src/store/ ===
+PREFIX cg: <https://wazoo.dev/codegraph/sparql-engine/vocab#>
+SELECT ?community (COUNT(DISTINCT ?n) AS ?symbols) WHERE {
+  ?n cg:community ?community ; cg:sourceFile ?file .
+  FILTER(STRSTARTS(?file, "src/store/"))
+}
+GROUP BY ?community
+ORDER BY DESC(?symbols) ?community
