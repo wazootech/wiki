@@ -1348,9 +1348,13 @@ function parseInitCommandArgs(
     const token = args[index]!;
     if (token === "--help" || token === "-h") {
       console.log(
-        `Usage: wiki init [OPTIONS]\n\nScaffold a new wiki project in the current directory.\n\nOptions:\n  --git                               Run git init after scaffolding.\n  --repo TEXT                         Infer GitHub Pages defaults from owner/repo.\n  --graph-context-wiki TEXT           Override graph.context.wiki.\n  --site-base-url TEXT                Override site.base_url.\n  --site-url-style [file|dir]          Override site.url_style.\n  --site-layout TEXT                  Override site.layout.\n  --graph-content-predicate TEXT      Override graph.content_predicate.\n  --link-style [standard|wikilink]     Override link.style.\n  --input TEXT                        Override wiki.input (repeatable).\n  --graph-base-iri TEXT               Override graph.base_iri.\n  --graph-implicit-types TEXT         Default type for untyped documents (repeatable).\n  --graph-implicit-types-policy TEXT  Strategy for applying implicit types.\n  --graph-include-file-extension      Include .md in graph document URIs.\n  --no-graph-include-file-extension   Omit .md from graph document URIs.\n  --template TEXT                     Use a starter template from wiki-templates.\n  --help                              Show this message and exit.`,
+        `Usage: wiki init [OPTIONS]\n\nScaffold a new wiki project in the current directory.\n\nOptions:\n  --git                               Run git init after scaffolding.\n  --no-agents                         Skip AGENTS.md and its suggestion.\n  --repo TEXT                         Infer GitHub Pages defaults from owner/repo.\n  --graph-context-wiki TEXT           Override graph.context.wiki.\n  --site-base-url TEXT                Override site.base_url.\n  --site-url-style [file|dir]          Override site.url_style.\n  --site-layout TEXT                  Override site.layout.\n  --graph-content-predicate TEXT      Override graph.content_predicate.\n  --link-style [standard|wikilink]     Override link.style.\n  --input TEXT                        Override wiki.input (repeatable).\n  --graph-base-iri TEXT               Override graph.base_iri.\n  --graph-implicit-types TEXT         Default type for untyped documents (repeatable).\n  --graph-implicit-types-policy TEXT  Strategy for applying implicit types.\n  --graph-include-file-extension      Include .md in graph document URIs.\n  --no-graph-include-file-extension   Omit .md from graph document URIs.\n  --template TEXT                     Use a starter template from wiki-templates.\n  --help                              Show this message and exit.`,
       );
       return EXIT_OK;
+    }
+    if (token === "--no-agents") {
+      values["agents"] = false;
+      continue;
     }
     if (token === "--git") {
       values["init_git"] = true;

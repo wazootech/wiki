@@ -193,7 +193,7 @@ test("scaffold writes the starter files while preserving an existing gitignore",
     assertEquals(result.config_path, join(root, "wiki.yml"));
     assertEquals(
       result.written_paths.map((path) => basename(path)),
-      ["README.md", "wiki", "wiki.yml"],
+      ["README.md", "wiki", "wiki.yml", "AGENTS.md"],
     );
     assertEquals(readText(gitignore), "# custom ignore\n.env\n");
     assertEquals(isDirectory(join(root, "wiki")), true);
@@ -270,7 +270,7 @@ test("scaffold creates a default gitignore and reports every created path", () =
     assertEquals(result.ok, true);
     assertEquals(
       result.written_paths.map((path) => basename(path)),
-      [".gitignore", "README.md", "wiki", "wiki.yml"],
+      [".gitignore", "README.md", "wiki", "wiki.yml", "AGENTS.md"],
     );
     assertStringIncludes(readText(join(root, ".gitignore")), ".wiki/");
     assertStringIncludes(readText(join(root, ".gitignore")), "_site/");
@@ -332,6 +332,7 @@ test("failed local git init rolls back generated files and preserves existing pa
     );
     assertEquals(readText(gitignore), "# keep\n");
     assertEquals(isDirectory(wikiDirectory), true);
+    assertEquals(pathExists(join(root, "AGENTS.md")), false);
     assertEquals(pathExists(join(root, "README.md")), false);
     assertEquals(pathExists(join(root, "wiki.yml")), false);
     assertEquals(pathExists(join(root, ".git")), false);
@@ -546,5 +547,41 @@ test("a freshly scaffolded wiki passes lint --strict and check --strict (#376)",
     }
   } finally {
     cleanup(root);
+  }
+});
+
+test("template guidance respects local instructions and opt-out", () => {
+  for (const mode of ["existing", "skip", "copy", "fallback"]) {
+    const root = tempRoot();
+    try {
+      const path = join(root, "AGENTS.md");
+      if (mode === "existing") sys.writeTextFileSync(path, "Local");
+      const result = fetchTemplate(root, "generic", {
+        agents: mode !== "skip",
+        cloneRepository(destination) {
+          const dir = join(destination, "templates", "generic");
+          sys.mkdirSync(dir, { recursive: true });
+          sys.writeTextFileSync(join(dir, "README.md"), "# Template");
+          if (mode !== "fallback")
+            sys.writeTextFileSync(join(dir, "AGENTS.md"), "Template");
+          return { code: 0, stderr: "" };
+        },
+      });
+      assertEquals(result.ok, true, result.error_message ?? "");
+      assertEquals(
+        result.message.includes("Consider adding"),
+        mode === "existing",
+      );
+      if (mode === "skip") assertEquals(pathExists(path), false);
+      else if (mode === "fallback")
+        assertStringIncludes(readText(path), "wiki check --strict");
+      else
+        assertEquals(
+          readText(path),
+          mode === "existing" ? "Local" : "Template",
+        );
+    } finally {
+      cleanup(root);
+    }
   }
 });

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `wiki init` writes `AGENTS.md` when missing. Pass `--no-agents` to skip it.
+
 ### Changed
 
 - `wiki export` now calls its default format `json` and accepts

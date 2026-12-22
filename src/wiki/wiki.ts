@@ -173,6 +173,8 @@ export function resolveRuntimeConfig(
 }
 
 export interface WikiInitOptions extends Omit<ResolveInitOptions, "cwd"> {
+  /** Set to false to skip AGENTS.md. */
+  readonly agents?: boolean;
   readonly cwd?: string;
   readonly template?: string | null;
 }
@@ -190,15 +192,16 @@ export class Wiki {
   static init(options: WikiInitOptions = {}): ScaffoldResult {
     const cwd = options.cwd ?? sys.cwd();
     if (options.template !== undefined && options.template !== null) {
-      return fetchTemplate(cwd, options.template);
+      return fetchTemplate(cwd, options.template, {
+        agents: options.agents ?? true,
+      });
     }
     const { cwd: _cwd, template: _template, ...initOptions } = options;
     const resolved = resolveInitOptions({ ...initOptions, cwd });
-    return scaffoldWiki(
-      cwd,
-      resolved,
-      options.init_git === undefined ? {} : { init_git: options.init_git },
-    );
+    return scaffoldWiki(cwd, resolved, {
+      init_git: options.init_git ?? false,
+      agents: options.agents ?? true,
+    });
   }
 
   /**

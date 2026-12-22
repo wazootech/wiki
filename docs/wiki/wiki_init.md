@@ -5,9 +5,13 @@ description: Scaffold wiki.yml and an empty wiki/ folder for markdown pages.
 
 # `wiki init`
 
-Create a new wiki project in the **current directory**: `wiki.yml`, `README.md`, and an empty `wiki/` folder for your markdown pages.
+Create a new wiki project in the **current directory**: `wiki.yml`, `README.md`, `AGENTS.md`, and an empty `wiki/` folder for your markdown pages.
 
 Does not use loaded Config; safe to run before a config exists. Init runs once per clean directory — if `wiki.yml`, `README.md`, or a non-empty `wiki/` already exist, use a new directory or remove those files before re-running.
+
+`AGENTS.md` tells agents where to edit pages and how to run `wiki lint --strict` and `wiki check --strict`. If the file exists, Wiki leaves it unchanged and suggests one line to add. A lone `CLAUDE.md` does not prevent creation.
+
+Starter templates can supply their own `AGENTS.md`. Pass `--no-agents` to skip the file and the suggestion.
 
 ## Usage
 
@@ -28,6 +32,7 @@ wiki init --graph-context-wiki https://example.org/mywiki/ --site-base-url /mywi
 
 | Flag                             | Description                                                                                    | `wiki.yml` key                                   |
 | -------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `--no-agents`                    | Skip `AGENTS.md` and its suggestion                                                            | —                                                |
 | `--git`                          | Run `git init` after scaffolding                                                               | —                                                |
 | `--repo`                         | GitHub `owner/repo`; infer `graph.context.wiki` and `site.base_url` for GitHub Pages           | `graph.context.wiki`, `site.base_url` (inferred) |
 | `--graph-context-wiki`           | Override `graph.context.wiki` (overrides `--repo` inference)                                   | `graph.context.wiki`                             |
