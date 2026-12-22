@@ -193,3 +193,45 @@ test("quiet formatting still writes, and does not hide a failing check", () =>
     });
     assertEquals((await run(root, "fmt", "--check")).code, 0);
   }));
+
+test("strict Turtle warnings fail JSON checks and prevent build and edit writes", () =>
+  fixture(async (root) => {
+    sys.writeTextFileSync(
+      join(root, "wiki", "Page.md"),
+      "# Page\n\n```turtle\n:broken syntax !!!\n```\n",
+    );
+    const check = await run(root, "check", "--json", "--strict");
+    assertEquals(check.code, 1, check.err);
+    assertEquals(JSON.parse(check.out).ok, false);
+    const build = await run(root, "build", "--strict", "--output-dir", "site");
+    assertEquals(build.code, 1, build.err);
+    assert(![...sys.readDirSync(root)].some((entry) => entry.name === "site"));
+    const edit = await run(
+      root,
+      "file",
+      "new",
+      "wiki/New.md",
+      "--body",
+      "Hello",
+      "--apply",
+      "--strict",
+      "--json",
+    );
+    assertEquals(edit.code, 1, edit.err);
+    assertEquals(JSON.parse(edit.out).status, "rejected");
+    assertEquals([...sys.readDirSync(join(root, "wiki"))].length, 1);
+  }));
+
+test("strict builds report failed SPARQL blocks before publishing", () =>
+  fixture(async (root) => {
+    const page = join(root, "wiki", "Page.md");
+    const body =
+      "# Page\n\n<!-- sparql:start -->\n```sparql\nINVALID QUERY\n```\n<!-- sparql:end -->\n";
+    sys.writeTextFileSync(page, body);
+    const result = await run(root, "build", "--render", "--strict", "--json");
+    assertEquals(result.code, 1, result.err);
+    assert(result.err.includes("Error rendering query in Page.md"), result.err);
+    assertEquals(JSON.parse(result.out).ok, false);
+    assertEquals(sys.readTextFileSync(page), body);
+    assertEquals([...sys.readDirSync(root)].length, 2);
+  }));

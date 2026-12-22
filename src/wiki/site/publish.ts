@@ -1,3 +1,4 @@
+import { cliFlags } from "../cli_flags.ts";
 import * as sys from "../sys.ts";
 import { dirname, join, resolve } from "@std/path";
 import { isFile, pathExists } from "../fspath.ts";
@@ -23,18 +24,35 @@ import {
 } from "./output_dir.ts";
 import { publicConfig, publicLeaks, visibilityErrors } from "./public.ts";
 
+function failedBuild(message: string): BuildResult {
+  return {
+    ok: false,
+    page_count: 0,
+    asset_count: 0,
+    written_paths: [],
+    error_message: message,
+  };
+}
+
 export async function buildStaticSite(
   wiki: Wiki,
   options: BuildOptions,
 ): Promise<BuildResult> {
   const config = wiki.config;
+  // Strict builds validate all blocks before changing Markdown or site output.
+  const preview = options.strict || options.dry_run;
+  let renderPending = false;
   if (options.render_first) {
     const renderOptions = {
       ...(options.reload_graph ? { reload: true } : {}),
-      ...(options.dry_run ? { check: true } : {}),
-      ...(options.disk_cache && !options.dry_run ? { cache: true } : {}),
+      ...(preview ? { check: true } : {}),
+      ...(options.disk_cache && !preview ? { cache: true } : {}),
     };
-    await wiki.render(null, renderOptions);
+    const rendered = await wiki.render(null, renderOptions);
+    if (options.strict && rendered.error_count)
+      return failedBuild(rendered.render_errors.join("\n"));
+    renderPending =
+      !!options.strict && !options.dry_run && rendered.stale_files.length > 0;
   }
 
   if (!config.wiki.input.some((path) => pathExists(path))) {
@@ -62,6 +80,15 @@ export async function buildStaticSite(
     }
   }
 
+  if (cliFlags()?.warned)
+    return failedBuild("Strict build stopped because of warnings.");
+  if (renderPending) {
+    const rendered = await wiki.render(null, {
+      cache: options.disk_cache ?? false,
+    });
+    if (rendered.error_count)
+      return failedBuild(rendered.render_errors.join("\n"));
+  }
   const baseUrl = options.base_url ?? config.site.base_url;
   const urlStyle = options.url_style ?? config.site.url_style;
   const published = options.public_only ? publicConfig(config) : config;

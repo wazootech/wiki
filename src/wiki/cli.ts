@@ -209,7 +209,10 @@ async function runAuditCommand(
     const presented = options.strict ? report.applyStrict() : report;
     console.log(
       JSON.stringify(
-        buildCheckEnvelope(presented, wiki.config, files),
+        {
+          ...buildCheckEnvelope(presented, wiki.config, files),
+          ok: presented.ok && !cliFlags()?.warned,
+        },
         null,
         2,
       ),

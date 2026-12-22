@@ -26,6 +26,7 @@
  * (conflicts, rejections); a malformed edit throws {@link EditUsageError}.
  */
 
+import { cliFlags } from "./cli_flags.ts";
 import * as sys from "./sys.ts";
 import { basename, dirname, extname, join, resolve } from "@std/path";
 import { runCheck, runLint } from "./audit.ts";
@@ -310,7 +311,7 @@ export async function applyEdit(
       : issue,
   );
   const blocking = introduced.some((issue) => issue.severity === "error");
-  if (blocking && (options.strict || !options.force)) {
+  if (cliFlags()?.warned || (blocking && (options.strict || !options.force))) {
     return report("rejected", files, [], introduced, envelope);
   }
   if (!(options.apply ?? false)) {
