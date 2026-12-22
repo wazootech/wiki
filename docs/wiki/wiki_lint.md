@@ -11,7 +11,7 @@ Run **convention** audits on the wiki: broken links, filename pattern, heading s
 
 When `lint.heading_levels` or `lint.duplicate_headings` is enabled, Wiki runs the in-process ESLint Markdown adapter with `@eslint/markdown`'s `markdown/heading-increment` and `markdown/no-duplicate-headings` rules. It maps those diagnostics into Wiki's existing issue codes and severity report without an external ESLint config or subprocess. Wiki keeps the duplicate rule's H2+ scope and heading normalization, along with broken-link resolution, `wiki:` CURIEs, filename rules, editorial heading style, Setext-aware thematic-break checks, and link style. Mechanical formatting remains `wiki fmt`'s job through dprint.
 
-Exits **0 silently** on success unless `-v` is set. See [Design Philosophies](Design_Philosophies.md).
+Exits **0 silently** on success unless `-v` or JSON output is requested. See [Design Philosophies](Design_Philosophies.md).
 
 ## Usage
 
@@ -25,11 +25,14 @@ wiki lint --strict
 
 ## Options
 
-| Flag              | Description                                    |
-| ----------------- | ---------------------------------------------- |
-| `FILE...`         | Optional markdown paths; otherwise entire wiki |
-| `-v`, `--verbose` | Print warnings                                 |
-| `--strict`        | Treat warnings as errors (exit 1)              |
+| Flag                                 | Description                                    |
+| ------------------------------------ | ---------------------------------------------- |
+| `FILE...`                            | Optional markdown paths; otherwise entire wiki |
+| `-v`, `--verbose`                    | Print warnings                                 |
+| `--strict`                           | Treat warnings as errors (exit 1)              |
+| `--json`, `-f json`, `--format json` | Write the audit report to stdout               |
+
+See [Finding codes](wiki_check.md#finding-codes) for the rule names and severity codes in text and JSON.
 
 ## What is linted
 

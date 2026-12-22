@@ -112,7 +112,13 @@ export class AuditReport {
     if (this.warnings.length === 0) return this;
     return new AuditReport({
       ok: false,
-      errors: [...this.errors, ...this.warnings],
+      errors: [
+        ...this.errors,
+        ...this.warnings.map((issue) => ({
+          ...issue,
+          severity: "error" as const,
+        })),
+      ],
       warnings: [],
     });
   }

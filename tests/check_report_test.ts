@@ -74,6 +74,7 @@ async function check(
 const RESULT_KEYS = [
   "check",
   "code",
+  "findingCode",
   "frontmatterKeys",
   "instancePath",
   "keyword",
@@ -125,6 +126,9 @@ test("check -f json reports each missing field with its key, constraint, and nam
     const [first, second] = doc!.results;
     assertEquals(Object.keys(first!).sort(), RESULT_KEYS);
     assertEquals(first!.code, "shacl_violation");
+    assertEquals(first!.findingCode, null);
+    assertEquals(payload.issues[0]!.findingCode, null);
+    assert(!/\[[EW]\d{3}\]/.test(result.stderr));
     assertEquals(first!.check, "shacl");
     assertEquals(first!.resultPath, `${SCHEMA}description`);
     assertEquals(first!.frontmatterKeys[0], "description");
@@ -292,11 +296,14 @@ test("check -f json carries JSON Schema failures with their code and instance pa
     const payload = JSON.parse(result.stdout) as CheckEnvelope;
     const [issue] = payload.issues;
     assertEquals(issue!.code, "frontmatter_schema");
+    assertEquals(issue!.findingCode, "E106");
+    assert(result.stderr.includes("[E106]"));
     assert(result.stderr.includes(issue!.message), result.stderr);
 
     const [found] = payload.documents[0]!.results;
     assertEquals(found!.check, "jsonSchema");
     assertEquals(found!.code, "frontmatter_schema");
+    assertEquals(found!.findingCode, "E106");
     assertEquals(found!.schema, "thing.schema.json");
     assertEquals(found!.instancePath, ["name"]);
     assertEquals(found!.frontmatterKeys, ["name"]);
