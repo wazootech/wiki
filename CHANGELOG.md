@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- `wiki init` writes `AGENTS.md` when missing. Pass `--no-agents` to skip it.
+
 ### Changed
 
 - `wiki check` and `wiki lint` show stable finding codes in text and JSON.

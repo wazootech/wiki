@@ -119,3 +119,56 @@ test("upgrade help is local and documents check, confirmation, and verbosity fla
   assertStringIncludes(result.stdout, "-v, --verbose");
   assertEquals(result.stderr, "");
 });
+
+test("init writes guidance for configured inputs even with CLAUDE.md", async () => {
+  const root = createRoot();
+  try {
+    sys.writeTextFileSync(root + "/CLAUDE.md", "Keep me");
+    const result = await runCli(
+      ["init", "--input", "notes", "--input", "pages"],
+      root,
+    );
+    assertEquals(result.code, 0, result.stderr);
+    const text = sys.readTextFileSync(root + "/AGENTS.md");
+    for (const part of [
+      "notes",
+      "pages",
+      "wiki lint --strict",
+      "wiki check --strict",
+    ])
+      assertStringIncludes(text, part);
+    assertEquals(sys.readTextFileSync(root + "/CLAUDE.md"), "Keep me");
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("init preserves existing guidance and suggests one line", async () => {
+  const root = createRoot();
+  try {
+    sys.writeTextFileSync(root + "/AGENTS.md", "Custom");
+    const result = await runCli(["init"], root);
+    assertEquals(result.code, 0, result.stderr);
+    assertEquals(sys.readTextFileSync(root + "/AGENTS.md"), "Custom");
+    const lines = result.stdout.trim().split("\n");
+    assertEquals(lines.length, 2);
+    assertStringIncludes(lines[1]!, "wiki/");
+    assertStringIncludes(lines[1]!, "wiki check --strict");
+  } finally {
+    cleanup(root);
+  }
+});
+
+test("init --no-agents skips guidance", async () => {
+  const root = createRoot();
+  try {
+    const result = await runCli(["init", "--no-agents"], root);
+    assertEquals(result.code, 0, result.stderr);
+    assert(!result.stdout.includes("AGENTS.md"));
+    assert(
+      ![...sys.readDirSync(root)].some((entry) => entry.name === "AGENTS.md"),
+    );
+  } finally {
+    cleanup(root);
+  }
+});

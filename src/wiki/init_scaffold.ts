@@ -1,3 +1,4 @@
+import { addAgents, existingAgents, writeNewFile } from "./init_agents.ts";
 import * as sys from "./sys.ts";
 import { dirname, join, resolve } from "@std/path";
 import { isDirectory, isSymlink, pathExists } from "./fspath.ts";
@@ -58,6 +59,8 @@ export const INIT_OPTIONS_TO_CONFIG_PATH = {
 } as const;
 
 export interface ScaffoldSettings {
+  /** Set to false to skip AGENTS.md. */
+  readonly agents?: boolean;
   readonly init_git?: boolean;
   readonly git_runner?: (cwd: string) => { code: number; stderr: string };
 }
@@ -105,7 +108,6 @@ const CONFIG_FILENAMES = [
 const URL_STYLES = new Set(["dir", "file"]);
 const IMPLICIT_TYPES_POLICIES = new Set(["fallback", "append"]);
 const decoder = new TextDecoder();
-const encoder = new TextEncoder();
 
 /**
  * Normalize a `--link-style` override, translating the legacy spellings.
@@ -532,22 +534,6 @@ function ensureDirectory(path: string, created: string[]): void {
   }
 }
 
-function writeNewFile(path: string, text: string, created: string[]): void {
-  const file = sys.openSync(path, { write: true, createNew: true });
-  created.push(path);
-  try {
-    const bytes = encoder.encode(text);
-    let offset = 0;
-    while (offset < bytes.length) {
-      const written = file.writeSync(bytes.subarray(offset));
-      if (written === 0) throw new Error(`Could not finish writing ${path}`);
-      offset += written;
-    }
-  } finally {
-    file.close();
-  }
-}
-
 function removeIfPresent(path: string, recursive = false): string | null {
   try {
     sys.removeSync(path, { recursive });
@@ -643,6 +629,17 @@ export function scaffoldWiki(
     const configPath = join(root, "wiki.yml");
     writeNewFile(configPath, renderWikiYaml(initOptions), created);
     writtenPaths.push(configPath);
+    const suggestion =
+      settings.agents === false
+        ? ""
+        : addAgents(
+            root,
+            created,
+            writtenPaths,
+            initOptions.wiki_inputs?.length
+              ? initOptions.wiki_inputs
+              : ["wiki/"],
+          );
 
     if (settings.init_git === true) {
       gitDirectory = join(root, ".git");
@@ -671,7 +668,7 @@ export function scaffoldWiki(
       ok: true,
       config_path: configPath,
       written_paths: writtenPaths,
-      message,
+      message: message + suggestion,
     };
   } catch (error) {
     return failure(`Failed to scaffold wiki: ${errorText(error)}`);
@@ -684,6 +681,8 @@ export interface TemplateCloneResult {
 }
 
 export interface TemplateDependencies {
+  /** Set to false to skip AGENTS.md. */
+  readonly agents?: boolean;
   readonly cloneRepository?: (destination: string) => TemplateCloneResult;
 }
 
@@ -883,7 +882,10 @@ export function fetchTemplate(
       );
     }
 
-    const entries = templateEntries(templateDir);
+    const skipAgents = dependencies.agents === false || existingAgents(root);
+    const entries = templateEntries(templateDir).filter(
+      (entry) => !skipAgents || entry.path[0] !== "AGENTS.md",
+    );
     if (entries.length === 0) {
       return templateFailure(`Template '${templateName}' is empty.`);
     }
@@ -908,10 +910,14 @@ export function fetchTemplate(
         written.push(destination);
       }
     }
+    const suggestion =
+      dependencies.agents === false ? "" : addAgents(root, created, written);
     return {
       ok: true,
       written_paths: written,
-      message: `Initialized wiki from template '${templateName}' (wazootech/wiki-templates).`,
+      message:
+        `Initialized wiki from template '${templateName}' (wazootech/wiki-templates).` +
+        suggestion,
     };
   } catch (error) {
     return templateFailure(
