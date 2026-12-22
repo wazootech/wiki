@@ -1,0 +1,195 @@
+import { test } from "node:test";
+import { assert, assertEquals } from "@std/assert";
+import { fromFileUrl, join } from "@std/path";
+import * as sys from "../src/wiki/sys.ts";
+
+const entry = fromFileUrl(new URL("../src/wiki/cli.ts", import.meta.url));
+const decode = new TextDecoder();
+
+async function run(cwd: string, ...args: string[]) {
+  const result = await new sys.Command(sys.execPath(), {
+    args: [entry, ...args],
+    cwd,
+    stdout: "piped",
+    stderr: "piped",
+  }).output();
+  return {
+    code: result.code,
+    out: decode.decode(result.stdout),
+    err: decode.decode(result.stderr),
+  };
+}
+
+async function fixture(body: (root: string) => Promise<void>) {
+  const root = sys.makeTempDirSync({ prefix: "wiki-flags-" });
+  try {
+    sys.mkdirSync(join(root, "wiki"));
+    sys.writeTextFileSync(join(root, "wiki.yml"), "wiki:\n  input: [wiki]\n");
+    sys.writeTextFileSync(
+      join(root, "wiki", "Page.md"),
+      "#   Page\n\nSee [[Missing]].\n",
+    );
+    await body(root);
+  } finally {
+    sys.removeSync(root, { recursive: true });
+  }
+}
+
+test("quiet hides both streams only on success", () =>
+  fixture(async (root) => {
+    assertEquals(await run(root, "lint", "--quiet", "--json", "-v"), {
+      code: 0,
+      out: "",
+      err: "",
+    });
+    const failure = await run(root, "--quiet", "lint", "--strict", "--json");
+    assertEquals(failure.code, 1);
+    assert(failure.err.includes("Errors:"));
+    const report = JSON.parse(failure.out);
+    assertEquals(report.ok, false);
+    assertEquals(report.issues[0].severity, "error");
+    assertEquals((await run(root, "fmt", "--quiet", "--bad")).code, 2);
+  }));
+
+test("dry-run and strict preflight preserve existing output", () =>
+  fixture(async (root) => {
+    sys.mkdirSync(join(root, "site"));
+    const marker = join(root, "site", "keep");
+    sys.writeTextFileSync(marker, "original");
+    const build = ["build", "--output-dir", "site", "--json"];
+    const preview = await run(root, ...build, "--render", "--dry-run");
+    assertEquals(preview.code, 0);
+    assertEquals(JSON.parse(preview.out).page_count, 1);
+    assertEquals(JSON.parse(preview.out).written_paths, []);
+    assert(JSON.parse(preview.out).planned_paths.length > 0);
+    const failed = await run(root, ...build, "--strict");
+    assertEquals(failed.code, 1);
+    assertEquals(JSON.parse(failed.out).preflight.errors[0].severity, "error");
+    assertEquals(sys.readTextFileSync(marker), "original");
+    assertEquals([...sys.readDirSync(join(root, "site"))].length, 1);
+  }));
+
+test("format, render, query and export previews leave files alone", () =>
+  fixture(async (root) => {
+    const page = join(root, "wiki", "Page.md");
+    const before = sys.readTextFileSync(page);
+    const preview = await run(root, "fmt", "--dry-run", "--json");
+    assertEquals(preview.code, 0);
+    assertEquals(JSON.parse(preview.out).stale_files.length, 1);
+    for (const args of [
+      ["render"],
+      ["query", "ASK {}", "-o", "result"],
+      ["export", "-o", "result"],
+      ["graph", "list"],
+      ["fix"],
+      ["link"],
+    ]) {
+      const res = await run(
+        root,
+        ...args,
+        "--json",
+        ...(args[0] === "graph" ? [] : ["--dry-run"]),
+      );
+      assertEquals(res.code, 0, res.err);
+      JSON.parse(res.out);
+    }
+    assertEquals(sys.readTextFileSync(page), before);
+    assertEquals([...sys.readDirSync(root)].map((e) => e.name).sort(), [
+      "wiki",
+      "wiki.yml",
+    ]);
+  }));
+
+test("source previews never change the configuration or create a cache", () =>
+  fixture(async (root) => {
+    const config = join(root, "wiki.yml");
+    const before = sys.readTextFileSync(config);
+    const install = await run(
+      root,
+      "i",
+      "https://example.org/acme/data.git",
+      "--dry-run",
+      "--json",
+    );
+    assertEquals(install.code, 0, install.err);
+    assertEquals(JSON.parse(install.out).sources[0].name, "data");
+    assertEquals(sys.readTextFileSync(config), before);
+    sys.writeTextFileSync(
+      config,
+      before +
+        "sources:\n  - name: data\n    type: git\n    url: https://example.org/acme/data.git\n",
+    );
+    const declared = sys.readTextFileSync(config);
+    assertEquals((await run(root, "remove", "data", "--dry-run")).code, 0);
+    assertEquals(sys.readTextFileSync(config), declared);
+    assertEquals(
+      (await run(root, "update", "missing", "--strict", "--dry-run")).code,
+      1,
+    );
+    assertEquals([...sys.readDirSync(root)].length, 2);
+  }));
+
+test("init previews an empty directory without creating files", async () => {
+  const root = sys.makeTempDirSync({ prefix: "wiki-init-" });
+  try {
+    const result = await run(root, "init", "--git", "--dry-run", "--json");
+    assertEquals(result.code, 0, result.err);
+    assert(JSON.parse(result.out).message.includes("wiki.yml"));
+    assertEquals([...sys.readDirSync(root)], []);
+  } finally {
+    sys.removeSync(root, { recursive: true });
+  }
+});
+
+test("file edits preserve literal flag values and reject conflicting write flags", () =>
+  fixture(async (root) => {
+    const args = [
+      "file",
+      "new",
+      "wiki/Test.md",
+      "--body",
+      "--quiet",
+      "--json",
+      "--dry-run",
+    ];
+    const result = await run(root, ...args);
+    assertEquals(result.code, 0, result.err);
+    assertEquals(JSON.parse(result.out).status, "dry_run");
+    assertEquals((await run(root, ...args, "--apply")).code, 2);
+    assertEquals([...sys.readDirSync(join(root, "wiki"))].length, 1);
+  }));
+
+test("strict file edits reject warnings before --apply, regardless of flag position", () =>
+  fixture(async (root) => {
+    const rejected = await run(
+      root,
+      "--json",
+      "--strict",
+      "file",
+      "new",
+      "wiki/Strict.md",
+      "--body",
+      "See [[NotHere]].",
+      "--apply",
+    );
+    assertEquals(rejected.code, 1, rejected.err);
+    assertEquals(JSON.parse(rejected.out).status, "rejected");
+    assertEquals([...sys.readDirSync(join(root, "wiki"))].length, 1);
+    assertEquals(
+      await run(root, "--json", "--quiet", "file", "show", "wiki/Page.md"),
+      { code: 0, out: "", err: "" },
+    );
+  }));
+
+test("quiet formatting still writes, and does not hide a failing check", () =>
+  fixture(async (root) => {
+    const failed = await run(root, "fmt", "--check", "--quiet");
+    assertEquals(failed.code, 1);
+    assert(failed.err.includes("Page.md"));
+    assertEquals(await run(root, "fmt", "--quiet"), {
+      code: 0,
+      out: "",
+      err: "",
+    });
+    assertEquals((await run(root, "fmt", "--check")).code, 0);
+  }));

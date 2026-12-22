@@ -206,6 +206,7 @@ export interface FixReport {
 }
 
 export interface FixOptions {
+  readonly strict?: boolean;
   /** Write the changes. Without it, `fix` previews and leaves files as they are. */
   readonly apply?: boolean;
 }
@@ -252,6 +253,8 @@ export async function fixRedundantFrontmatter(
       });
     }
   }
+  if (options.strict && files.some((file) => file.skipped.length))
+    return { status: "rejected", ok: false, files, edit: null };
   if (ops.length === 0) {
     return { status: "clean", ok: true, files, edit: null };
   }
@@ -260,6 +263,7 @@ export async function fixRedundantFrontmatter(
     { ops },
     {
       apply: options.apply ?? false,
+      strict: options.strict ?? false,
     },
   );
   return { status: edit.status, ok: edit.ok, files, edit };

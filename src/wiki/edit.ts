@@ -153,6 +153,7 @@ export interface WikiEdit {
 }
 
 export interface EditOptions {
+  /** Reject new warnings before writing. */ readonly strict?: boolean;
   /** Write the edit. Without it, the edit is validated and reported only. */
   readonly apply?: boolean;
   /** Write even when the edit introduces errors (they are still reported). */
@@ -303,9 +304,13 @@ export async function applyEdit(
   };
   const validated = await validate(config, plans, overlay, moves);
   const envelope = validated.envelope;
-  const introduced = [...guards, ...validated.introduced];
+  const introduced = [...guards, ...validated.introduced].map((issue) =>
+    options.strict && issue.severity === "warning"
+      ? { ...issue, severity: "error" as const }
+      : issue,
+  );
   const blocking = introduced.some((issue) => issue.severity === "error");
-  if (blocking && !(options.force ?? false)) {
+  if (blocking && (options.strict || !options.force)) {
     return report("rejected", files, [], introduced, envelope);
   }
   if (!(options.apply ?? false)) {

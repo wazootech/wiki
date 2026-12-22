@@ -216,6 +216,22 @@ Procedural knowledge for coding agents: [Wiki Skills](Wiki_Skills.md) (`skills/w
 
 These options apply to all subcommands. Config-driven commands include `check`, `lint`, `link`, `query`, `mcp`, `render`, `build`, `export`, `serve`, `fmt`, `install`, `remove`, `update`, and `graph`; `init` and `upgrade` run with defaults when no config file exists.
 
+### Shared command flags
+
+- `--quiet` hides successful output, including JSON. Failures still print.
+- `--strict` turns warnings into errors and exits with code 1. A strict build checks the wiki before replacing the site.
+- `--json` prints machine-readable results. For queries and exports it selects the JSON format.
+- `--dry-run` previews changes. For queries and exports it prints the result instead of writing the output file.
+
+Use these flags where they apply. Servers keep their own protocols. A source install preview lists declared sources without fetching them. An update preview checks remote revisions in a temporary directory.
+
+```bash
+wiki lint --strict --json
+wiki fmt --dry-run
+wiki build --dry-run --json
+wiki check --quiet
+```
+
 ### `-c, --config PATH`
 
 Path to `wiki.yml`, `wiki.yaml`, `wiki.json`, or a directory containing one of those files. Defaults to the current directory (`.`).

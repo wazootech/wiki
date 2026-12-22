@@ -1,4 +1,5 @@
 import { addAgents, existingAgents, writeNewFile } from "./init_agents.ts";
+import { cliConsole as console } from "./cli_flags.ts";
 import * as sys from "./sys.ts";
 import { dirname, join, resolve } from "@std/path";
 import { isDirectory, isSymlink, pathExists } from "./fspath.ts";
@@ -61,6 +62,7 @@ export const INIT_OPTIONS_TO_CONFIG_PATH = {
 export interface ScaffoldSettings {
   /** Set to false to skip AGENTS.md. */
   readonly agents?: boolean;
+  readonly dryRun?: boolean;
   readonly init_git?: boolean;
   readonly git_runner?: (cwd: string) => { code: number; stderr: string };
 }
@@ -604,6 +606,18 @@ export function scaffoldWiki(
       };
     }
 
+    if (settings.dryRun) {
+      const paths = ["README.md", "wiki", "wiki.yml"];
+      if (!pathExists(join(root, ".gitignore"))) paths.unshift(".gitignore");
+      if (settings.init_git && !pathExists(join(root, ".git")))
+        paths.push(".git");
+      return {
+        ok: true,
+        written_paths: [],
+        planned_paths: paths.map((path) => join(root, path)),
+        message: `Would create ${paths.join(", ")}.`,
+      };
+    }
     ensureDirectory(root, created);
     const afterCreateConflict = conflict(root);
     if (afterCreateConflict !== null) return failure(afterCreateConflict);
@@ -683,6 +697,7 @@ export interface TemplateCloneResult {
 export interface TemplateDependencies {
   /** Set to false to skip AGENTS.md. */
   readonly agents?: boolean;
+  readonly dryRun?: boolean;
   readonly cloneRepository?: (destination: string) => TemplateCloneResult;
 }
 
@@ -857,6 +872,12 @@ export function fetchTemplate(
   const existingConflict = conflict(root);
   if (existingConflict !== null) return templateFailure(existingConflict);
 
+  if (dependencies.dryRun)
+    return {
+      ok: true,
+      written_paths: [],
+      message: `Would initialize from template ${templateName} in ${root}.`,
+    };
   const tempRoot = sys.makeTempDirSync({ prefix: "wiki-template-" });
   const cloneDir = join(tempRoot, "wiki-templates");
   const created: string[] = [];

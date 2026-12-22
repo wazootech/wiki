@@ -1,3 +1,4 @@
+import { cliConsole as console } from "./cli_flags.ts";
 import * as sys from "./sys.ts";
 /**
  * A stand-in for Python's `logging` module.
@@ -48,7 +49,8 @@ function emit(record: LogRecord): void {
     }
     return;
   }
-  console.error(record.message);
+  if (record.level === "warning") console.warn(record.message);
+  else console.error(record.message);
 }
 
 export interface Logger {

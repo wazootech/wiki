@@ -24,6 +24,12 @@
  * through text-mode stdout, while `console.error` writes `\n`. The migration
  * targets normalised output, not byte parity — see CONTEXT.md.
  */
+import {
+  cliFlags,
+  cliResult,
+  cliConsole as console,
+  withCliFlags,
+} from "./cli_flags.ts";
 import { DEFAULT_EXPORT_FORMAT, exportHelp } from "./export_formats.ts";
 import * as sys from "./sys.ts";
 import { pathExists } from "./fspath.ts";
@@ -78,6 +84,12 @@ const ROOT_HELP_HEADER_LINES = [
   "                     directory).",
   "  --help             Show this message and exit.",
   "",
+  "Command options (where applicable):",
+  "  --quiet            Suppress output on success.",
+  "  --strict           Treat warnings as errors.",
+  "  --json             Print machine-readable JSON.",
+  "  --dry-run          Preview changes without writing.",
+  "",
   "Commands:",
 ];
 
@@ -121,6 +133,8 @@ const FILE_COMMAND_HELP: Readonly<Record<string, string>> = {
     "  Format markdown wiki pages with the Deno formatter.",
     "",
     "Options:",
+    "  --dry-run      List files that would change without writing.",
+    "  --json         Print a structured format report.",
     "  --check        Check formatting without writing files back. Exits with code 1 if any files would change.",
     "  -v, --verbose  Print fmt config source and formatted file names.",
     "  --help         Show this message and exit.",
@@ -211,7 +225,8 @@ async function loadWiki(
 ): Promise<Wiki | number> {
   const { Wiki: WikiClass } = await import("./wiki.ts");
   try {
-    return WikiClass.load(configPath, { wikiInputs });
+    const wiki = WikiClass.load(configPath, { wikiInputs });
+    return cliFlags()?.warned ? EXIT_FAILURE : wiki;
   } catch (error) {
     // Click's `ClickException` prints `Error: <message>` with no usage block and
     // exits 1 — a config that cannot be loaded is a failed run, not a usage
@@ -336,10 +351,17 @@ async function runFmtCommand(
     }
 
     const report = wiki.format(parsed.files.length > 0 ? parsed.files : null, {
-      check: parsed.check,
+      check: parsed.check || cliFlags()?.dryRun === true,
       verbose: parsed.verbose,
     });
-
+    cliResult(
+      cliFlags()?.dryRun && !parsed.check
+        ? { ...report, ok: !report.error_message, dryRun: true }
+        : report,
+    );
+    if (cliFlags()?.dryRun)
+      for (const path of report.stale_files)
+        console.log(`Would format ${path}`);
     for (const line of report.verbose_lines) console.log(line);
 
     if (report.error_message !== null && report.error_message !== undefined) {
@@ -361,7 +383,7 @@ async function runFmtCommand(
       return EXIT_OK;
     }
 
-    if (report.formatted_count > 0) {
+    if (!cliFlags()?.dryRun && report.formatted_count > 0) {
       console.log(
         `Format complete. Reformatted ${report.formatted_count} files.`,
       );
@@ -441,7 +463,9 @@ async function runFixCommand(
   try {
     report = await wiki.fix(parsed.files.length > 0 ? parsed.files : null, {
       apply: parsed.apply,
+      strict: cliFlags()?.strict ?? false,
     });
+    cliResult(report);
   } catch (error) {
     console.error(`Error: ${errorText(error)}`);
     return EXIT_FAILURE;
@@ -451,7 +475,7 @@ async function runFixCommand(
   let files = 0;
   for (const file of report.files) {
     for (const skipped of file.skipped) {
-      console.error(
+      console.warn(
         `warning: ${file.path}: kept '${skipped.key}': ${skipped.reason}.`,
       );
     }
@@ -700,8 +724,13 @@ async function runLinkCommand(
     throw error;
   }
 
+  cliResult(report);
   for (const line of report.lines) console.log(line);
-  if (parsed.fixBroken && report.fixes > 0 && parsed.verbose) {
+  if (
+    parsed.fixBroken &&
+    report.fixes > 0 &&
+    (parsed.verbose || parsed.dryRun)
+  ) {
     const prefix = parsed.dryRun ? "would fix" : "fixed";
     for (const path of report.changed_paths) console.log(`${prefix} ${path}`);
   } else if (
@@ -806,7 +835,7 @@ async function parseExportCommandArgs(
   try {
     const { normalizeExportFormat } = await import("./export.ts");
     if (format.trim().toLowerCase() === "dict") {
-      console.error("wiki export: 'dict' is deprecated, use 'json' instead");
+      console.warn("wiki export: 'dict' is deprecated, use 'json' instead");
     }
     return { files, output, format: normalizeExportFormat(format), mode };
   } catch (error) {
@@ -839,6 +868,10 @@ async function runExportCommand(
 
   if (parsed.output !== null) {
     try {
+      if (cliFlags()?.dryRun) {
+        console.log(result.output);
+        return EXIT_OK;
+      }
       await sys.writeTextFile(parsed.output, result.output);
     } catch (error) {
       console.error(`Error: ${errorText(error)}`);
@@ -934,9 +967,9 @@ async function runRenderCommand(
   let report: Awaited<ReturnType<Wiki["render"]>>;
   try {
     report = await wiki.render(parsed.files.length > 0 ? parsed.files : null, {
-      check: parsed.check,
+      check: parsed.check || cliFlags()?.dryRun === true,
       reload: parsed.reload,
-      cache: parsed.cache,
+      cache: !cliFlags()?.dryRun && parsed.cache,
       noInference: parsed.noInference,
     });
   } catch (error) {
@@ -947,7 +980,15 @@ async function runRenderCommand(
     throw error;
   }
 
+  cliResult(
+    cliFlags()?.dryRun && !parsed.check
+      ? { ...report, ok: report.error_count === 0, dryRun: true }
+      : report,
+  );
+  if (cliFlags()?.dryRun)
+    for (const path of report.stale_files) console.log(`Would render ${path}`);
   for (const error of report.render_errors) console.error(error);
+  if (cliFlags()?.strict && report.error_count) return EXIT_FAILURE;
   if (parsed.check) {
     if (report.stale_files.length > 0) {
       console.error(
@@ -962,7 +1003,7 @@ async function runRenderCommand(
     return EXIT_OK;
   }
 
-  if (parsed.verbose) {
+  if (parsed.verbose && !cliFlags()?.dryRun) {
     const parts = [`Updated ${report.updated_count} files`];
     if (report.error_count > 0) parts.push(`${report.error_count} errors`);
     console.log(`Rendered SPARQL: ${parts.join(", ")}.`);
@@ -1002,12 +1043,12 @@ async function runQueryCommand(
   }
 
   try {
-    if (parsed.verbose) {
+    if (parsed.verbose && !cliFlags()?.jsonAlias) {
       const { graphStats, usesNamedGraphs } = await import("./graph.ts");
       const graphOptions = {
         infer: !parsed.noInference,
         reload: parsed.reload,
-        diskCache: parsed.cache,
+        diskCache: !cliFlags()?.dryRun && parsed.cache,
       };
       const graph = usesNamedGraphs(sparqlQuery)
         ? await wiki.dataset(graphOptions)
@@ -1022,11 +1063,11 @@ async function runQueryCommand(
       format: parsed.format,
       noInference: parsed.noInference,
       reload: parsed.reload,
-      cache: parsed.cache,
+      cache: !cliFlags()?.dryRun && parsed.cache,
       jq: parsed.jq,
       pretty: parsed.pretty,
     });
-    if (parsed.output !== null) {
+    if (parsed.output !== null && !cliFlags()?.dryRun) {
       await sys.writeTextFile(parsed.output, result);
       console.log(`Written results to ${parsed.output}`);
     } else {
@@ -1477,9 +1518,22 @@ function parseRemoveCommandArgs(args: readonly string[]): string | number {
   return args[0]!;
 }
 
-function runInstallCommand(wiki: Wiki, url: string | null): number {
+async function runInstallCommand(
+  wiki: Wiki,
+  url: string | null,
+): Promise<number> {
   try {
+    if (cliFlags()?.dryRun) {
+      const { previewInstall } = await import("./sources.ts");
+      const sources = previewInstall(wiki.config, url);
+      cliResult({ sources });
+      for (const source of sources)
+        console.log(`Would install ${source.name} from ${source.url}`);
+      if (!sources.length) console.log("No sources to install.");
+      return EXIT_OK;
+    }
     const lockfile = wiki.install(url);
+    cliResult({ sources: Object.fromEntries(lockfile.sources) });
     const count = lockfile.sources.size;
     if (count === 0) {
       console.log("No sources to install.");
@@ -1501,6 +1555,7 @@ function runInstallCommand(wiki: Wiki, url: string | null): number {
 function runUpdateCommand(wiki: Wiki, parsed: ParsedUpdateCommand): number {
   try {
     const result = wiki.update(parsed.name, { dryRun: parsed.dryRun });
+    cliResult(result);
     if (result.updates.length === 0) {
       console.log("No sources to update.");
       return EXIT_OK;
@@ -1528,9 +1583,17 @@ function runUpdateCommand(wiki: Wiki, parsed: ParsedUpdateCommand): number {
   }
 }
 
-function runRemoveCommand(wiki: Wiki, name: string): number {
+async function runRemoveCommand(wiki: Wiki, name: string): Promise<number> {
   try {
+    if (cliFlags()?.dryRun) {
+      const { previewRemove } = await import("./sources.ts");
+      previewRemove(wiki.config, name);
+      cliResult({ name, dryRun: true });
+      console.log(`Would remove source '${name}'.`);
+      return EXIT_OK;
+    }
     wiki.remove(name);
+    cliResult({ name, dryRun: false });
     console.log(`Removed source '${name}'.`);
     return EXIT_OK;
   } catch (error) {
@@ -1543,16 +1606,30 @@ async function runUpgradeCommand(
   options: ParsedUpgradeCommand,
 ): Promise<number> {
   const { runUpgrade } = await import("./upgrade.ts");
-  return await runUpgrade(options);
+  const flags = cliFlags();
+  const unattended = flags?.quiet || flags?.json;
+  return await runUpgrade(
+    { ...options, dryRun: flags?.dryRun ?? false },
+    unattended
+      ? {
+          confirm: async () => {
+            throw new Error("Use --yes to confirm a non-interactive upgrade.");
+          },
+        }
+      : {},
+  );
 }
 
 async function runInitCommand(options: WikiInitOptions): Promise<number> {
   try {
     const { Wiki: WikiSession } = await import("./wiki.ts");
     const result = WikiSession.init({
+      dryRun: cliFlags()?.dryRun ?? false,
       ...options,
       cwd: sys.cwd(),
       prompt_context_wiki: (defaultValue) => {
+        if (cliFlags()?.json || cliFlags()?.dryRun || cliFlags()?.quiet)
+          return defaultValue;
         let interactive = false;
         try {
           interactive = sys.stdin.isTerminal();
@@ -1580,6 +1657,7 @@ async function runInitCommand(options: WikiInitOptions): Promise<number> {
       );
       return EXIT_FAILURE;
     }
+    cliResult(result);
     console.log(result.message);
     return EXIT_OK;
   } catch (error) {
@@ -1599,8 +1677,10 @@ async function runBuildCommand(
       urlStyle: parsed.urlStyle,
       render: parsed.render,
       reload: parsed.reload,
-      cache: parsed.cache,
+      cache: !cliFlags()?.dryRun && parsed.cache,
       noCheck: parsed.noCheck,
+      strict: cliFlags()?.strict ?? false,
+      dryRun: cliFlags()?.dryRun ?? false,
       publicOnly: parsed.publicOnly,
       verbose: parsed.verbose,
     });
@@ -1608,7 +1688,8 @@ async function runBuildCommand(
     console.error(`Error: ${errorText(error)}`);
     return EXIT_FAILURE;
   }
-  if (parsed.render && parsed.verbose && result.ok) {
+  cliResult(result);
+  if (parsed.render && parsed.verbose && result.ok && !cliFlags()?.dryRun) {
     console.log("Rendered SPARQL dynamic blocks before build.");
   }
   if (!result.ok) {
@@ -1619,10 +1700,15 @@ async function runBuildCommand(
     if (result.preflight) {
       return exitAuditReport(result.preflight, {
         verbose: parsed.verbose,
-        strict: false,
+        strict: cliFlags()?.strict ?? false,
       });
     }
     return EXIT_FAILURE;
+  }
+  if (cliFlags()?.dryRun) {
+    for (const path of result.planned_paths ?? [])
+      console.log(`Would build ${path}`);
+    return EXIT_OK;
   }
   if (parsed.verbose) {
     for (const path of result.written_paths) console.log(`  ${path}`);
@@ -1654,7 +1740,7 @@ async function runMcpCommand(
     const { runMcpServer } = await import("./mcp.ts");
     await runMcpServer(wiki, {
       mode: parsed.mode,
-      diskCache: parsed.cache,
+      diskCache: !cliFlags()?.dryRun && parsed.cache,
       allowWrite: parsed.allowWrite,
     });
     return EXIT_OK;
@@ -1794,6 +1880,7 @@ async function applyAndReport(
     report = await wiki.edit(edit as Parameters<Wiki["edit"]>[0], {
       apply: options.apply,
       force: options.force,
+      strict: cliFlags()?.strict ?? false,
     });
   } catch (error) {
     if (error instanceof EditUsageError) {
@@ -2065,7 +2152,11 @@ async function runNewCommand(
     const supplied = new Set(fields.map(([key]) => key));
     const missing = required.filter((key) => !supplied.has(key));
     if (missing.length > 0) {
-      console.error(`missing required fields: ${missing.join(", ")}`);
+      if (cliFlags()?.strict) {
+        console.error(`Error: missing required fields: ${missing.join(", ")}`);
+        return EXIT_FAILURE;
+      }
+      console.warn(`missing required fields: ${missing.join(", ")}`);
     }
     return await applyAndReport(
       wiki,
@@ -2625,6 +2716,7 @@ const COMMANDS: readonly CommandDefinition[] = [
       const wiki = await loadWiki(configPath, wikiInputs);
       if (typeof wiki === "number") return wiki;
       const descriptors = wiki.graphs();
+      cliResult(descriptors);
       const headers = ["name", "kind", "uri", "commit", "required_by"];
       const rows = descriptors.map((descriptor) => [
         descriptor.name,
@@ -2930,6 +3022,7 @@ export async function main(
 ): Promise<number> {
   let configPath = ".";
   const wikiInputs: string[] = [];
+  const shared: string[] = [];
 
   let index = 0;
   for (; index < argv.length; index += 1) {
@@ -2944,6 +3037,10 @@ export async function main(
     if (token === "--help" || token === "-h") {
       console.log(ROOT_HELP_LINES.join("\n"));
       return EXIT_OK;
+    }
+    if (["--quiet", "--strict", "--json", "--dry-run"].includes(token)) {
+      shared.push(token);
+      continue;
     }
     if (token === "-c" || token === "--config") {
       const value = argv[index + 1];
@@ -2993,12 +3090,14 @@ export async function main(
     return usageError(`Error: No such command '${command}'.`);
   }
 
-  return await definition.run({
-    command,
-    args: argv.slice(index + 1),
-    configPath,
-    wikiInputs,
-  });
+  return withCliFlags(command, [...shared, ...argv.slice(index + 1)], (args) =>
+    definition.run({
+      command,
+      args,
+      configPath,
+      wikiInputs,
+    }),
+  );
 }
 
 if (import.meta.main) {

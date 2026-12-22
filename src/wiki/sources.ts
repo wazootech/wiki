@@ -156,7 +156,11 @@ function writeYamlConfig(path: string, data: Record<string, unknown>): void {
   );
 }
 
-function addToConfig(config: Config, source: SourceConfig): void {
+function addToConfig(
+  config: Config,
+  source: SourceConfig,
+  preview = false,
+): void {
   const path = configPath(config);
   requireYamlConfig(path);
   if (!pathExists(path)) throw new Error("No wiki config file found");
@@ -186,10 +190,10 @@ function addToConfig(config: Config, source: SourceConfig): void {
   if (source.path) entry["path"] = source.path;
   sources.push(entry);
   data["sources"] = sources;
-  writeYamlConfig(path, data);
+  if (!preview) writeYamlConfig(path, data);
 }
 
-function removeFromConfig(config: Config, name: string): void {
+function removeFromConfig(config: Config, name: string, preview = false): void {
   const path = configPath(config);
   requireYamlConfig(path);
   if (!pathExists(path)) return;
@@ -206,7 +210,7 @@ function removeFromConfig(config: Config, name: string): void {
   }
   if (remaining.length > 0) data["sources"] = remaining;
   else delete data["sources"];
-  writeYamlConfig(path, data);
+  if (!preview) writeYamlConfig(path, data);
 }
 
 function expandSourceUrl(url: string): string {
@@ -584,8 +588,8 @@ function installTree(
   }
 }
 
-/** Fetch declared sources (or add and fetch one URL), then save `wiki.lock`. */
-export function install(config: Config, url?: string | null): Lockfile {
+/** Resolve the source list, validating any new URL before fetching. */
+function declaredSources(config: Config, url?: string | null, preview = false) {
   let sources = [...config.sources];
   if (url) {
     const [rawUrl, ref] = parseUrlRef(url);
@@ -598,8 +602,27 @@ export function install(config: Config, url?: string | null): Lockfile {
       path: null,
     };
     assertSafeSourceName(source.name);
-    addToConfig(config, source);
+    addToConfig(config, source, preview);
     sources = [...sources, source];
+  }
+  return sources;
+}
+
+/** previewInstall validates a source addition without fetching or modifying the config. */
+export function previewInstall(config: Config, url?: string | null) {
+  return declaredSources(config, url, true);
+}
+
+/** previewRemove validates the name and config without removing cached files. */
+export function previewRemove(config: Config, name: string) {
+  assertSafeSourceName(name);
+  removeFromConfig(config, name, true);
+}
+
+/** install fetches sources and updates the lockfile. */
+export function install(config: Config, url?: string | null): Lockfile {
+  const sources = declaredSources(config, url);
+  if (url) {
     const mutableConfig = config as unknown as {
       sources: readonly SourceConfig[];
     };
@@ -691,9 +714,20 @@ export function update(
       continue;
     }
 
-    const repoDir = cloneOrFetch(source, sourceCacheDir(config, source.name));
-    prepareRef(source, repoDir);
-    const currentRef = resolveGitRef("HEAD", repoDir);
+    const temp = dryRun
+      ? sys.makeTempDirSync({ prefix: "wiki-preview-" })
+      : null;
+    let currentRef: string;
+    try {
+      const repoDir = cloneOrFetch(
+        source,
+        temp ?? sourceCacheDir(config, source.name),
+      );
+      prepareRef(source, repoDir);
+      currentRef = resolveGitRef("HEAD", repoDir);
+    } finally {
+      if (temp && pathExists(temp)) removeTree(temp);
+    }
     const previousRef = locked.resolved_ref;
     const changed = currentRef !== previousRef;
     if (changed && !dryRun) {

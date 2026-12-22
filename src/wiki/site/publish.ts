@@ -31,7 +31,8 @@ export async function buildStaticSite(
   if (options.render_first) {
     const renderOptions = {
       ...(options.reload_graph ? { reload: true } : {}),
-      ...(options.disk_cache ? { cache: true } : {}),
+      ...(options.dry_run ? { check: true } : {}),
+      ...(options.disk_cache && !options.dry_run ? { cache: true } : {}),
     };
     await wiki.render(null, renderOptions);
   }
@@ -48,7 +49,8 @@ export async function buildStaticSite(
   }
 
   if (!options.skip_preflight) {
-    const preflight = await wiki.preflight();
+    const report = await wiki.preflight();
+    const preflight = options.strict ? report.applyStrict() : report;
     if (preflight.errors.length > 0 || !preflight.ok) {
       return {
         ok: false,
@@ -104,6 +106,22 @@ export async function buildStaticSite(
   }
 
   validateOutputDir(pageOutputDir, wiki);
+  if (options.dry_run) {
+    const paths = manifest.map((entry) =>
+      relativeOutputPath(entry.output_path, outputDir),
+    );
+    if (!site.pages.some((page) => page.file_slug === ""))
+      paths.unshift(
+        relativeOutputPath(join(pageOutputDir, "index.html"), outputDir),
+      );
+    return {
+      ok: true,
+      page_count: site.pages.length,
+      asset_count: iterAssetFiles(published).length,
+      written_paths: [],
+      planned_paths: paths,
+    };
+  }
   if (pathExists(pageOutputDir)) {
     sys.removeSync(pageOutputDir, { recursive: true });
   }

@@ -1,3 +1,4 @@
+import { cliConsole as console } from "../cli_flags.ts";
 /** Option parsing and help text for `wiki auth`. */
 
 export const AUTH_EXIT_OK = 0;

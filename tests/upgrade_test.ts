@@ -529,3 +529,15 @@ test("isPypiInstall needs RECORD to list this exact binary", async () => {
   );
   assertEquals(isPypiInstall(foreign), false);
 });
+
+test("upgrade dry-run reports the version without installing even with --yes", async () => {
+  const state = harness();
+  assertEquals(
+    await runUpgrade({ ...automaticUpgrade, dryRun: true }, state.dependencies),
+    0,
+  );
+  assertEquals(state.stdout, ["Update available: 0.1.2 -> 0.1.4"]);
+  assertEquals(state.commands, []);
+  assertEquals(state.prompts, []);
+  assertEquals(state.targetLookups(), 0);
+});

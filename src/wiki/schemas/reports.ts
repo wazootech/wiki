@@ -169,6 +169,8 @@ export interface RenderReport {
 
 /** Options for `build`. */
 export interface BuildOptions {
+  readonly strict?: boolean;
+  readonly dry_run?: boolean;
   readonly output_dir: string;
   readonly base_url?: string | null;
   readonly url_style?: string | null;
@@ -186,6 +188,8 @@ export interface BuildResult {
   readonly page_count: number;
   readonly asset_count: number;
   readonly written_paths: readonly string[];
+  /** Destinations for a preview that wrote nothing. */
+  readonly planned_paths?: readonly string[];
   readonly preflight?: AuditReport | null;
   readonly error_message?: string | null;
 }
@@ -211,6 +215,8 @@ export interface ScaffoldResult {
   readonly ok: boolean;
   readonly config_path?: string | null;
   readonly written_paths: readonly string[];
+  /** Destinations for a preview that wrote nothing. */
+  readonly planned_paths?: readonly string[];
   readonly message: string;
   readonly error_message?: string | null;
 }

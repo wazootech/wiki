@@ -19,6 +19,7 @@
  */
 
 import { findingText } from "./finding_codes.ts";
+import { cliConsole as console } from "./cli_flags.ts";
 import type { AuditReport } from "./schemas/reports.ts";
 
 /** Click writes diagnostics to stderr; so does the port. */
