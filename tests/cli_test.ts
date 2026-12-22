@@ -172,8 +172,8 @@ test("lint reports warnings on stderr and passes without --strict", async () => 
     assertEquals(
       result.stderr,
       "Warnings:\n" +
-        "  - In Page: Broken WikiLink [Missing] points to non-existent document.\n" +
-        '  - In Page.md:6: Wikilink "[[Missing]]"; use standard links ' +
+        "  - [W211] In Page: Broken WikiLink [Missing] points to non-existent document.\n" +
+        '  - [W217] In Page.md:6: Wikilink "[[Missing]]"; use standard links ' +
         "([display](Page.md)) per link.style.\n",
     );
   } finally {
@@ -192,6 +192,8 @@ test("lint --strict promotes the warnings and exits 1", async () => {
     assertEquals(result.code, EXIT_FAILURE);
     assertEquals(result.stdout, "");
     assert(result.stderr.startsWith("Errors:\n"));
+    assert(result.stderr.includes("[E111]"));
+    assert(result.stderr.includes("[E117]"));
     // The same two findings, now errors rather than warnings.
     assertEquals(result.stderr.match(/^ {2}- /gm)?.length, 2);
   } finally {
@@ -560,4 +562,26 @@ test("wiki file groups the single-file verbs", async () => {
   const unknown = await runCli(["file", "touch"]);
   assertEquals(unknown.code, EXIT_USAGE);
   assert(unknown.stderr.includes("Error: No such command 'touch'."));
+});
+
+test("lint JSON keeps rule names and reports effective finding codes", async () => {
+  const root = writeAuditCorpus();
+  try {
+    for (const [flags, expected, status] of [
+      [[], "W211", 0],
+      [["--strict"], "E111", 1],
+    ] as const) {
+      const result = await runCliIn(
+        ["-c", "wiki.yml", "lint", "--json", ...flags],
+        root,
+        ["--allow-all"],
+      );
+      assertEquals(result.code, status);
+      const report = JSON.parse(result.stdout);
+      assertEquals(report.issues[0].code, "broken_links");
+      assertEquals(report.issues[0].findingCode, expected);
+    }
+  } finally {
+    removeCorpus(root);
+  }
 });

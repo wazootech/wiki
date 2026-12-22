@@ -18,6 +18,7 @@
  * the presenter without having set `strict` on the report itself.
  */
 
+import { findingText } from "./finding_codes.ts";
 import type { AuditReport } from "./schemas/reports.ts";
 
 /** Click writes diagnostics to stderr; so does the port. */
@@ -36,11 +37,10 @@ export function exitAuditReport(
   options: { readonly verbose: boolean; readonly strict: boolean },
 ): number {
   const presented = options.strict ? report.applyStrict() : report;
-  const [errors, warnings] = presented.messages();
   return exitCheckResults({
     conforms: presented.ok,
-    errors,
-    warnings,
+    errors: presented.errors.map((issue) => findingText(issue, "error")),
+    warnings: presented.warnings.map((issue) => findingText(issue, "warning")),
     verbose: options.verbose,
   });
 }

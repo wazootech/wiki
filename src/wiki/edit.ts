@@ -30,6 +30,7 @@ import * as sys from "./sys.ts";
 import { basename, dirname, extname, join, resolve } from "@std/path";
 import { runCheck, runLint } from "./audit.ts";
 import { DocumentBatch } from "./batch.ts";
+import { findingCode } from "./finding_codes.ts";
 import {
   buildCheckEnvelope,
   type CheckEnvelope,
@@ -527,6 +528,7 @@ function guardDelete(
   }
   return linkers.map(([source, path]) => ({
     code: "dangling_links",
+    findingCode: null,
     severity: "error",
     message:
       `${source} links to ${route}, which this edit deletes; remove ` +
@@ -1147,6 +1149,7 @@ function newIssues(before: AuditReport, after: AuditReport): Issue[] {
 function checkIssue(config: Config, issue: Issue): CheckIssue {
   return {
     code: issue.code,
+    findingCode: findingCode(issue.code, issue.severity ?? "error"),
     severity: issue.severity ?? "error",
     message: issue.message,
     path: issue.path

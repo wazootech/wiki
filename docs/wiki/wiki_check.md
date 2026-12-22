@@ -72,6 +72,33 @@ Broken links, filename pattern, and heading style are **not** part of `wiki chec
 
 `--strict` applies only when warnings exist; scoped mode does not emit warnings today.
 
+## Finding codes
+
+Both `wiki check` and `wiki lint` prefix built-in findings with a stable code. The last two digits identify the rule. The prefix reflects its severity. For example, a broken link prints `[W211]` by default and `[E111]` with `--strict`.
+
+In JSON, match `findingCode` for a specific severity or `code` for the rule name. Both fields appear in `issues[]` and `documents[].results[]`. Violations of your own SHACL shapes have no text prefix and a null `findingCode`. Use `documents[].results[].sourceShapes[].iri` to identify the shape.
+
+| Rule                    | Error | Warning |
+| ----------------------- | ----- | ------- |
+| `route_safety`          | E101  | —       |
+| `output_collision`      | E102  | —       |
+| `missing_metadata`      | E103  | —       |
+| `missing_layout_file`   | E104  | W204    |
+| `missing_schema_ref`    | E105  | W205    |
+| `frontmatter_schema`    | E106  | W206    |
+| `shape_definition`      | E107  | W207    |
+| `shape_unused`          | E108  | W208    |
+| `shacl_skipped`         | E109  | W209    |
+| `shacl_system_error`    | E110  | —       |
+| `broken_links`          | E111  | W211    |
+| `filename_pattern`      | E112  | W212    |
+| `headings`              | E113  | W213    |
+| `heading_levels`        | E114  | W214    |
+| `duplicate_headings`    | E115  | W215    |
+| `thematic_breaks`       | E116  | W216    |
+| `link_style`            | E117  | W217    |
+| `redundant_frontmatter` | E118  | W218    |
+
 ## JSON output
 
 `wiki check -f json` writes a structured report to **stdout** so editors and CI can tell which document, which frontmatter field, which shape, and which constraint failed without parsing the text report. The text report still goes to stderr, and the exit code is unchanged (1 when the check fails, 0 otherwise).
@@ -89,6 +116,7 @@ Broken links, filename pattern, and heading style are **not** part of `wiki chec
       "results": [
         {
           "code": "shacl_violation",
+          "findingCode": null,
           "severity": "error",
           "check": "shacl",
           "message": "Article must have a description.",
@@ -116,6 +144,7 @@ Broken links, filename pattern, and heading style are **not** part of `wiki chec
   "issues": [
     {
       "code": "shacl_violation",
+      "findingCode": null,
       "severity": "error",
       "message": "SHACL Validation Violation in CSS.md: ...",
       "path": "wiki/CSS.md",

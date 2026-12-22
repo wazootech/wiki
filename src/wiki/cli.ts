@@ -84,7 +84,7 @@ const ROOT_HELP_HEADER_LINES = [
 /** The flags each `FILE...` command accepts, so an unknown one is a usage error. */
 const FILE_COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
   check: ["-v", "--verbose", "--strict", "-f", "--format", "--json"],
-  lint: ["-v", "--verbose", "--strict"],
+  lint: ["-v", "--verbose", "--strict", "--json", "-f", "--format"],
   fmt: ["-v", "--verbose", "--check"],
 };
 
@@ -111,6 +111,7 @@ const FILE_COMMAND_HELP: Readonly<Record<string, string>> = {
     "",
     "Options:",
     "  -v, --verbose  Show convention audit warnings.",
+    "  --json         Print a structured audit report.",
     "  --strict       Elevate all warnings to errors and exit with code 1.",
     "  --help         Show this message and exit.",
   ].join("\n"),

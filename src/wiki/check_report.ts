@@ -22,6 +22,7 @@
  */
 
 import { relative, resolve, SEPARATOR } from "@std/path";
+import { findingCode } from "./finding_codes.ts";
 import type { Config } from "./config.ts";
 import { ValueError } from "./errors.ts";
 import { frontmatterToGraph, resolvePredicate } from "./graph.ts";
@@ -47,6 +48,8 @@ export interface CheckShape {
 /** One failing field (or document-level finding) in `documents[].results`. */
 export interface CheckDocumentResult {
   readonly code: string;
+  /** Stable built-in ID, or null for a user shape. */
+  readonly findingCode: string | null;
   readonly severity: IssueSeverity;
   readonly check: "shacl" | "jsonSchema" | null;
   readonly message: string;
@@ -75,6 +78,8 @@ export interface CheckDocument {
 /** An issue exactly as the text report prints it. */
 export interface CheckIssue {
   readonly code: string;
+  /** Stable built-in ID, or null for a user shape. */
+  readonly findingCode: string | null;
   readonly severity: IssueSeverity;
   readonly message: string;
   readonly path: string | null;
@@ -313,6 +318,7 @@ export function buildCheckEnvelope(
     })),
     issues: issues.map((issue) => ({
       code: issue.code,
+      findingCode: findingCode(issue.code, issue.severity ?? "error"),
       severity: issue.severity ?? "error",
       message: issue.message,
       path: issue.path ? displayPath(config, issue.path) : null,
@@ -328,6 +334,7 @@ function plainResult(
 ): CheckDocumentResult {
   return {
     code: issue.code,
+    findingCode: findingCode(issue.code, severity),
     severity,
     check: null,
     message: issue.message,
@@ -355,6 +362,7 @@ function detailedResult(
   const topKey = instancePath?.[0];
   return {
     code: issue.code,
+    findingCode: findingCode(issue.code, severity),
     severity,
     check: result.check,
     message: result.message,
