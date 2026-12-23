@@ -235,3 +235,51 @@ test("strict builds report failed SPARQL blocks before publishing", () =>
     assertEquals(sys.readTextFileSync(page), body);
     assertEquals([...sys.readDirSync(root)].length, 2);
   }));
+
+test("init --dry-run lists AGENTS.md only when init would write it", async () => {
+  const root = sys.makeTempDirSync({ prefix: "wiki-init-" });
+  const preview = async (...args: string[]) => {
+    const result = await run(root, "init", "--dry-run", "--json", ...args);
+    assertEquals(result.code, 0, result.err);
+    const { message, planned_paths = [] } = JSON.parse(result.out);
+    return {
+      message: message.includes("AGENTS.md"),
+      planned: planned_paths.includes(join(root, "AGENTS.md")),
+    };
+  };
+  try {
+    const template = ["--template", "wikipedia"];
+    assertEquals(await preview(), { message: true, planned: true });
+    assertEquals((await preview(...template)).message, true);
+    const none = { message: false, planned: false };
+    assertEquals(await preview("--no-agents"), none);
+    assertEquals(await preview("--no-agents", ...template), none);
+    assertEquals([...sys.readDirSync(root)], []);
+    sys.writeTextFileSync(join(root, "AGENTS.md"), "Custom");
+    assertEquals(await preview(), none);
+    assertEquals(await preview(...template), none);
+  } finally {
+    sys.removeSync(root, { recursive: true });
+  }
+});
+
+test("strict builds and edits report error finding codes", () =>
+  fixture(async (root) => {
+    const build = await run(root, "build", "--strict", "--json", "--dry-run");
+    assertEquals(build.code, 1);
+    assert(build.err.includes("[E111]"), build.err);
+    assertEquals(JSON.parse(build.out).preflight.errors[0].findingCode, "E111");
+    const args = ["file", "new", "wiki/New.md", "--body", "See [[Nope]]."];
+    for (const [flags, severity, prefix] of [
+      [[], "warning", "W2"],
+      [["--strict"], "error", "E1"],
+    ] as const) {
+      const edit = await run(root, ...args, "--json", ...flags);
+      const introduced = JSON.parse(edit.out).introduced;
+      assert(introduced.length > 0);
+      for (const issue of introduced) {
+        assertEquals(issue.severity, severity);
+        assert(issue.findingCode.startsWith(prefix), issue.findingCode);
+      }
+    }
+  }));

@@ -307,7 +307,11 @@ export async function applyEdit(
   const envelope = validated.envelope;
   const introduced = [...guards, ...validated.introduced].map((issue) =>
     options.strict && issue.severity === "warning"
-      ? { ...issue, severity: "error" as const }
+      ? {
+          ...issue,
+          severity: "error" as const,
+          findingCode: findingCode(issue.code, "error"),
+        }
       : issue,
   );
   const blocking = introduced.some((issue) => issue.severity === "error");

@@ -611,6 +611,8 @@ export function scaffoldWiki(
       if (!pathExists(join(root, ".gitignore"))) paths.unshift(".gitignore");
       if (settings.init_git && !pathExists(join(root, ".git")))
         paths.push(".git");
+      if (settings.agents !== false && !existingAgents(root))
+        paths.push("AGENTS.md");
       return {
         ok: true,
         written_paths: [],
@@ -872,12 +874,16 @@ export function fetchTemplate(
   const existingConflict = conflict(root);
   if (existingConflict !== null) return templateFailure(existingConflict);
 
-  if (dependencies.dryRun)
+  if (dependencies.dryRun) {
+    const writesAgents = dependencies.agents !== false && !existingAgents(root);
     return {
       ok: true,
       written_paths: [],
-      message: `Would initialize from template ${templateName} in ${root}.`,
+      message:
+        `Would initialize from template ${templateName} in ${root}` +
+        (writesAgents ? ", including AGENTS.md." : "."),
     };
+  }
   const tempRoot = sys.makeTempDirSync({ prefix: "wiki-template-" });
   const cloneDir = join(tempRoot, "wiki-templates");
   const created: string[] = [];

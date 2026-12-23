@@ -31,6 +31,7 @@ import {
   withCliFlags,
 } from "./cli_flags.ts";
 import { DEFAULT_EXPORT_FORMAT, exportHelp } from "./export_formats.ts";
+import { codedReport } from "./finding_codes.ts";
 import * as sys from "./sys.ts";
 import { pathExists } from "./fspath.ts";
 import { basename } from "@std/path";
@@ -1691,7 +1692,11 @@ async function runBuildCommand(
     console.error(`Error: ${errorText(error)}`);
     return EXIT_FAILURE;
   }
-  cliResult(result);
+  cliResult(
+    result.preflight
+      ? { ...result, preflight: codedReport(result.preflight) }
+      : result,
+  );
   if (parsed.render && parsed.verbose && result.ok && !cliFlags()?.dryRun) {
     console.log("Rendered SPARQL dynamic blocks before build.");
   }
