@@ -18,5 +18,5 @@ test("documented finding codes match the CLI and stay unique", () => {
     seen.add(error!);
     if (warning !== "—") assertEquals(findingCode(rule!, "warning"), warning);
   }
-  assertEquals(seen.size, 18);
+  assertEquals(seen.size, 20);
 });

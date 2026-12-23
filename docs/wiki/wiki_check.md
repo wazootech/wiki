@@ -72,6 +72,46 @@ Broken links, filename pattern, and heading style are **not** part of `wiki chec
 
 `--strict` applies only when warnings exist; scoped mode does not emit warnings today.
 
+## Layered rules
+
+Share SHACL property rules across wikis with a named YAML pack. Save this example as `rules/people.rules` under the wiki root. The `.rules` extension keeps packs out of the page list.
+
+```yaml
+name: People
+shapes:
+  role:
+    targetClass: schema:Person
+    path: schema:jobTitle
+    minCount: 1
+    in: [Editor, Writer]
+    severity: warning
+```
+
+List packs in the root `wiki.yml`. Paths resolve from the file that lists them. They must stay inside the wiki root.
+
+```yaml
+rules:
+  packs: [rules/people.rules]
+```
+
+Run `wiki check` from the root. It applies packs in order, then inline `rules.shapes`. Each nested `wiki.yml` adds rules for that folder and its descendants. It accepts only the `rules` block. Siblings keep their own rules.
+
+For example, add this to `wiki/Editors/wiki.yml` to require the Editor role there.
+
+```yaml
+rules:
+  shapes:
+    role:
+      in: [Editor]
+      severity: error
+```
+
+The shape name identifies the rule across layers. A new rule needs a target class, a property path and a positive minimum count or a nonempty list of allowed strings. Severity defaults to `error`. Later layers inherit omitted fields. They may add rules, raise a minimum, narrow a list or raise a warning to an error.
+
+Changing the target or path, lowering a minimum or severity, or widening a list fails with `E119`. Invalid packs and unknown fields fail with `E120`.
+
+The checker compiles each folder's rules into SHACL property shapes and validates each page's metadata. Existing [SHACL](SHACL.md) shapes still run separately. Use those for cross-page constraints.
+
 ## Finding codes
 
 Both `wiki check` and `wiki lint` prefix built-in findings with a stable code. The last two digits identify the rule. The prefix reflects its severity. For example, a broken link prints `[W211]` by default and `[E111]` with `--strict`.
@@ -98,6 +138,8 @@ In JSON, match `findingCode` for a specific severity or `code` for the rule name
 | `thematic_breaks`       | E116  | W216    |
 | `link_style`            | E117  | W217    |
 | `redundant_frontmatter` | E118  | W218    |
+| `rule_loosened`         | E119  | —       |
+| `rule_invalid`          | E120  | —       |
 
 ## JSON output
 

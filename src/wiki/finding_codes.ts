@@ -8,6 +8,8 @@ type Builtin =
   | "output_collision"
   | "missing_metadata"
   | "shacl_skipped"
+  | "rule_loosened"
+  | "rule_invalid"
   | "shacl_system_error";
 
 // These suffixes are public identifiers. Never renumber or reuse one.
@@ -30,6 +32,8 @@ const suffixes = {
   thematic_breaks: "16",
   link_style: "17",
   redundant_frontmatter: "18",
+  rule_loosened: "19",
+  rule_invalid: "20",
 } satisfies Record<Builtin, string>;
 
 /** findingCode identifies a built-in rule at its effective severity. User shapes use their IRIs. */
