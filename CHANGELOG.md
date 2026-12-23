@@ -4,6 +4,8 @@
 
 ### Added
 
+- `wiki impact <page>` lists dependent pages. Use `--depth` to limit the search.
+
 - `wiki init` writes `AGENTS.md` when missing. Pass `--no-agents` to skip it.
 
 ### Changed
