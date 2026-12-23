@@ -26,6 +26,7 @@
  * (conflicts, rejections); a malformed edit throws {@link EditUsageError}.
  */
 
+import { cliFlags } from "./cli_flags.ts";
 import * as sys from "./sys.ts";
 import { basename, dirname, extname, join, resolve } from "@std/path";
 import { runCheck, runLint } from "./audit.ts";
@@ -153,6 +154,7 @@ export interface WikiEdit {
 }
 
 export interface EditOptions {
+  /** Reject new warnings before writing. */ readonly strict?: boolean;
   /** Write the edit. Without it, the edit is validated and reported only. */
   readonly apply?: boolean;
   /** Write even when the edit introduces errors (they are still reported). */
@@ -303,9 +305,17 @@ export async function applyEdit(
   };
   const validated = await validate(config, plans, overlay, moves);
   const envelope = validated.envelope;
-  const introduced = [...guards, ...validated.introduced];
+  const introduced = [...guards, ...validated.introduced].map((issue) =>
+    options.strict && issue.severity === "warning"
+      ? {
+          ...issue,
+          severity: "error" as const,
+          findingCode: findingCode(issue.code, "error"),
+        }
+      : issue,
+  );
   const blocking = introduced.some((issue) => issue.severity === "error");
-  if (blocking && !(options.force ?? false)) {
+  if (cliFlags()?.warned || (blocking && (options.strict || !options.force))) {
     return report("rejected", files, [], introduced, envelope);
   }
   if (!(options.apply ?? false)) {

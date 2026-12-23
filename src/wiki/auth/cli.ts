@@ -1,5 +1,6 @@
 /** CLI surface for password hashing and the standalone auth gateway. */
 
+import { cliResult, cliConsole as console } from "../cli_flags.ts";
 import * as sys from "../sys.ts";
 import { join, resolve } from "@std/path";
 import { errorText } from "../errors.ts";
@@ -29,7 +30,9 @@ export async function runAuthHashCommand(
   }
   if (args.length > 1) return authUsageError("Error: Too many arguments.");
   try {
-    console.log(await hashPassword(password));
+    const hash = await hashPassword(password);
+    cliResult({ hash });
+    console.log(hash);
     return AUTH_EXIT_OK;
   } catch (error) {
     return authUsageError(`Error: ${errorText(error)}`);

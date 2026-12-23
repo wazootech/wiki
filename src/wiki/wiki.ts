@@ -1,3 +1,4 @@
+import { cliConsole as console } from "./cli_flags.ts";
 /**
  * The `Wiki` session: config, graph lifecycle, and the operations built on them.
  *
@@ -133,6 +134,8 @@ export interface RuntimeOverrides {
 }
 
 export interface BuildMethodOptions extends RuntimeOverrides {
+  readonly strict?: boolean;
+  readonly dryRun?: boolean;
   readonly render?: boolean;
   readonly reload?: boolean;
   readonly cache?: boolean;
@@ -175,6 +178,7 @@ export function resolveRuntimeConfig(
 export interface WikiInitOptions extends Omit<ResolveInitOptions, "cwd"> {
   /** Set to false to skip AGENTS.md. */
   readonly agents?: boolean;
+  readonly dryRun?: boolean;
   readonly cwd?: string;
   readonly template?: string | null;
 }
@@ -194,6 +198,7 @@ export class Wiki {
     if (options.template !== undefined && options.template !== null) {
       return fetchTemplate(cwd, options.template, {
         agents: options.agents ?? true,
+        dryRun: options.dryRun ?? false,
       });
     }
     const { cwd: _cwd, template: _template, ...initOptions } = options;
@@ -201,6 +206,7 @@ export class Wiki {
     return scaffoldWiki(cwd, resolved, {
       init_git: options.init_git ?? false,
       agents: options.agents ?? true,
+      dryRun: options.dryRun ?? false,
     });
   }
 
@@ -453,6 +459,8 @@ export class Wiki {
     });
     return await buildStaticSite(wiki, {
       output_dir: outputDir,
+      strict: options.strict ?? false,
+      dry_run: options.dryRun ?? false,
       ...(options.baseUrl === undefined ? {} : { base_url: options.baseUrl }),
       ...(options.urlStyle === undefined
         ? {}

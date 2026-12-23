@@ -1,3 +1,4 @@
+import { cliConsole as console } from "./cli_flags.ts";
 import * as sys from "./sys.ts";
 import { errorText, UpgradeError } from "./errors.ts";
 import { basename, dirname, join, normalize } from "@std/path";
@@ -29,6 +30,7 @@ const PYPI_UPGRADE =
   "For a PyPI install, run pip install -U wazootech-wiki, or uv tool upgrade wazootech-wiki for a uv tool install.";
 
 export interface UpgradeOptions {
+  readonly dryRun?: boolean;
   readonly checkOnly: boolean;
   readonly yes: boolean;
   readonly verbose: boolean;
@@ -550,6 +552,7 @@ export async function runUpgrade(
     deps.stdout(`You're up to date (${deps.currentVersion}).`);
   }
 
+  if (options.dryRun) return 0;
   if (options.checkOnly) return outdated ? 1 : 0;
   if (!outdated) return 0;
 

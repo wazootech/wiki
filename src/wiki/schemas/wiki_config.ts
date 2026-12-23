@@ -1,3 +1,4 @@
+import { cliConsole as console } from "../cli_flags.ts";
 /**
  * The unified wiki config: nested blocks, path resolution, and error routing.
  *
@@ -567,7 +568,7 @@ function coerceLinkStyle(value: unknown): string {
   const normalized = value.trim().toLowerCase();
   const legacy = LEGACY_LINK_STYLE_MAP[normalized];
   if (legacy !== undefined) {
-    console.error(
+    console.warn(
       `link.style: '${normalized}' is deprecated, use '${legacy}' instead ` +
         `(edit config file link.style and re-run)`,
     );

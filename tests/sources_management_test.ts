@@ -201,6 +201,12 @@ test("update dry-run reports the new ref without changing the lock", () => {
     assertEquals(dryRun.updates[0]?.previous_ref, oldRef.slice(0, 12));
     assertEquals(dryRun.updates[0]?.current_ref, newRef.slice(0, 12));
     assertEquals(readText(join(wikiRoot, "wiki.lock")), lockBefore);
+    assertEquals(
+      readText(
+        join(wikiRoot, ".wiki", "sources", "source", "repo", "page.md"),
+      ).replaceAll("\r\n", "\n"),
+      "# v1\n",
+    );
 
     const applied = update(config);
     assertEquals(

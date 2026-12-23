@@ -1,4 +1,4 @@
-import type { Issue, IssueSeverity } from "./schemas/reports.ts";
+import type { AuditReport, Issue, IssueSeverity } from "./schemas/reports.ts";
 import type { CheckConfig, LintConfig } from "./schemas/rules.ts";
 
 type Builtin =
@@ -45,4 +45,17 @@ export function findingCode(
 export function findingText(issue: Issue, severity: IssueSeverity): string {
   const code = findingCode(issue.code, severity);
   return code ? `[${code}] ${issue.message}` : issue.message;
+}
+
+/** codedReport adds each finding's code to a report that is printed as JSON. */
+export function codedReport(report: AuditReport) {
+  const coded = (severity: IssueSeverity) => (issue: Issue) => ({
+    ...issue,
+    findingCode: findingCode(issue.code, severity),
+  });
+  return {
+    ok: report.ok,
+    errors: report.errors.map(coded("error")),
+    warnings: report.warnings.map(coded("warning")),
+  };
 }

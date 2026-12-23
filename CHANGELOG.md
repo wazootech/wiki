@@ -11,6 +11,8 @@
 - `wiki check` and `wiki lint` show stable finding codes in text and JSON.
   Use `wiki lint --json` to read the report in scripts.
 
+- `--strict` now treats configuration and graph warnings as errors.
+
 - `wiki export` now calls its default format `json` and accepts
   `application/json`. For one release cycle the CLI still accepts `-f dict`
   and warns on stderr. Use `-f json` for identical output without the warning.
