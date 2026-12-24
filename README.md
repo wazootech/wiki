@@ -717,7 +717,13 @@ wiki file mv wiki/Alice.md wiki/People/Alice.md --apply
 wiki file rm wiki/Old_Draft.md --prune-links --apply
 wiki file show wiki/Alice.md --json
 wiki file refs wiki/Alice.md
+wiki impact wiki/Alice.md --depth 2
 ```
+
+Before editing a page, run `wiki impact <page>` with its path or route.
+It follows incoming Markdown links and compiled RDF references between pages.
+Each line shows the shortest distance and a path. Use `--depth 1` for direct
+references or omit the limit to follow every level. Use `--json` for scripts.
 
 `mv` repoints every link and metadata reference to the moved page, and `rm`
 refuses while other pages link to it unless you pass `--prune-links`. See
