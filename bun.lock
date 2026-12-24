@@ -10,7 +10,7 @@
         "@rdfjs/types": "^2.0.1",
         "@wazootech/linked-markdown": "^0.1.1",
         "@wazootech/reasoner": "^0.4.7",
-        "@wazootech/sparql-engine": "^0.5.19",
+        "@wazootech/sparql-engine": "^0.5.20",
         "@zazuko/env": "^3.0.0",
         "@zazuko/env-node": "^3.0.0",
         "ajv": "^8.17.1",
@@ -427,7 +427,7 @@
 
     "@wazootech/reasoner": ["@wazootech/reasoner@0.4.7", "", { "dependencies": { "@rdfjs/types": "^2.0.1", "@wazootech/sparql-engine": "^0.5.8" } }, "sha512-+67cytY2O7gN8Tqvj9bNZd8C7fDUh6Hddy0nmY9KNWAezs+6qYNZQ+TPfUheyYbb4jYO7iSPYVrmXjmOLi9InQ=="],
 
-    "@wazootech/sparql-engine": ["@wazootech/sparql-engine@0.5.19", "", { "dependencies": { "@rdfjs/types": "^2.0.1" } }, "sha512-qieGqgZguvxNCU2OtrRJpPJPBBhN7p2898wzay6VllaLhsMQwB2uAZ27sY99R0ZwKPDScsrIIzbmxKmJJSzm1g=="],
+    "@wazootech/sparql-engine": ["@wazootech/sparql-engine@0.5.20", "", { "dependencies": { "@rdfjs/types": "^2.0.1" } }, "sha512-4B10pSb/5ehQ2RAn/I4pPpQ4DhjOypf2kgqPBaJNDHJAPpPCQEnb2GdIqy0OxlTERtBjMZcyNafDi6PEdgryzQ=="],
 
     "@yuku-toolchain/darwin-arm64": ["@yuku-toolchain/darwin-arm64@0.30.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-Z5HPRP/iE8PX60dhwCchXBrlX8uHEVKQoBGt9kpJhy0e0iuA00B4vvMabbiL3/DH17wVJoasEFnXGdH30T0/Qw=="],
 
