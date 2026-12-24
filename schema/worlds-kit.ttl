@@ -1,0 +1,62 @@
+# Terms that WorldsKit writes into stored worlds. The IRIs are the ones that predicateIri
+# in src/worlds.ts makes (wazootech/worlds-kit): never change one here.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix kit: <https://kit.wazoo.dev/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://schema.wazoo.dev/worlds-kit>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "WorldsKit terms" ;
+  dcterms:description "The terms that the React components in @wazootech/worlds-kit use to store lists and their items in a world." ;
+  dcterms:source <https://github.com/wazootech/worlds-kit> .
+
+kit:inDataset
+  a rdf:Property ;
+  rdfs:label "in dataset" ;
+  rdfs:comment "The list that an item is in." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:parent
+  a rdf:Property ;
+  rdfs:label "parent" ;
+  rdfs:comment "The item that the list belongs to." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:title
+  a rdf:Property ;
+  rdfs:label "title" ;
+  rdfs:comment "The title of an item." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:completed
+  a rdf:Property ;
+  rdfs:label "completed" ;
+  rdfs:comment "Whether an item is done." ;
+  rdfs:range xsd:boolean ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:orderIndex
+  a rdf:Property ;
+  rdfs:label "order index" ;
+  rdfs:comment "The place of an item in its list. Lower numbers come first." ;
+  rdfs:range xsd:integer ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:value
+  a rdf:Property ;
+  rdfs:label "value" ;
+  rdfs:comment "The value of an item, for an item that holds one value." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+kit:createdAt
+  a rdf:Property ;
+  rdfs:label "created at" ;
+  rdfs:comment "When the item was added." ;
+  rdfs:range xsd:dateTime ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .

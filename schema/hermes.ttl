@@ -13,7 +13,7 @@
   a owl:Ontology ;
   owl:versionInfo "1.0.0" ;
   dcterms:title "Hermes memory terms" ;
-  dcterms:description "The terms that the Wazoo memory provider for Hermes Agent uses to store memories in a world. Each memory has one of six types, from decision to correction." ;
+  dcterms:description "The terms that the Wazoo memory provider for Hermes Agent uses to store memories in a world." ;
   dcterms:source <https://github.com/wazootech/wazoo-hermes> .
 
 wz:decision
