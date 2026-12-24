@@ -26,18 +26,16 @@ rdfs:subClassOf: schema:CreativeWork
 ---
 ```
 
-### Deductive reasoning consequences
+## What the reasoning engine infers
 
-Under OWL-RL reasoning rules, when you have a page:
+Consider a page with this frontmatter.
 
 ```yaml
 type: TechArticle
 name: Learning SPARQL
 ```
 
-The reasoning engine automatically infers and adds the following facts to your graph:
-
-- The page is also a `schema:CreativeWork`.
+The subclass axiom above lets the reasoning engine infer that the page is also a `schema:CreativeWork`.
 
 ## Related
 

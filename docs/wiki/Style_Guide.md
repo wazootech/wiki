@@ -62,7 +62,7 @@ Enforce the expectations with a [SHACL](SHACL.md) shape, for example `sh:minCoun
 ## Prose and headings
 
 - Use **ATX `#` headings only**; do not use underlined Setext headings (`===` / `---`). Wiki tooling indexes ATX for titles, TOC, and fragment links.
-- Use **title-case H1** headings. The H1 is the page title: the graph derives `schema:headline` from it, so do not repeat it as `headline` frontmatter (`lint.redundant_frontmatter` flags a repeat; [wiki fix](wiki_fix.md) removes it). Set `headline` only when the headline should differ from the H1.
+- Give each article one **title-case H1**. Use H2 for sections and H3 for their subsections. Never skip a level when nesting. Give each section a distinct heading. The H1 is the page title: the graph derives `schema:headline` from it, so do not repeat it as `headline` frontmatter (`lint.redundant_frontmatter` flags a repeat; [wiki fix](wiki_fix.md) removes it). Set `headline` only when the headline should differ from the H1.
 - Use **sentence-case H2+** headings (capitalize only the first word and proper nouns). Only H2 and deeper are machine-checked.
 - Avoid numbered headings; keep headings concise.
 - Do not use horizontal rules (`---`) for thematic breaks inside page bodies (reserve `---` for YAML frontmatter delimiters only).

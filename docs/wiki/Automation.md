@@ -13,7 +13,7 @@ Keep your wiki up to date automatically by running a custom ingestion script in 
 
 This example shows how to update your wiki daily from a custom source and validate/build it with Wiki CLI.
 
-### 1) Create the ingestion script
+### Create the ingestion script
 
 Create a script (e.g. `scripts/update_daily.ts`) that reads from your source and writes Markdown to your wiki input directory. It can call any API or your own AI pipeline.
 
@@ -31,7 +31,7 @@ await writeTextFile(
 );
 ```
 
-### 2) Add the workflow
+### Add the workflow
 
 Create `.github/workflows/update-wiki.yml` in your wiki repository:
 
@@ -93,7 +93,7 @@ jobs:
 
 Notes for dogfooding this repo: if you're running these commands against `docs/wiki.yml`, pass `-c docs/wiki.yml` (e.g. `deno run -A npm:@wazootech/wiki -c docs/wiki.yml fmt`). GitHub Actions automatically provides `GITHUB_TOKEN` with the permissions granted to the job, so you don't need to set it explicitly.
 
-### 3) Tips
+### Workflow tips
 
 - **Branch protection**: If your main branch is protected, grant `pull-requests: write` and use [create-pull-request](https://github.com/peter-evans/create-pull-request) instead of pushing directly.
 - **Secrets**: Store API keys (e.g. `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) in GitHub Actions secrets and pass them to your script.

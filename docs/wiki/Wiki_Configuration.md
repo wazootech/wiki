@@ -211,7 +211,7 @@ They are accepted but never advertised: an invalid `--link-style` value lists on
 
 ## Integrity checks (`check:`)
 
-Under `check`, each rule is `error`, `warning`, or `off`:
+Under `check`, each validation rule is `error`, `warning`, or `off`:
 
 ```yaml
 check: # optional block
@@ -222,19 +222,23 @@ check: # optional block
   shape_unused: warning # default warning
 ```
 
-| Key                   | Required | Default   | Init   | Audited by                           |
-| --------------------- | -------- | --------- | ------ | ------------------------------------ |
-| `missing_layout_file` | optional | `error`   | writes | `wazoo:layout` paths missing on disk |
-| `frontmatter_schema`  | optional | `error`   | writes | JSON Schema validation failures      |
-| `missing_schema_ref`  | optional | `error`   | writes | unloadable `wazoo:jsonSchema` refs   |
-| `shape_definition`    | optional | `error`   | —      | ill-formed SHACL shape pages         |
-| `shape_unused`        | optional | `warning` | —      | node shapes that validate nothing    |
+| Key                   | Required | Default   | Init   | Audited by                                                      |
+| --------------------- | -------- | --------- | ------ | --------------------------------------------------------------- |
+| `missing_layout_file` | optional | `error`   | writes | `wazoo:layout` paths missing on disk                            |
+| `frontmatter_schema`  | optional | `error`   | writes | JSON Schema validation failures                                 |
+| `missing_schema_ref`  | optional | `error`   | writes | unloadable `wazoo:jsonSchema` refs                              |
+| `shape_definition`    | optional | `error`   | —      | ill-formed SHACL shape pages                                    |
+| `shape_unused`        | optional | `warning` | —      | node shapes that validate nothing                               |
+| `remote_schema_refs`  | optional | `allow`   | —      | Policy for remote schema refs (`allow`, `deny`, or `allowlist`) |
+| `remote_schema_hosts` | optional | `[]`      | —      | Permitted hosts when the policy is `allowlist`                  |
 
 Build-safety rules (unsafe URL characters, spaces in routes) and output URL collision detection always apply regardless of `check` settings.
 
 ### JSON Schema frontmatter (`wazoo:jsonSchema`)
 
 `wiki check` validates frontmatter against JSON Schema in parallel with SHACL. Bind schemas on shape documents with **`wazoo:jsonSchema`** beside **`sh:targetClass`**; every page whose effective `type` matches that class must pass the bound schema(s). Individual pages may append extra schemas with their own `wazoo:jsonSchema` key (scalar or YAML list). Schema refs are local paths under the wiki config root (`.json` only) or remote `http(s)` URLs.
+
+Remote refs can trigger outbound requests. For untrusted wikis, set `check.remote_schema_refs` to `deny` or use `allowlist` with `check.remote_schema_hosts`.
 
 Shape binding documents are not validated as instances — only their schema refs are checked for loadability. Authoring detail: [SHACL](SHACL.md), [Style Guide](Style_Guide.md).
 
@@ -268,6 +272,18 @@ lint: # optional block
 ATX heading syntax is also enforced by **`wiki fmt`**, the Deno Markdown formatter; Setext underlines are converted on format.
 
 When `link.style` is `standard`, set `lint.link_style: off` to allow wikilinks in prose, or set `link.style: wikilink` for an Obsidian-style wiki.
+
+`redundant_frontmatter` is `off` by default because many wikis follow the convention of repeating the H1 as `headline`: as a default warning it would fail every such page under `lint --strict`. Turn it on once the redundant keys are removed with `wiki fix --apply`, as this wiki does in `docs/wiki.yml`.
+
+### What `broken_links` accepts
+
+`broken_links` reports a link only when its target is missing. It accepts everything CommonMark allows:
+
+- **Titled and angle-bracket destinations** — `[a](Page.md "Title")` and `[a](<Page.md>)` resolve like `[a](Page.md)`; `wiki file mv` keeps the title when it rewrites them.
+- **URLs with a scheme** — `https://`, `ftp://`, `obsidian://`, and `//host` are external and never checked.
+- **Site-root-relative links** — `[a](/wiki/Guides/Setup/)` is resolved against `site.base_url` and `site.url_style` and checked against the page that route maps to. A missing route or heading is still reported; a link outside `site.base_url`, or to a non-page file, is checked as before.
+- **`#top`** — scrolls to the top of the page and needs no matching heading.
+- **Fenced and commented-out links** — links inside backtick or `~~~` fences and HTML comments are skipped.
 
 ## External data sources (`sources:`)
 
@@ -544,57 +560,6 @@ Page routes keep the casing from the filename; GitHub Pages URLs are case-sensit
 `wiki link --fix-broken` preserves the existing link kind in each file; only `--apply` uses `link.style`.
 
 When `link.style` is `standard`, `lint.link_style` (default `warning`) flags Obsidian wikilinks (`[[Page]]`) in body prose. Set `lint.link_style: off` to allow wikilinks while keeping standard links as the apply format, or set `link.style: wikilink` for an Obsidian-style wiki.
-
-## Formatting (`fmt`)
-
-`wiki fmt` uses native Deno/dprint options under an inline `fmt:` mapping. The accepted options, defaults, and removed mdformat/TOML behavior are documented in [wiki fmt](wiki_fmt.md).
-
-## Integrity checks (`check`)
-
-Under `check`, each rule is `error`, `warning`, or `off`:
-
-| Rule key              | Default   | What it audits                                                                             |
-| --------------------- | --------- | ------------------------------------------------------------------------------------------ |
-| `missing_layout_file` | `error`   | `wazoo:layout` paths that do not resolve to a readable `.html` file                        |
-| `frontmatter_schema`  | `error`   | Frontmatter that fails JSON Schema validation                                              |
-| `missing_schema_ref`  | `error`   | `wazoo:jsonSchema` paths or URLs that cannot be loaded                                     |
-| `shape_definition`    | `error`   | Ill-formed SHACL shape pages (see [wiki check](wiki_check.md#shape-definitions))           |
-| `shape_unused`        | `warning` | Node shape pages that validate nothing (see [wiki check](wiki_check.md#shape-definitions)) |
-| `remote_schema_refs`  | `allow`   | Policy for remote `http(s)` schema refs: `allow`, `deny`, or `allowlist`                   |
-| `remote_schema_hosts` | `[]`      | Hostnames permitted when `remote_schema_refs` is `allowlist`                               |
-
-Build-safety rules (unsafe URL characters, spaces in routes) and output URL collision detection always apply regardless of `check` settings.
-
-### JSON Schema frontmatter (`wazoo:jsonSchema`)
-
-`wiki check` validates frontmatter against JSON Schema in parallel with SHACL. Bind schemas on shape documents with **`wazoo:jsonSchema`** beside **`sh:targetClass`**; every page whose effective `type` matches that class must pass the bound schema(s). Individual pages may append extra schemas with their own `wazoo:jsonSchema` key (scalar or YAML list). Schema refs are local paths under the wiki config root (`.json` only) or remote `http(s)` URLs. Remote refs can trigger outbound network requests; set `check.remote_schema_refs: deny` in CI over untrusted wikis, or `allowlist` with `check.remote_schema_hosts` for trusted hosts only.
-
-Shape binding documents are not validated as instances — only their schema refs are checked for loadability. Authoring detail: [SHACL](SHACL.md), [Style Guide](Style_Guide.md).
-
-## Convention audits (`lint`)
-
-Under `lint`, each rule is `error`, `warning`, or `off`:
-
-| Rule key                | Default   | What it audits                                                                                                                                          |
-| ----------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `broken_links`          | `warning` | Wikilinks, internal markdown links, heading fragments, assets, `wiki:` CURIEs                                                                           |
-| `filename_pattern`      | `warning` | Full filename vs `wiki.filename_pattern` regex                                                                                                          |
-| `headings`              | `off`     | ATX `#` headings only (no Setext underlines), sentence-case H2+, H1 title case conventional, numbered headings                                          |
-| `thematic_breaks`       | `off`     | Horizontal rules (`---`, `***`, `___`) in body prose                                                                                                    |
-| `link_style`            | `warning` | Obsidian wikilinks (`[[Page]]`) in body prose when `link.style` is `standard`                                                                           |
-| `redundant_frontmatter` | `off`     | A `headline`, `dateCreated`, or `dateModified` that repeats the value the graph derives from the H1 or Git history; remove with [wiki fix](wiki_fix.md) |
-
-`redundant_frontmatter` is `off` by default because many wikis follow the convention of repeating the H1 as `headline`: as a default warning it would fail every such page under `lint --strict`. Turn it on once the redundant keys are removed with `wiki fix --apply`, as this wiki does in `docs/wiki.yml`.
-
-### What `broken_links` accepts
-
-`broken_links` reports a link only when its target is missing. It accepts everything CommonMark allows:
-
-- **Titled and angle-bracket destinations** — `[a](Page.md "Title")` and `[a](<Page.md>)` resolve like `[a](Page.md)`; `wiki file mv` keeps the title when it rewrites them.
-- **URLs with a scheme** — `https://`, `ftp://`, `obsidian://`, and `//host` are external and never checked.
-- **Site-root-relative links** — `[a](/wiki/Guides/Setup/)` is resolved against `site.base_url` and `site.url_style` and checked against the page that route maps to. A missing route or heading is still reported; a link outside `site.base_url`, or to a non-page file, is checked as before.
-- **`#top`** — scrolls to the top of the page and needs no matching heading.
-- **Fenced and commented-out links** — links inside backtick or `~~~` fences and HTML comments are skipped.
 
 ## This repository
 
