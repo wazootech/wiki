@@ -1,20 +1,256 @@
-# The terms behind the `wazoo:` prefix in a wiki's frontmatter, published at
-# https://schema.wazoo.dev/. This file is the only source: scripts/build_schema.ts
-# makes the page, the JSON-LD and the redirects from it.
+# The terms that Wazoo projects define, published at https://schema.wazoo.dev/.
+# scripts/build_schema.ts makes the page, the JSON-LD and the redirects from it.
 #
-# Never rename or remove a term: wikis already use these IRIs.
-
+# Add a term only if no well-known vocabulary has one with that meaning. Look in
+# schema.org first, then Dublin Core, PROV, PAV and iCalendar. Classes and named
+# things are PascalCase, properties are camelCase.
+#
+# Never rename or remove a term. To replace one, move it to replaced.ttl.
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfg: <http://www.w3.org/2004/03/trix/rdfg-1/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
 @prefix wazoo: <https://schema.wazoo.dev/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <https://schema.wazoo.dev/>
   a owl:Ontology ;
-  dcterms:title "Wazoo wiki terms" ;
-  dcterms:description "The terms that Wiki CLI and its wikis use in page frontmatter with the wazoo: prefix." .
+  owl:versionInfo "2.0.0" ;
+  dcterms:title "Wazoo vocabulary" ;
+  dcterms:description "The RDF terms that Wazoo projects share. It defines only what well-known vocabularies such as schema.org do not have." ;
+  dcterms:source <https://github.com/wazootech/wiki/tree/main/schema> .
+
+wazoo:Commitment
+  a rdfs:Class ;
+  rdfs:label "commitment" ;
+  rdfs:comment "Something that a person promised to do, or was promised." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:Deadline
+  a rdfs:Class ;
+  rdfs:label "deadline" ;
+  rdfs:comment "A date by which something must be done." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:Opportunity
+  a rdfs:Class ;
+  rdfs:label "opportunity" ;
+  rdfs:comment "Something worth pursuing, tracked by the stage it has reached." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:status
+  a rdf:Property ;
+  rdfs:label "status" ;
+  rdfs:comment "Where a piece of work stands, such as \"open\" or \"blocked\". For an action, use schema:actionStatus. For a document, use schema:creativeWorkStatus." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:owner
+  a rdf:Property ;
+  rdfs:label "owner" ;
+  rdfs:comment "Who or what is responsible for the work. Not who owns a thing, which is schema:owner." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:nextAction
+  a rdf:Property ;
+  rdfs:label "next action" ;
+  rdfs:comment "What to do next." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:stage
+  a rdf:Property ;
+  rdfs:label "stage" ;
+  rdfs:comment "How far an opportunity has come." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:channel
+  a rdf:Property ;
+  rdfs:label "channel" ;
+  rdfs:comment "Where a conversation takes place, such as \"gmail\"." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:lastMessage
+  a rdf:Property ;
+  rdfs:label "last message" ;
+  rdfs:comment "The text of the newest message in a conversation, or its beginning." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:needsReply
+  a rdf:Property ;
+  rdfs:label "needs reply" ;
+  rdfs:comment "Whether a conversation waits for an answer: \"true\" if it does." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:relationship
+  a rdf:Property ;
+  rdfs:label "relationship" ;
+  rdfs:comment "How a person is connected to the person whose data this is." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:Run
+  a rdfs:Class ;
+  rdfs:subClassOf schema:Action ;
+  rdfs:label "run" ;
+  rdfs:comment "One time that an agent worked on a task. A run can contain many actions." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:precondition
+  a rdf:Property ;
+  rdfs:label "precondition" ;
+  rdfs:comment "What must be true before a step of a procedure." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:expectedOutcome
+  a rdf:Property ;
+  rdfs:label "expected outcome" ;
+  rdfs:comment "What should be true after a step of a procedure." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:Memory
+  a rdfs:Class ;
+  rdfs:subClassOf schema:CreativeWork ;
+  rdfs:label "memory" ;
+  rdfs:comment "Something that an agent remembers. Use one of the kinds below if one fits. For a remembered fact, use schema:Claim." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:PreferenceMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "preference memory" ;
+  rdfs:comment "A memory of what someone prefers." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:DecisionMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "decision memory" ;
+  rdfs:comment "A memory of a decision." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:PersonMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "person memory" ;
+  rdfs:comment "A memory about a person. For the person, use schema:Person." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:ProjectMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "project memory" ;
+  rdfs:comment "A memory about a project. For the project, use schema:Project." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:FindingMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "finding memory" ;
+  rdfs:comment "A memory of something learned." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:CorrectionMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "correction memory" ;
+  rdfs:comment "A memory that corrects or withdraws an earlier statement." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:EventMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "event memory" ;
+  rdfs:comment "A memory that something happened. For the event, use schema:Event." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:RelationshipMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "relationship memory" ;
+  rdfs:comment "A memory of how two things are connected." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:PlanMemory
+  a rdfs:Class ;
+  rdfs:subClassOf wazoo:Memory ;
+  rdfs:label "plan memory" ;
+  rdfs:comment "A memory of what someone intends to do." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:predicate
+  a rdf:Property ;
+  rdfs:label "predicate" ;
+  rdfs:comment "Which property or relation a memory states, in plain words. It does not describe an RDF statement, as rdf:predicate does." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:object
+  a rdf:Property ;
+  rdfs:label "object" ;
+  rdfs:comment "What a memory states about its subject, in plain words. The subject is schema:about. It does not describe an RDF statement, as rdf:object does." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:trust
+  a rdf:Property ;
+  rdfs:label "trust" ;
+  rdfs:comment "Whether the source of a fact is trusted: \"verified\" or \"unverified\"." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:extractor
+  a rdf:Property ;
+  rdfs:label "extractor" ;
+  rdfs:comment "What found a memory in a conversation: \"llm\" for a language model, or \"fallback\" for fixed rules." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:supportingContext
+  a rdf:Property ;
+  rdfs:label "supporting context" ;
+  rdfs:comment "More text that helps to understand a memory." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:group
+  a rdf:Property ;
+  rdfs:label "group" ;
+  rdfs:comment "The group that the caller gave for a memory, as JSON." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:CanonicalEntity
+  a rdfs:Class ;
+  rdfs:label "canonical entity" ;
+  rdfs:comment "An entity that is kept under one lasting ID, whatever names it is found under." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:aliasUrnsJson
+  a rdf:Property ;
+  rdfs:label "alias URNs as JSON" ;
+  rdfs:comment "Which ID belongs to which alias of an entity, as a JSON list of [alias, ID] pairs." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:observedIn
+  a rdf:Property ;
+  rdfs:label "observed in" ;
+  rdfs:comment "The ID of a session in which an entity was found." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:embeddingJson
+  a rdf:Property ;
+  rdfs:label "embedding as JSON" ;
+  rdfs:comment "The embedding of an entity's name, as a JSON list of numbers." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:metadata
+  a rdf:Property ;
+  rdfs:label "metadata" ;
+  rdfs:comment "Extra data that the caller stored, as a JSON object." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:jsonSchema
   a rdf:Property ;
@@ -39,29 +275,22 @@ wazoo:visibility
   rdfs:seeAlso <https://wiki.wazoo.dev/wiki_build/> ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
-wazoo:source
+wazoo:completed
   a rdf:Property ;
-  rdfs:label "source" ;
-  rdfs:comment "The short name of the outside system that this page's content was imported from, such as \"gmail\". Import scripts write it; Wiki CLI does not act on it." ;
+  rdfs:label "completed" ;
+  rdfs:comment "Whether an item of a list is done." ;
+  rdfs:range xsd:boolean ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
-wazoo:source_run
-  a rdf:Property ;
-  rdfs:label "source run" ;
-  rdfs:comment "The URL of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
-  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
+wazoo:ShapesGraph
+  a rdfg:Graph ;
+  rdfs:label "shapes graph" ;
+  rdfs:comment "The named graph that holds a world's SHACL shapes. Worlds does not read this address yet: rules stored here are not checked. Until it does, use https://wazoo.dev/ns/worlds#shapes." ;
+  rdfs:seeAlso <https://docs.wazoo.dev/worlds/update> ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
-wazoo:source_run_id
-  a rdf:Property ;
-  rdfs:label "source run ID" ;
-  rdfs:comment "The ID of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
-  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
-  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
-
-wazoo:synced_at
-  a rdf:Property ;
-  rdfs:label "synced at" ;
-  rdfs:comment "The ISO 8601 date and time of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
-  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
+wazoo:DerivedGraph
+  a rdfg:Graph ;
+  rdfs:label "derived graph" ;
+  rdfs:comment "The named graph for facts that follow only from several graphs together. The reasoner does not write this address yet: it still uses https://wazoo.dev/ns/reasoner#derived." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .

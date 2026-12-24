@@ -1,58 +1,53 @@
-/** The paths of https://schema.wazoo.dev/: what is where, and what redirects. */
+/** The headers and redirects of https://schema.wazoo.dev/. */
 
-/** The file with the wiki terms. */
-export const WIKI = "wazoo";
+/** The `_headers` rules for the page and the RDF files. */
+export function headers(files: readonly string[]): string {
+  const rdf = files.map((file) => {
+    const type = file.endsWith(".ttl")
+      ? "text/turtle; charset=utf-8"
+      : "application/ld+json";
+    return `/${file}\n  ! Content-Type\n  Content-Type: ${type}\n`;
+  });
+  return `/*
+  Access-Control-Allow-Origin: *
+/
+  Link: </wazoo.ttl>; rel="alternate"; type="text/turtle", </wazoo.jsonld>; rel="alternate"; type="application/ld+json"
+${rdf.join("")}`;
+}
+
+/** What `redirects` needs to know about the terms. */
+export interface Paths {
+  /** The names of the terms. */
+  readonly terms: readonly string[];
+  /** The replaced terms that were at `/<name>`, with their place on the page. */
+  readonly replaced: Readonly<Record<string, string>>;
+  /** The projects that had a page at `/<project>`. */
+  readonly projects: readonly string[];
+}
 
 /**
- * IRIs outside the vocabulary that still lead somewhere useful. The issue that
- * asked for this page shortened `synced_at` to `synced`.
+ * The `_redirects` rules. Each term leads to its place on the page, and so does
+ * every address of the site before it had one page: a page for each project, and
+ * `/wiki` for the wiki terms, whose `#<term>` the browser keeps.
  */
-const EXTRA_REDIRECTS: Readonly<Record<string, string>> = {
-  synced: "synced_at",
-};
-
-/** Paths that this site uses itself, so no project file may have the name. */
-const OWN_PAGES = ["index", "wiki"];
-
-/** Paths that no wiki term may take, for the pages of projects without one yet. */
-const RESERVED = ["botfile", "wboard", WIKI, ...OWN_PAGES];
-
-/** Wiki terms and project pages share the paths directly under the root. */
-export function checkPaths(
-  wikiTerms: readonly string[],
-  projects: readonly string[],
-): void {
-  const badName = projects.find(
-    (name) => !/^[a-z][a-z0-9-]*$/.test(name) || OWN_PAGES.includes(name),
-  );
-  if (badName !== undefined) throw new Error(`Bad project name: ${badName}`);
-  const taken = new Set([...RESERVED, ...projects]);
-  const clash = [...wikiTerms, ...Object.keys(EXTRA_REDIRECTS)].find((term) =>
-    taken.has(term.toLowerCase()),
-  );
-  if (clash !== undefined) {
-    throw new Error(`/${clash} can't be both a wiki term and a project page`);
+export function redirects({ terms, replaced, projects }: Paths): string {
+  const taken = projects.find((project) => terms.includes(project));
+  if (taken !== undefined) {
+    throw new Error(`/${taken} can't be both a term and an old project page`);
   }
-}
-
-/** The `_headers` rules for a page and its two RDF files. */
-export function rdfHeaders(path: string, file: string): string {
-  return `${path}
-  Link: </${file}.ttl>; rel="alternate"; type="text/turtle", </${file}.jsonld>; rel="alternate"; type="application/ld+json"
-/${file}.ttl
-  ! Content-Type
-  Content-Type: text/turtle; charset=utf-8
-/${file}.jsonld
-  ! Content-Type
-  Content-Type: application/ld+json
-`;
-}
-
-/** The `_redirects` rules: each wiki term leads to its place on `/wiki`. */
-export function redirects(wikiTerms: readonly string[]): string {
-  const paths = [
-    ...wikiTerms.map((name) => [name, name]),
-    ...Object.entries(EXTRA_REDIRECTS),
+  const rules = [
+    ...terms.map((name) => [name, `/#${name}`]),
+    ...Object.entries(replaced).map(([name, id]) => [name, `/#${id}`]),
+    ...projects.flatMap((project) => [
+      [project, `/#old-${project}`],
+      [`${project}.ttl`, "/replaced.ttl"],
+      [`${project}.jsonld`, "/replaced.jsonld"],
+    ]),
+    ["wiki", "/"],
+    // The issue that asked for this site shortened `synced_at`.
+    ["synced", "/#old-wiki-synced_at"],
+    ["index.ttl", "/wazoo.ttl"],
+    ["index.jsonld", "/wazoo.jsonld"],
   ];
-  return paths.map(([from, to]) => `/${from} /wiki#${to} 303\n`).join("");
+  return rules.map(([from, to]) => `/${from} ${to} 303\n`).join("");
 }

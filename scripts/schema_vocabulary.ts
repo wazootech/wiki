@@ -1,55 +1,56 @@
 /**
- * Reads a vocabulary of https://schema.wazoo.dev/ from Turtle, and writes it as
- * JSON-LD. `scripts/build_schema.ts` makes the site from it.
+ * Reads the Turtle files of https://schema.wazoo.dev/, and writes them as
+ * JSON-LD. `scripts/build_schema.ts` makes the site from them.
  */
 import { Parser, type Quad, type Term } from "n3";
 
 /** The namespace that `wiki init` binds to the `wazoo:` prefix. */
 export const NAMESPACE = "https://schema.wazoo.dev/";
 
-const RDFS = "http://www.w3.org/2000/01/rdf-schema#";
-const DCTERMS = "http://purl.org/dc/terms/";
-const OWL = "http://www.w3.org/2002/07/owl#";
-const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
-const XSD = "http://www.w3.org/2001/XMLSchema#";
-
-/** Prefixes for the JSON-LD context and for IRIs shown on the page. */
-const PREFIXES: Readonly<Record<string, string>> = {
-  dcat: "http://www.w3.org/ns/dcat#",
-  dcterms: DCTERMS,
-  owl: OWL,
+/** The prefixes for the JSON-LD context and for IRIs shown on the page. */
+export const PREFIXES = {
+  dcterms: "http://purl.org/dc/terms/",
+  ical: "http://www.w3.org/2002/12/cal/ical#",
+  owl: "http://www.w3.org/2002/07/owl#",
+  pav: "http://purl.org/pav/",
+  prov: "http://www.w3.org/ns/prov#",
   rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
-  rdfs: RDFS,
+  rdfs: "http://www.w3.org/2000/01/rdf-schema#",
   schema: "https://schema.org/",
-  void: "http://rdfs.org/ns/void#",
+  skos: "http://www.w3.org/2004/02/skos/core#",
   wazoo: NAMESPACE,
-  xsd: XSD,
-};
+  xsd: "http://www.w3.org/2001/XMLSchema#",
+} as const;
 
-/** One term, as the page shows it. */
+/** One term of the vocabulary, as the page shows it. */
 export interface SchemaTerm {
   readonly iri: string;
   /** The part of the IRI after the namespace: the term's place on the page. */
   readonly name: string;
-  readonly label: string;
   readonly comment: string;
+  readonly isProperty: boolean;
+  readonly parent: string | null;
   readonly range: string | null;
   readonly seeAlso: string | null;
 }
 
-/** One vocabulary: the wiki terms, or the terms of one project. */
-export interface Vocabulary {
-  /** The IRI of the vocabulary, which is also the address of its page. */
+/** A term that a project used before the shared vocabulary. */
+export interface ReplacedTerm {
   readonly iri: string;
+  readonly name: string;
+  readonly comment: string;
+  /** The project's old page, without the namespace. The wiki's is "". */
+  readonly project: string;
+  readonly replacedBy: string | null;
+  readonly note: string | null;
+}
+
+/** The vocabulary itself: its terms, and what the page says about it. */
+export interface Vocabulary {
   readonly title: string;
   readonly description: string;
-  readonly version: string | null;
-  readonly source: string | null;
-  /** What the IRIs of the terms start with. */
-  readonly namespaces: readonly string[];
+  readonly version: string;
   readonly terms: readonly SchemaTerm[];
-  readonly turtle: string;
-  readonly jsonLd: string;
 }
 
 /** Shortens an IRI with one of the known prefixes. */
@@ -65,7 +66,7 @@ export function compact(iri: string): string {
 
 function jsonLdValue(term: Term): unknown {
   if (term.termType !== "Literal") return { "@id": compact(term.value) };
-  if (term.language || term.datatype.value !== `${XSD}string`) {
+  if (term.language || term.datatype.value !== `${PREFIXES.xsd}string`) {
     throw new Error(`Only plain strings are supported: ${term.value}`);
   }
   return term.value;
@@ -77,7 +78,7 @@ export function toJsonLd(quads: readonly Quad[]): string {
   for (const { subject, predicate, object } of quads) {
     const node = nodes.get(subject.value) ?? { "@id": subject.value };
     nodes.set(subject.value, node);
-    const isType = predicate.value === RDF_TYPE;
+    const isType = predicate.value === `${PREFIXES.rdf}type`;
     const key = isType ? "@type" : compact(predicate.value);
     const value = isType ? compact(object.value) : jsonLdValue(object);
     node[key] = key in node ? [node[key], value].flat() : value;
@@ -86,8 +87,7 @@ export function toJsonLd(quads: readonly Quad[]): string {
   return JSON.stringify(document, null, 2) + "\n";
 }
 
-/** Reads the vocabulary `iri` from Turtle that describes it and its terms. */
-export function readVocabulary(iri: string, turtle: string): Vocabulary {
+function reader(turtle: string) {
   const quads = new Parser().parse(turtle);
   const value = (subject: string, predicate: string): string | null =>
     quads.find(
@@ -99,31 +99,54 @@ export function readVocabulary(iri: string, turtle: string): Vocabulary {
     if (found === null) throw new Error(`${subject} has no ${predicate}`);
     return found;
   };
-  const iris = new Set(quads.map((quad) => quad.subject.value));
-  iris.delete(iri);
-  const terms = [...iris].map((term) => ({
-    iri: term,
-    name: term.match(/[^/#:]*$/)![0],
-    label: required(term, `${RDFS}label`),
-    comment: required(term, `${RDFS}comment`),
-    range: value(term, `${RDFS}range`),
-    seeAlso: value(term, `${RDFS}seeAlso`),
-  }));
-  const names = terms.map(({ name }) => name);
-  if (new Set(names).size < names.length || !names.every(Boolean)) {
-    throw new Error(`${iri} needs one name for each term: ${names.join(", ")}`);
-  }
+  const iris = [...new Set(quads.map((quad) => quad.subject.value))];
+  return { value, required, iris };
+}
+
+/** Reads `schema/wazoo.ttl`. */
+export function readVocabulary(turtle: string): Vocabulary {
+  const { value, required, iris } = reader(turtle);
+  const { dcterms, owl, rdf, rdfs } = PREFIXES;
+  const terms = iris
+    .filter((iri) => iri !== NAMESPACE)
+    .map((iri) => {
+      if (!iri.startsWith(NAMESPACE)) throw new Error(`Not ours: ${iri}`);
+      required(iri, `${rdfs}label`);
+      return {
+        iri,
+        name: iri.slice(NAMESPACE.length),
+        comment: required(iri, `${rdfs}comment`),
+        isProperty: required(iri, `${rdf}type`) === `${rdf}Property`,
+        parent: value(iri, `${rdfs}subClassOf`),
+        range: value(iri, `${rdfs}range`),
+        seeAlso: value(iri, `${rdfs}seeAlso`),
+      };
+    });
+  const bad = terms.find(
+    ({ name, isProperty }) =>
+      !(isProperty ? /^[a-z][A-Za-z0-9]*$/ : /^[A-Z][A-Za-z0-9]*$/).test(name),
+  );
+  if (bad !== undefined) throw new Error(`Wrong capitals: ${bad.name}`);
   return {
-    iri,
-    title: required(iri, `${DCTERMS}title`),
-    description: required(iri, `${DCTERMS}description`),
-    version: value(iri, `${OWL}versionInfo`),
-    source: value(iri, `${DCTERMS}source`),
-    namespaces: [
-      ...new Set(terms.map((term) => term.iri.slice(0, -term.name.length))),
-    ],
+    title: required(NAMESPACE, `${dcterms}title`),
+    description: required(NAMESPACE, `${dcterms}description`),
+    version: required(NAMESPACE, `${owl}versionInfo`),
     terms,
-    turtle,
-    jsonLd: toJsonLd(quads),
   };
+}
+
+/** Reads `schema/replaced.ttl`. */
+export function readReplaced(turtle: string): readonly ReplacedTerm[] {
+  const { value, required, iris } = reader(turtle);
+  const { dcterms, rdfs, skos } = PREFIXES;
+  return iris.map((iri) => ({
+    iri,
+    name: iri.match(/[^/#:]*$/)![0],
+    comment: required(iri, `${rdfs}comment`),
+    project: required(iri, `${rdfs}isDefinedBy`)
+      .replace("https://linked-markdown.wazoo.dev/ns", "linked-markdown")
+      .replace(NAMESPACE, ""),
+    replacedBy: value(iri, `${dcterms}isReplacedBy`),
+    note: value(iri, `${skos}changeNote`),
+  }));
 }
