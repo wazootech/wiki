@@ -100,6 +100,7 @@ The `Wiki` class is the in-process library surface. Unit tests under `tests/` ru
 - Production URL: https://wiki.wazoo.dev
 - Previews: Workers Builds serves each branch at `<branch>.preview.wiki.wazoo.dev`
 - Verification: after landing docs/site changes, wait for the **Workers Builds: wiki** check on the merge commit and verify the production URL loads.
+- The `wazoo:` terms are published at https://schema.wazoo.dev by a second Worker, `wazoo-schema` (`schema/wrangler.jsonc`). `schema/wazoo.ttl` is the only source, and `bun scripts/build_schema.ts` makes the site from it. A new `wazoo:` term must be defined there first; `tests/schema_site_test.ts` checks this.
 
 ### Release workflow
 

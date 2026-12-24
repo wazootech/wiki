@@ -1,0 +1,10 @@
+/*
+  Access-Control-Allow-Origin: *
+/
+  Link: </wazoo.ttl>; rel="alternate"; type="text/turtle", </wazoo.jsonld>; rel="alternate"; type="application/ld+json"
+/wazoo.ttl
+  ! Content-Type
+  Content-Type: text/turtle; charset=utf-8
+/wazoo.jsonld
+  ! Content-Type
+  Content-Type: application/ld+json

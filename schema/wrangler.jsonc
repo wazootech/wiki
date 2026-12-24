@@ -1,0 +1,27 @@
+// Cloudflare Workers Builds config for schema.wazoo.dev, which defines the
+// `wazoo:` terms (wazootech/.github#1). The docs site has its own Worker, in
+// ../wrangler.jsonc.
+//
+// Static assets only: no Worker script. Workers Builds needs these commands:
+//
+//   build:  bun install --frozen-lockfile --ignore-scripts && bun scripts/build_schema.ts
+//   deploy: npx wrangler deploy --config schema/wrangler.jsonc
+//
+// Pull requests get no preview: run the build command, then
+// `npx wrangler dev --config schema/wrangler.jsonc`.
+{
+  "$schema": "https://unpkg.com/wrangler@4.112.0/config-schema.json",
+  "name": "wazoo-schema",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "_site",
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "schema.wazoo.dev",
+      "custom_domain": true,
+    },
+  ],
+}
