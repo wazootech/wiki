@@ -1,5 +1,5 @@
-// Cloudflare Workers Builds config for schema.wazoo.dev, which defines the
-// `wazoo:` terms (wazootech/.github#1). The docs site has its own Worker, in
+// Cloudflare Workers Builds config for schema.wazoo.dev, which defines the RDF
+// terms of Wazoo projects (wazootech/.github#1). The docs site has its own Worker, in
 // ../wrangler.jsonc.
 //
 // Static assets only: no Worker script. Workers Builds needs these commands:

@@ -1,0 +1,23 @@
+# The term that @wazootech/reasoner puts in its results. The IRI is DERIVED_GRAPH
+# in src/reasoner.ts (wazootech/reasoner): never change it here. The other
+# wazoo.dev IRIs in that package are internal and are not defined.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfg: <http://www.w3.org/2004/03/trix/rdfg-1/> .
+
+<https://schema.wazoo.dev/reasoner>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "Reasoner terms" ;
+  dcterms:description "The term that @wazootech/reasoner uses in the facts it derives." ;
+  dcterms:source <https://github.com/wazootech/reasoner> .
+
+<https://wazoo.dev/ns/reasoner#derived>
+  a rdfg:Graph ;
+  rdfs:label "derived" ;
+  rdfs:comment "The named graph for facts that follow only from several graphs together. A fact that follows from one graph alone is listed in that graph." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/reasoner> .

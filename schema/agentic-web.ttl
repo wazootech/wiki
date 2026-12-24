@@ -1,0 +1,77 @@
+# Terms that the browser-local memory on https://agents.wazoo.dev/ already uses.
+# The IRIs are the ones in agents/src/memory/ (wazootech/docs.wazoo.dev): never
+# change one here.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix wz: <https://wazoo.dev/ns/agentic-web#> .
+
+<https://schema.wazoo.dev/agentic-web>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "Agentic web terms" ;
+  dcterms:description "The terms that the agent on agents.wazoo.dev uses to keep facts in the browser, and to refuse actions on facts whose source is not verified." ;
+  dcterms:source <https://github.com/wazootech/docs.wazoo.dev/tree/main/agents> .
+
+wz:Fact
+  a rdfs:Class ;
+  rdfs:label "fact" ;
+  rdfs:comment "A statement that a visitor gave the agent. It has exactly one source, given with prov:wasDerivedFrom." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:subject
+  a rdf:Property ;
+  rdfs:label "subject" ;
+  rdfs:comment "What the fact is about." ;
+  rdfs:domain wz:Fact ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:property
+  a rdf:Property ;
+  rdfs:label "property" ;
+  rdfs:comment "Which property of the subject the fact states." ;
+  rdfs:domain wz:Fact ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:value
+  a rdf:Property ;
+  rdfs:label "value" ;
+  rdfs:comment "The value that the fact states." ;
+  rdfs:domain wz:Fact ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:trust
+  a rdf:Property ;
+  rdfs:label "trust" ;
+  rdfs:comment "Whether the source of the fact is trusted: \"verified\" or \"unverified\"." ;
+  rdfs:domain wz:Fact ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:Action
+  a rdfs:Class ;
+  rdfs:label "action" ;
+  rdfs:comment "A recorded use of a fact. It is refused if the fact is not \"verified\"." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:usesFact
+  a rdf:Property ;
+  rdfs:label "uses fact" ;
+  rdfs:comment "The fact that the action uses." ;
+  rdfs:domain wz:Action ;
+  rdfs:range wz:Fact ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:purpose
+  a rdf:Property ;
+  rdfs:label "purpose" ;
+  rdfs:comment "What the fact is used for." ;
+  rdfs:domain wz:Action ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
