@@ -507,8 +507,8 @@ function pageTargetMessage(
   return `In ${currentRoute}: Broken ${label} [${target}] points to missing heading '#${targetFragment}'.`;
 }
 
-/** The route a `wiki:` CURIE names, or `null` when it is not one. */
-function wikiRouteFromCurie(curie: string): string | null {
+/** wikiRouteFromCurie removes the prefix, fragment and Markdown extension. */
+export function wikiRouteFromCurie(curie: string): string | null {
   if (!WIKI_CURIE_RE.test(curie)) return null;
   // `split(":", 1)[1]`, not `split(":")[1]`: everything after the *first*
   // colon is the local name, so a CURIE with a second colon keeps it.
@@ -518,8 +518,8 @@ function wikiRouteFromCurie(curie: string): string | null {
   return local;
 }
 
-/** Every `wiki:` CURIE in a document's metadata, excluding identifier keys. */
-function wikiCuriesInMetadata(data: DataRecord): string[] {
+/** wikiCuriesInMetadata finds nested references, excluding identifier keys. */
+export function wikiCuriesInMetadata(data: DataRecord): string[] {
   const curies: string[] = [];
 
   const walk = (value: unknown): void => {

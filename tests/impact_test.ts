@@ -73,3 +73,40 @@ test("impact follows RDF and Markdown references once at the shortest depth", as
     sys.removeSync(root, { recursive: true });
   }
 });
+
+for (const [kind, metadata] of Object.entries({
+  nested: "type: Thing\nabout: {type: Role, member: wiki:A}",
+  fragment: "type: Thing\nabout: wiki:A#section",
+  extension: "type: Thing\nabout: wiki:A.md",
+  untyped: "about: wiki:A",
+})) {
+  test("impact follows " + kind + " metadata references", async () => {
+    await checkReference("---\n" + metadata + "\n---\n# Source\n");
+  });
+}
+
+test("impact attributes Turtle references to the containing page", async () => {
+  await checkReference(
+    "# Source\n\n```turtle\n<https://wiki.example.org/Subject> <urn:about> <https://wiki.example.org/A> .\n```\n",
+  );
+});
+
+async function checkReference(source: string) {
+  const root = sys.makeTempDirSync({ prefix: "wiki-impact-" });
+  try {
+    sys.mkdirSync(join(root, "wiki"));
+    sys.writeTextFileSync(join(root, "wiki.yml"), "wiki:\n  input: [wiki]\n");
+    const write = (name: string, text: string) =>
+      sys.writeTextFileSync(join(root, "wiki", name + ".md"), text);
+    write("A", "# A\n\n## Section\n");
+    write("Subject", "# Subject\n");
+    write("Source", source);
+    assertEquals(await run(root, "impact", "A"), {
+      code: 0,
+      err: "",
+      out: "1\twiki/Source.md\n",
+    });
+  } finally {
+    sys.removeSync(root, { recursive: true });
+  }
+}

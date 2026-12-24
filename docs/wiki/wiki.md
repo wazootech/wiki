@@ -138,6 +138,7 @@ The `wiki-templates/templates/` subdirectories those names pointed at — `gener
 - **Fmt** — Deno Markdown formatter for markdown ([wiki fmt](wiki_fmt.md))
 - **Fix** — remove frontmatter that repeats the headline or Git dates the graph derives ([wiki fix](wiki_fix.md))
 - **Query** — SPARQL with OWL-RL and optional `--pretty` Rich tables ([wiki query](wiki_query.md), [Graph Cache](Graph_Cache.md))
+- **Impact** — find pages that depend on a page before editing it ([wiki impact](wiki_impact.md))
 - **Graph list** — inspect root and source named graphs for SPARQL `GRAPH` provenance ([wiki graph](wiki_graph.md))
 - **MCP** — read-only query-first MCP server for local agents ([wiki mcp](wiki_mcp.md))
 - **Render** — live tables from inline SPARQL ([wiki render](wiki_render.md))
@@ -214,7 +215,7 @@ Procedural knowledge for coding agents: [Wiki Skills](Wiki_Skills.md) (`skills/w
 
 ## Global Options
 
-These options apply to all subcommands. Config-driven commands include `check`, `lint`, `link`, `query`, `mcp`, `render`, `build`, `export`, `serve`, `fmt`, `install`, `remove`, `update`, and `graph`; `init` and `upgrade` run with defaults when no config file exists.
+These options apply to all subcommands. Config-driven commands include `check`, `lint`, `link`, `impact`, `query`, `mcp`, `render`, `build`, `export`, `serve`, `fmt`, `install`, `remove`, `update`, and `graph`; `init` and `upgrade` run with defaults when no config file exists.
 
 ### Shared command flags
 
@@ -264,7 +265,7 @@ The commands fall into families by what they act on:
 | Bulk fixers       | [fmt](wiki_fmt.md), [fix](wiki_fix.md), [link](wiki_link.md), [render](wiki_render.md)                                                                                                      | Rewrite files across the whole wiki.                               |
 | File edits        | [file new](wiki_file_new.md), [file set](wiki_file_set.md), [file patch](wiki_file_patch.md), [file mv](wiki_file_mv.md), [file rm](wiki_file_rm.md), with [edit](wiki_edit.md) for batches | Validated, link-aware edits to wiki documents; dry run by default. |
 | File reads        | [file show](wiki_file_show.md), [file refs](wiki_file_refs.md)                                                                                                                              | Inspect one wiki document file.                                    |
-| Graph             | [query](wiki_query.md), [graph](wiki_graph.md), [export](wiki_export.md)                                                                                                                    | The wiki as RDF: SPARQL, named graphs, and export.                 |
+| Graph             | [query](wiki_query.md), [graph](wiki_graph.md), [impact](wiki_impact.md), [export](wiki_export.md)                                                                                          | Query, inspect dependencies, and export RDF.                       |
 | Publishing        | [build](wiki_build.md), [serve](wiki_serve.md), [auth](wiki_auth.md), [mcp](wiki_mcp.md)                                                                                                    | Output surfaces: static site, local server, auth gateway, MCP.     |
 
 The per-file verbs are grouped under [wiki file](wiki_file.md).
@@ -306,6 +307,7 @@ ORDER BY ?command
 | [wiki_fix](wiki_fix.md)               | Remove frontmatter that repeats a value the graph derives from the page's H1 or Git history.                           |
 | [wiki_fmt](wiki_fmt.md)               | Format Markdown wiki pages with native Deno/dprint formatter options.                                                  |
 | [wiki_graph](wiki_graph.md)           | List read-only RDF named graphs for root and installed source provenance.                                              |
+| [wiki_impact](wiki_impact.md)         | List the pages that depend on a page, directly or through other pages.                                                 |
 | [wiki_init](wiki_init.md)             | Scaffold wiki.yml and an empty wiki/ folder for markdown pages.                                                        |
 | [wiki_install](wiki_install.md)       | Fetch and lock external data sources declared in wiki.yml.                                                             |
 | [wiki_link](wiki_link.md)             | Suggest missing wikilinks and repair unambiguous broken internal links.                                                |
