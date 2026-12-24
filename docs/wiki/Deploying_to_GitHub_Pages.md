@@ -1,11 +1,11 @@
 ---
 type: TechArticle
-description: Deno workflow to check, build, and publish the docs wiki.
+description: Bun workflow to check, build, and publish the docs wiki.
 ---
 
 # Deploying to GitHub Pages
 
-This repository publishes `docs/wiki/` using `docs/wiki.yml`. The workflow lives at `.github/workflows/deploy.yml` and uses Deno to check the wiki and build its custom static site.
+The [CI workflow](https://github.com/wazootech/wiki/blob/main/.github/workflows/ci.yml) uses Bun to check and build `docs/wiki/` with `docs/wiki.yml`. To publish the site on GitHub Pages, add the upload and deployment steps below.
 
 ## Pipeline
 
@@ -48,17 +48,10 @@ When using `upload-pages-artifact` and `deploy-pages`:
 - Do not use **Deploy from a branch** in Pages settings — use **GitHub Actions** as the source
 - Do not use `peaceiris/actions-gh-pages` or push to a `gh-pages` branch for this pattern
 - Set artifact `path` to the directory that contains the built `index.html`
-- Use Deno tasks and the Deno-backed CLI; do not install Python, uv, Sphinx, or PyInstaller for the wiki toolchain
-- Do not use the removed Python workflow templates; use the Deno workflow template in [Wiki Skills](Wiki_Skills.md)
 
 Verify Pages is wired to Actions: `gh api repos/{owner}/{repo}/pages --jq '{build_type, source}'` should show `build_type: workflow`.
-
-## Agent skill
-
-Coding agents can use [Wiki Skills](Wiki_Skills.md) (`skills/wiki`, deploy reference) to scaffold the workflow and align artifact paths.
 
 ## Related
 
 - [Getting Started](Getting_Started.md)
 - [Wiki Configuration](Wiki_Configuration.md)
-- [Wiki Skills](Wiki_Skills.md)

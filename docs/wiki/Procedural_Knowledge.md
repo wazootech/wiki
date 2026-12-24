@@ -9,7 +9,6 @@ description: Knowing how — workflows, rules, and executable processes rather t
 
 In a semantic [Personal Knowledge](Personal_Knowledge.md) wiki, procedural knowledge often lives in tooling rather than prose alone:
 
-- [Wiki Skills](Wiki_Skills.md) — agent `SKILL.md` workflows for install, scaffold, and wiki audit (repository `skills/`, not indexed as wiki pages)
 - [SHACL](SHACL.md) shapes and JSON Schema bindings that enforce how pages must be written
 - [SPARQL](SPARQL.md) blocks and [wiki render](wiki_render.md) that refresh tables from the graph
 - [wiki check](wiki_check.md) and [wiki render](wiki_render.md) pipelines that automate hygiene and synthesis
@@ -18,7 +17,6 @@ An [LLM Wiki](LLM_Wiki.md) pairs declarative frontmatter (facts in the graph) wi
 
 ## Related
 
-- [Wiki Skills](Wiki_Skills.md)
 - [Declarative Knowledge](Declarative_Knowledge.md)
 - [wiki query](wiki_query.md)
 - [wiki render](wiki_render.md)

@@ -1026,7 +1026,7 @@ link:
   repos; eval for CI “No virtual environment found” footgun; embed uv/pip
   workflow templates wholesale (no install hybridization)
 - [Getting Started](docs/wiki/Getting_Started.md) and
-  [Wiki Skills](docs/wiki/Wiki_Skills.md) — refresh agent skills after Wiki CLI
+  [Wiki Skills](https://github.com/wazootech/wiki/blob/4ef83f19ac80d394963cb02368cddb86464c629f/docs/wiki/Wiki_Skills.md) — refresh agent skills after Wiki CLI
   upgrades; avoid committing stale `.agents/skills/`
 - `wiki upgrade` on standalone binaries prints GitHub Releases re-download
   instructions instead of calling pip
