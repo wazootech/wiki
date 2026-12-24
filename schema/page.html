@@ -1,16 +1,16 @@
 <!doctype html>
-<!-- scripts/build_schema.ts fills in the slots from schema/wazoo.ttl. -->
+<!-- scripts/build_schema.ts fills in the slots from the Turtle files in schema/. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="The wazoo: terms that Wiki CLI and its wikis use in page frontmatter." />
-    <title>Wazoo wiki terms</title>
-    <link rel="canonical" href="https://schema.wazoo.dev/" />
+    <meta name="description" content="%description%" />
+    <title>%title%</title>
+    <link rel="canonical" href="%iri%" />
     <link rel="icon" href="https://wazoo.dev/favicon.svg" />
-    <link rel="alternate" type="text/turtle" href="/wazoo.ttl" />
-    <link rel="alternate" type="application/ld+json" href="/wazoo.jsonld" />
+    <link rel="alternate" type="text/turtle" href="/%file%.ttl" />
+    <link rel="alternate" type="application/ld+json" href="/%file%.jsonld" />
     <style>
       :root {
         --background: #f7f2e8;
@@ -42,6 +42,7 @@
       h2 { margin: 0; font-size: 1.125rem; }
       section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
       section:target h2 { color: var(--link); }
+      ul { padding-left: 1.25rem; }
       dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; font-size: 0.875rem; }
       dt { color: var(--muted); }
       dd { margin: 0; }
@@ -51,16 +52,12 @@
     </script>
   </head>
   <body>
-    <h1>Wazoo wiki terms</h1>
+    <h1>%title%</h1>
+%intro%
     <p>
-      These are the terms that <a href="https://wiki.wazoo.dev/">Wiki CLI</a> and
-      its wikis use in page frontmatter with the <code>wazoo:</code> prefix, which
-      stands for <code>https://schema.wazoo.dev/</code>.
-    </p>
-    <p>
-      For tools: <a href="/wazoo.ttl">Turtle</a> or
-      <a href="/wazoo.jsonld">JSON-LD</a>.
-      <a href="https://github.com/wazootech/wiki/blob/main/schema/wazoo.ttl">Source</a>.
+      For tools: <a href="/%file%.ttl">Turtle</a> or
+      <a href="/%file%.jsonld">JSON-LD</a>.
+      <a href="https://github.com/wazootech/wiki/blob/main/schema/%file%.ttl">Source</a>.
     </p>
 %terms%
   </body>

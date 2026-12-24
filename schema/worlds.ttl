@@ -1,0 +1,68 @@
+# Terms that the Worlds packages already write into stored worlds. The IRIs are
+# the ones in the code (wazootech/worlds-sdk-ts): never change one here.
+#
+# shapes: packages/sdk/src/shacl/vocabulary.ts
+# identity terms: packages/tools/src/worlds-entity-store-rdf.ts
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix identity: <https://wazoo.dev/identity#> .
+@prefix rdfg: <http://www.w3.org/2004/03/trix/rdfg-1/> .
+
+<https://schema.wazoo.dev/worlds>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "Worlds terms" ;
+  dcterms:description "The terms that the Worlds packages use in a stored world: the graph that holds its SHACL shapes, and what the entity store in @wazootech/tools saves about each entity." ;
+  dcterms:source <https://github.com/wazootech/worlds-sdk-ts> .
+
+<https://wazoo.dev/ns/worlds#shapes>
+  a rdfg:Graph ;
+  rdfs:label "shapes" ;
+  rdfs:comment "The named graph that holds a world's SHACL shapes. Writes to the world are checked against them, unless checking is turned off. A world without shapes accepts every write." ;
+  rdfs:seeAlso <https://docs.wazoo.dev/worlds/update> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:CanonicalEntity
+  a rdfs:Class ;
+  rdfs:label "canonical entity" ;
+  rdfs:comment "An entity that the entity store keeps under one lasting ID, whatever names it is found under." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:aliasUrn
+  a rdf:Property ;
+  rdfs:label "alias URN" ;
+  rdfs:comment "An ID that belongs to one of the entity's aliases, such as the URN it had in one session." ;
+  rdfs:domain identity:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:aliasUrnsJson
+  a rdf:Property ;
+  rdfs:label "alias URNs as JSON" ;
+  rdfs:comment "Which ID belongs to which alias, as a JSON list of [alias, ID] pairs." ;
+  rdfs:domain identity:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:observedIn
+  a rdf:Property ;
+  rdfs:label "observed in" ;
+  rdfs:comment "The ID of a session in which the entity was found." ;
+  rdfs:domain identity:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:embeddingJson
+  a rdf:Property ;
+  rdfs:label "embedding as JSON" ;
+  rdfs:comment "The embedding of the entity's name, as a JSON list of numbers." ;
+  rdfs:domain identity:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+identity:metadataJson
+  a rdf:Property ;
+  rdfs:label "metadata as JSON" ;
+  rdfs:comment "Extra data that the caller stored with the entity, as a JSON object." ;
+  rdfs:domain identity:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
