@@ -1,0 +1,945 @@
+# Every term that Wazoo projects used before the shared vocabulary in wazoo.ttl,
+# with the term that replaces it. Projects move one at a time, and data that is
+# already stored can still use these IRIs, so never remove one.
+#
+# skos:changeNote says what to do when the new term is not enough. A term without
+# dcterms:isReplacedBy stays with its project, or is no longer needed.
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ical: <http://www.w3.org/2002/12/cal/ical#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <http://schema.org/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+<https://schema.wazoo.dev/source>
+  a rdf:Property ;
+  rdfs:comment "The short name of the outside system that this page's content was imported from, such as \"gmail\". Import scripts write it; Wiki CLI does not act on it." ;
+  dcterms:isReplacedBy dcterms:source ;
+  skos:changeNote "Give the address of the source where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+<https://schema.wazoo.dev/source_run>
+  a rdf:Property ;
+  rdfs:comment "The URL of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  dcterms:isReplacedBy prov:wasGeneratedBy ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+<https://schema.wazoo.dev/source_run_id>
+  a rdf:Property ;
+  rdfs:comment "The ID of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  dcterms:isReplacedBy schema:identifier ;
+  skos:changeNote "Put it on the run that prov:wasGeneratedBy names, not on the page." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+<https://schema.wazoo.dev/synced_at>
+  a rdf:Property ;
+  rdfs:comment "The ISO 8601 date and time of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  dcterms:isReplacedBy pav:retrievedOn ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+<https://wazoo.dev/ns/worlds#shapes>
+  a rdfs:Resource ;
+  rdfs:comment "The named graph that holds a world's SHACL shapes. Writes to the world are checked against them, unless checking is turned off. A world without shapes accepts every write." ;
+  dcterms:isReplacedBy wazoo:ShapesGraph ;
+  skos:changeNote "Keep using this address for now. Worlds does not read the new one yet, so rules stored there are not checked." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#CanonicalEntity>
+  a rdfs:Class ;
+  rdfs:comment "An entity that the entity store keeps under one lasting ID, whatever names it is found under." ;
+  dcterms:isReplacedBy wazoo:CanonicalEntity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#aliasUrn>
+  a rdf:Property ;
+  rdfs:comment "An ID that belongs to one of the entity's aliases, such as the URN it had in one session." ;
+  dcterms:isReplacedBy schema:identifier ;
+  skos:changeNote "An entity can have several." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#aliasUrnsJson>
+  a rdf:Property ;
+  rdfs:comment "Which ID belongs to which alias, as a JSON list of [alias, ID] pairs." ;
+  dcterms:isReplacedBy wazoo:aliasUrnsJson ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#observedIn>
+  a rdf:Property ;
+  rdfs:comment "The ID of a session in which the entity was found." ;
+  dcterms:isReplacedBy wazoo:observedIn ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#embeddingJson>
+  a rdf:Property ;
+  rdfs:comment "The embedding of the entity's name, as a JSON list of numbers." ;
+  dcterms:isReplacedBy wazoo:embeddingJson ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/identity#metadataJson>
+  a rdf:Property ;
+  rdfs:comment "Extra data that the caller stored with the entity, as a JSON object." ;
+  dcterms:isReplacedBy wazoo:metadata ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
+
+<https://wazoo.dev/vocab#decision>
+  a rdfs:Class ;
+  rdfs:comment "A memory of a decision." ;
+  dcterms:isReplacedBy wazoo:DecisionMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#preference>
+  a rdfs:Class ;
+  rdfs:comment "A memory of a stated preference. Entries copied from the USER.md file of Hermes also have this type." ;
+  dcterms:isReplacedBy wazoo:PreferenceMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#person>
+  a rdfs:Class ;
+  rdfs:comment "A memory about a person." ;
+  dcterms:isReplacedBy wazoo:PersonMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#project>
+  a rdfs:Class ;
+  rdfs:comment "A memory about a project." ;
+  dcterms:isReplacedBy wazoo:ProjectMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#finding>
+  a rdfs:Class ;
+  rdfs:comment "A memory of a finding. Entries copied from the MEMORY.md file of Hermes also have this type." ;
+  dcterms:isReplacedBy wazoo:FindingMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#correction>
+  a rdfs:Class ;
+  rdfs:comment "A memory that corrects or withdraws an earlier statement." ;
+  dcterms:isReplacedBy wazoo:CorrectionMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#statement>
+  a rdf:Property ;
+  rdfs:comment "The remembered text." ;
+  dcterms:isReplacedBy schema:text ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#supersedesStatement>
+  a rdf:Property ;
+  rdfs:comment "The text of the outdated statement that this memory replaces." ;
+  dcterms:isReplacedBy dcterms:replaces ;
+  skos:changeNote "Point to the older memory, which keeps its text." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/vocab#recordedAt>
+  a rdf:Property ;
+  rdfs:comment "When the memory was saved, in UTC." ;
+  dcterms:isReplacedBy schema:dateCreated ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/hermes> .
+
+<https://wazoo.dev/ns/reasoner#derived>
+  a rdfs:Resource ;
+  rdfs:comment "The named graph for facts that follow only from several graphs together. A fact that follows from one graph alone is listed in that graph." ;
+  dcterms:isReplacedBy wazoo:DerivedGraph ;
+  skos:changeNote "Keep using this address for now. The reasoner does not write the new one yet." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/reasoner> .
+
+<https://linked-markdown.wazoo.dev/ns#Document>
+  a rdfs:Class ;
+  rdfs:comment "The base type for all LMD documents" ;
+  dcterms:isReplacedBy schema:DigitalDocument ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#Specification>
+  a rdfs:Class ;
+  rdfs:comment "The type for the LMD specification document" ;
+  dcterms:isReplacedBy schema:TechArticle ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#version>
+  a rdf:Property ;
+  rdfs:comment "The LMD specification version a document targets" ;
+  dcterms:isReplacedBy schema:schemaVersion ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#status>
+  a rdf:Property ;
+  rdfs:comment "The document's protocol status (Draft, Stable, Deprecated)" ;
+  dcterms:isReplacedBy schema:creativeWorkStatus ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#published>
+  a rdf:Property ;
+  rdfs:comment "The document's publication date" ;
+  dcterms:isReplacedBy schema:datePublished ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#license>
+  a rdf:Property ;
+  rdfs:comment "The document's license IRI" ;
+  dcterms:isReplacedBy schema:license ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#repository>
+  a rdf:Property ;
+  rdfs:comment "The document's canonical repository" ;
+  dcterms:isReplacedBy schema:codeRepository ;
+  skos:changeNote "schema.org uses it mainly for source code." ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://linked-markdown.wazoo.dev/ns#supersedes>
+  a rdf:Property ;
+  rdfs:comment "An IRI this specification replaces" ;
+  dcterms:isReplacedBy dcterms:replaces ;
+  rdfs:isDefinedBy <https://linked-markdown.wazoo.dev/ns> .
+
+<https://wazoo.dev/twins#Person>
+  a rdfs:Class ;
+  rdfs:comment "A person the twin keeps facts about." ;
+  dcterms:isReplacedBy schema:Person ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Organization>
+  a rdfs:Class ;
+  rdfs:comment "A company, team or other group." ;
+  dcterms:isReplacedBy schema:Organization ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Commitment>
+  a rdfs:Class ;
+  rdfs:comment "Something that a person promised to do, or was promised." ;
+  dcterms:isReplacedBy wazoo:Commitment ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Deadline>
+  a rdfs:Class ;
+  rdfs:comment "A date by which something must be done." ;
+  dcterms:isReplacedBy wazoo:Deadline ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Task>
+  a rdfs:Class ;
+  rdfs:comment "A piece of work, or an open question that needs an answer." ;
+  dcterms:isReplacedBy ical:Vtodo ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Thread>
+  a rdfs:Class ;
+  rdfs:comment "A conversation in one channel, such as an email thread." ;
+  dcterms:isReplacedBy schema:Conversation ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Decision>
+  a rdfs:Class ;
+  rdfs:comment "A choice that was made, with its date." ;
+  dcterms:isReplacedBy schema:ChooseAction ;
+  skos:changeNote "A decision is the act of choosing." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Event>
+  a rdfs:Class ;
+  rdfs:comment "Something that happens at a set time, such as a meeting." ;
+  dcterms:isReplacedBy schema:Event ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Opportunity>
+  a rdfs:Class ;
+  rdfs:comment "Something worth pursuing, tracked by the stage it has reached." ;
+  dcterms:isReplacedBy wazoo:Opportunity ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Run>
+  a rdfs:Class ;
+  rdfs:comment "The record of one time that an agent worked on a task." ;
+  dcterms:isReplacedBy wazoo:Run ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Action>
+  a rdfs:Class ;
+  rdfs:comment "The record of one thing that an agent did or tried to do." ;
+  dcterms:isReplacedBy schema:Action ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Approval>
+  a rdfs:Class ;
+  rdfs:comment "The record of a person or a rule allowing or refusing an action." ;
+  dcterms:isReplacedBy schema:AuthorizeAction ;
+  skos:changeNote "If the action was refused, use schema:RejectAction." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#Procedure>
+  a rdfs:Class ;
+  rdfs:comment "A way of doing something, kept as separate steps so that one step can be corrected alone." ;
+  dcterms:isReplacedBy schema:HowTo ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#ProcedureStep>
+  a rdfs:Class ;
+  rdfs:comment "One step of a procedure." ;
+  dcterms:isReplacedBy schema:HowToStep ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#name>
+  a rdf:Property ;
+  rdfs:comment "The name of a person, an organization, an opportunity or a procedure." ;
+  dcterms:isReplacedBy schema:name ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#label>
+  a rdf:Property ;
+  rdfs:comment "A short text that stands for the fact in lists. Every fact has one." ;
+  dcterms:isReplacedBy rdfs:label ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#description>
+  a rdf:Property ;
+  rdfs:comment "What the fact says, in plain text." ;
+  dcterms:isReplacedBy schema:description ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#status>
+  a rdf:Property ;
+  rdfs:comment "Where the fact stands, such as \"open\" or \"blocked\". An open question has the status \"open-question\"." ;
+  dcterms:isReplacedBy wazoo:status ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#role>
+  a rdf:Property ;
+  rdfs:comment "What a person does, such as a job title." ;
+  dcterms:isReplacedBy schema:jobTitle ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#org>
+  a rdf:Property ;
+  rdfs:comment "The name of the organization that a person belongs to." ;
+  dcterms:isReplacedBy schema:affiliation ;
+  skos:changeNote "Link to the organization where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#contact>
+  a rdf:Property ;
+  rdfs:comment "How to reach a person." ;
+  dcterms:isReplacedBy schema:contactPoint ;
+  skos:changeNote "Link to a schema:ContactPoint where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#relationship>
+  a rdf:Property ;
+  rdfs:comment "How a person is connected to the twin's owner." ;
+  dcterms:isReplacedBy wazoo:relationship ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#orgType>
+  a rdf:Property ;
+  rdfs:comment "What kind of organization it is, such as \"company\"." ;
+  dcterms:isReplacedBy schema:additionalType ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#due>
+  a rdf:Property ;
+  rdfs:comment "The date by which it must be done." ;
+  dcterms:isReplacedBy ical:due ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#owner>
+  a rdf:Property ;
+  rdfs:comment "Who or what is responsible for it." ;
+  dcterms:isReplacedBy wazoo:owner ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#nextAction>
+  a rdf:Property ;
+  rdfs:comment "What to do next." ;
+  dcterms:isReplacedBy wazoo:nextAction ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#channel>
+  a rdf:Property ;
+  rdfs:comment "Where a thread takes place, such as \"gmail\"." ;
+  dcterms:isReplacedBy wazoo:channel ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#participants>
+  a rdf:Property ;
+  rdfs:comment "Who takes part in a thread." ;
+  dcterms:isReplacedBy schema:contributor ;
+  skos:changeNote "Link to the people where possible." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#lastMessage>
+  a rdf:Property ;
+  rdfs:comment "The text of the newest message in a thread, or its beginning." ;
+  dcterms:isReplacedBy wazoo:lastMessage ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#needsReply>
+  a rdf:Property ;
+  rdfs:comment "Whether a thread waits for an answer: \"true\" if it does." ;
+  dcterms:isReplacedBy wazoo:needsReply ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#decidedAt>
+  a rdf:Property ;
+  rdfs:comment "The date of a decision." ;
+  dcterms:isReplacedBy schema:endTime ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#start>
+  a rdf:Property ;
+  rdfs:comment "When an event starts." ;
+  dcterms:isReplacedBy schema:startDate ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#end>
+  a rdf:Property ;
+  rdfs:comment "When an event ends." ;
+  dcterms:isReplacedBy schema:endDate ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#attendees>
+  a rdf:Property ;
+  rdfs:comment "Who attends an event." ;
+  dcterms:isReplacedBy schema:attendee ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#kind>
+  a rdf:Property ;
+  rdfs:comment "What kind of event it is." ;
+  dcterms:isReplacedBy schema:additionalType ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#stage>
+  a rdf:Property ;
+  rdfs:comment "How far an opportunity has come." ;
+  dcterms:isReplacedBy wazoo:stage ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#agent>
+  a rdf:Property ;
+  rdfs:comment "The agent that did a run." ;
+  dcterms:isReplacedBy schema:agent ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#task>
+  a rdf:Property ;
+  rdfs:comment "What a run was asked to do." ;
+  dcterms:isReplacedBy schema:description ;
+  skos:changeNote "What the run was asked to do." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#started>
+  a rdf:Property ;
+  rdfs:comment "When a run started." ;
+  dcterms:isReplacedBy schema:startTime ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#ended>
+  a rdf:Property ;
+  rdfs:comment "When a run ended." ;
+  dcterms:isReplacedBy schema:endTime ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#outcome>
+  a rdf:Property ;
+  rdfs:comment "What came of a run or an action." ;
+  dcterms:isReplacedBy schema:result ;
+  skos:changeNote "Text is allowed." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#actor>
+  a rdf:Property ;
+  rdfs:comment "Who did an action." ;
+  dcterms:isReplacedBy schema:agent ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#actionType>
+  a rdf:Property ;
+  rdfs:comment "What kind of action it was." ;
+  dcterms:isReplacedBy schema:additionalType ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#target>
+  a rdf:Property ;
+  rdfs:comment "What an action was done to." ;
+  dcterms:isReplacedBy schema:object ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#approvedBy>
+  a rdf:Property ;
+  rdfs:comment "Who or what gave or refused an approval." ;
+  dcterms:isReplacedBy schema:agent ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#approvalDecision>
+  a rdf:Property ;
+  rdfs:comment "The answer to a request for approval: \"approved\" or \"denied\"." ;
+  dcterms:isReplacedBy schema:RejectAction ;
+  skos:changeNote "Use the type instead of a value: schema:AuthorizeAction for approved, schema:RejectAction for denied." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#at>
+  a rdf:Property ;
+  rdfs:comment "When an action or an approval happened." ;
+  dcterms:isReplacedBy schema:endTime ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#source>
+  a rdf:Property ;
+  rdfs:comment "Where a fact comes from. Every fact has one." ;
+  dcterms:isReplacedBy dcterms:source ;
+  skos:changeNote "Give the address of the source where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#retrievedAt>
+  a rdf:Property ;
+  rdfs:comment "When a fact was read from its source. Every fact has one." ;
+  dcterms:isReplacedBy pav:retrievedOn ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#blame>
+  a rdf:Property ;
+  rdfs:comment "Who stated a fact: a person or an agent." ;
+  dcterms:isReplacedBy schema:author ;
+  skos:changeNote "Link to the person or agent where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#supersededBy>
+  a rdf:Property ;
+  rdfs:comment "The newer fact that replaces this one. The old fact stays." ;
+  dcterms:isReplacedBy dcterms:isReplacedBy ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#supersedesStatement>
+  a rdf:Property ;
+  rdfs:comment "The older fact that this one replaces." ;
+  dcterms:isReplacedBy dcterms:replaces ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#procedure>
+  a rdf:Property ;
+  rdfs:comment "The procedure that a step belongs to." ;
+  dcterms:isReplacedBy schema:isPartOf ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#stepIndex>
+  a rdf:Property ;
+  rdfs:comment "The place of a step in its procedure, counted from 1." ;
+  dcterms:isReplacedBy schema:position ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#precondition>
+  a rdf:Property ;
+  rdfs:comment "What must be true before a step." ;
+  dcterms:isReplacedBy wazoo:precondition ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#expectedOutcome>
+  a rdf:Property ;
+  rdfs:comment "What should be true after a step." ;
+  dcterms:isReplacedBy wazoo:expectedOutcome ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#evidence>
+  a rdf:Property ;
+  rdfs:comment "What shows that a procedure or a step works." ;
+  dcterms:isReplacedBy schema:citation ;
+  skos:changeNote "Cite the source that supports it." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#question>
+  a rdf:Property ;
+  rdfs:comment "A claim that nobody has confirmed, kept on a task as an open question." ;
+  dcterms:isReplacedBy schema:Question ;
+  skos:changeNote "Give the open question this type, and put its words in schema:text." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/ns/agentic-web#Fact>
+  a rdfs:Class ;
+  rdfs:comment "A statement that a visitor gave the agent. It has exactly one source, given with prov:wasDerivedFrom." ;
+  dcterms:isReplacedBy schema:Claim ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#subject>
+  a rdf:Property ;
+  rdfs:comment "What the fact is about." ;
+  dcterms:isReplacedBy schema:about ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#property>
+  a rdf:Property ;
+  rdfs:comment "Which property of the subject the fact states." ;
+  dcterms:isReplacedBy wazoo:predicate ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#value>
+  a rdf:Property ;
+  rdfs:comment "The value that the fact states." ;
+  dcterms:isReplacedBy wazoo:object ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#trust>
+  a rdf:Property ;
+  rdfs:comment "Whether the source of the fact is trusted: \"verified\" or \"unverified\"." ;
+  dcterms:isReplacedBy wazoo:trust ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#Action>
+  a rdfs:Class ;
+  rdfs:comment "A recorded use of a fact. It is refused if the fact is not \"verified\"." ;
+  dcterms:isReplacedBy schema:Action ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#usesFact>
+  a rdf:Property ;
+  rdfs:comment "The fact that the action uses." ;
+  dcterms:isReplacedBy prov:used ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#purpose>
+  a rdf:Property ;
+  rdfs:comment "What the fact is used for." ;
+  dcterms:isReplacedBy schema:description ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#FactShape>
+  a rdfs:Resource ;
+  rdfs:comment "The rules for a fact: exactly one source, one trust level and one value." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#ActionShape>
+  a rdfs:Resource ;
+  rdfs:comment "The rules for an action: it uses at least one fact, and each of those passes TrustedFactShape." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://wazoo.dev/ns/agentic-web#TrustedFactShape>
+  a rdfs:Resource ;
+  rdfs:comment "The rule for a fact that an action may use: its trust is \"verified\"." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+<https://kit.wazoo.dev/inDataset>
+  a rdf:Property ;
+  rdfs:comment "The list that an item is in." ;
+  dcterms:isReplacedBy schema:isPartOf ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/parent>
+  a rdf:Property ;
+  rdfs:comment "The item that the list belongs to." ;
+  dcterms:isReplacedBy schema:parentItem ;
+  skos:changeNote "schema.org uses it mainly for comments and answers." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/title>
+  a rdf:Property ;
+  rdfs:comment "The title of an item." ;
+  dcterms:isReplacedBy schema:name ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/completed>
+  a rdf:Property ;
+  rdfs:comment "Whether an item is done." ;
+  dcterms:isReplacedBy wazoo:completed ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/orderIndex>
+  a rdf:Property ;
+  rdfs:comment "The place of an item in its list. Lower numbers come first." ;
+  dcterms:isReplacedBy schema:position ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/value>
+  a rdf:Property ;
+  rdfs:comment "The value of an item, for an item that holds one value." ;
+  dcterms:isReplacedBy schema:value ;
+  skos:changeNote "schema.org uses it mainly for quantities." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<https://kit.wazoo.dev/createdAt>
+  a rdf:Property ;
+  rdfs:comment "When the item was added." ;
+  dcterms:isReplacedBy schema:dateCreated ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/worlds-kit> .
+
+<urn:memsdk:content>
+  a rdf:Property ;
+  rdfs:comment "The text of a document." ;
+  dcterms:isReplacedBy schema:text ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+<urn:memsdk:date>
+  a rdf:Property ;
+  rdfs:comment "The date of a document, as the caller gave it." ;
+  dcterms:isReplacedBy dcterms:date ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+<urn:memsdk:supportingContext>
+  a rdf:Property ;
+  rdfs:comment "More text that helps to understand the document." ;
+  dcterms:isReplacedBy wazoo:supportingContext ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+<urn:memsdk:metadata>
+  a rdf:Property ;
+  rdfs:comment "Extra data that the caller stored with the document, as JSON." ;
+  dcterms:isReplacedBy wazoo:metadata ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+<urn:memsdk:group>
+  a rdf:Property ;
+  rdfs:comment "The group that the caller gave for the document, as JSON." ;
+  dcterms:isReplacedBy wazoo:group ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+<https://worlds.wazoo.dev/ns/memory#Claim>
+  a rdfs:Class ;
+  rdfs:comment "A statement taken from a recorded session. Each claim also has one of the five types below." ;
+  dcterms:isReplacedBy wazoo:Memory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#FactClaim>
+  a rdfs:Class ;
+  rdfs:comment "A claim that something is the case. Also the type of a claim that fits no other." ;
+  dcterms:isReplacedBy schema:Claim ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#EventClaim>
+  a rdfs:Class ;
+  rdfs:comment "A claim that something happened." ;
+  dcterms:isReplacedBy wazoo:EventMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#PreferenceClaim>
+  a rdfs:Class ;
+  rdfs:comment "A claim about what someone prefers." ;
+  dcterms:isReplacedBy wazoo:PreferenceMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#RelationshipClaim>
+  a rdfs:Class ;
+  rdfs:comment "A claim about how two things are connected." ;
+  dcterms:isReplacedBy wazoo:RelationshipMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#PlanClaim>
+  a rdfs:Class ;
+  rdfs:comment "A claim about what someone intends to do." ;
+  dcterms:isReplacedBy wazoo:PlanMemory ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimSubject>
+  a rdf:Property ;
+  rdfs:comment "What the claim is about." ;
+  dcterms:isReplacedBy schema:about ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimAction>
+  a rdf:Property ;
+  rdfs:comment "What the subject does, or how it relates to the object." ;
+  dcterms:isReplacedBy wazoo:predicate ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimObject>
+  a rdf:Property ;
+  rdfs:comment "What the action applies to." ;
+  dcterms:isReplacedBy wazoo:object ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimText>
+  a rdf:Property ;
+  rdfs:comment "The whole claim as a sentence." ;
+  dcterms:isReplacedBy schema:text ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimWhen>
+  a rdf:Property ;
+  rdfs:comment "When it applies, as written in the session." ;
+  dcterms:isReplacedBy schema:temporalCoverage ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#claimWhere>
+  a rdf:Property ;
+  rdfs:comment "Where it applies, as written in the session." ;
+  dcterms:isReplacedBy schema:spatialCoverage ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#status>
+  a rdf:Property ;
+  rdfs:comment "Whether the claim still holds. The value is Active." ;
+  skos:changeNote "Not needed: a memory holds until dcterms:isReplacedBy names a newer one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://worlds.wazoo.dev/ns/memory#Active>
+  a rdfs:Resource ;
+  rdfs:comment "The status of a claim that holds." ;
+  skos:changeNote "Not needed: a memory holds until dcterms:isReplacedBy names a newer one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#Trajectory>
+  a rdfs:Class ;
+  rdfs:comment "One recorded session of an agent working on a task." ;
+  dcterms:isReplacedBy wazoo:Run ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#trajId>
+  a rdf:Property ;
+  rdfs:comment "The ID of the session, on the session itself and on each claim taken from it." ;
+  dcterms:isReplacedBy schema:identifier ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#turn>
+  a rdf:Property ;
+  rdfs:comment "The number of the turn that a claim was taken from." ;
+  dcterms:isReplacedBy schema:position ;
+  skos:changeNote "Put it on the message that prov:wasDerivedFrom names." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#outcome>
+  a rdf:Property ;
+  rdfs:comment "How the session ended: OutcomePass, OutcomeFail or OutcomeUnknown." ;
+  dcterms:isReplacedBy schema:actionStatus ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#OutcomePass>
+  a rdfs:Resource ;
+  rdfs:comment "The agent completed the task." ;
+  dcterms:isReplacedBy schema:CompletedActionStatus ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#OutcomeFail>
+  a rdfs:Resource ;
+  rdfs:comment "The agent did not complete the task." ;
+  dcterms:isReplacedBy schema:FailedActionStatus ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#OutcomeUnknown>
+  a rdfs:Resource ;
+  rdfs:comment "The result of the session is not known." ;
+  skos:changeNote "Not needed: leave out schema:actionStatus." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#speaker>
+  a rdf:Property ;
+  rdfs:comment "Who said what the claim was taken from: \"user\", \"assistant\" or \"other\"." ;
+  dcterms:isReplacedBy schema:author ;
+  skos:changeNote "Link to the person or agent where there is one." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://wazoo.dev/ns/frontiermemory#extractor>
+  a rdf:Property ;
+  rdfs:comment "What found the claim: \"llm\" for a language model, or \"fallback\" for fixed rules." ;
+  dcterms:isReplacedBy wazoo:extractor ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+<https://demo.wazoo.dev/kgc2027#Product>
+  a rdfs:Class ;
+  rdfs:comment "A product in the demo." ;
+  dcterms:isReplacedBy schema:Product ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#CompatibilityClaim>
+  a rdfs:Class ;
+  rdfs:comment "A statement that one product works with another. Its source is given with dcterms:source." ;
+  dcterms:isReplacedBy schema:Claim ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#CompatibilityClaimShape>
+  a rdfs:Resource ;
+  rdfs:comment "The rules for a claim that may be believed: a trusted source, a date that has not passed, and two known products." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#name>
+  a rdf:Property ;
+  rdfs:comment "The name of a product." ;
+  dcterms:isReplacedBy schema:name ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#maker>
+  a rdf:Property ;
+  rdfs:comment "The company that makes a product." ;
+  dcterms:isReplacedBy schema:manufacturer ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#displayOutput>
+  a rdf:Property ;
+  rdfs:comment "The kind of display signal that a product sends." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#displayInput>
+  a rdf:Property ;
+  rdfs:comment "The kind of display signal that a product accepts." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#DisplayPort14>
+  a rdfs:Resource ;
+  rdfs:comment "DisplayPort 1.4, as a display input or output." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#maxRefresh>
+  a rdf:Property ;
+  rdfs:comment "The highest refresh rate in hertz, of a product or of two products together." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#usbPorts>
+  a rdf:Property ;
+  rdfs:comment "How many USB ports a product has." ;
+  skos:changeNote "Used by one project only, so it keeps this address." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#subject>
+  a rdf:Property ;
+  rdfs:comment "The product that a claim is about." ;
+  dcterms:isReplacedBy schema:about ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#object>
+  a rdf:Property ;
+  rdfs:comment "The product that it works with." ;
+  dcterms:isReplacedBy wazoo:object ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#validUntil>
+  a rdf:Property ;
+  rdfs:comment "The last day on which the claim may be believed." ;
+  dcterms:isReplacedBy schema:expires ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/kgc2027#testReference>
+  a rdf:Property ;
+  rdfs:comment "The ID of the test or document that supports the claim." ;
+  dcterms:isReplacedBy schema:citation ;
+  skos:changeNote "Cite the source that supports it." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
+
+<https://demo.wazoo.dev/Person>
+  a rdfs:Class ;
+  rdfs:comment "A person in the demo." ;
+  dcterms:isReplacedBy schema:Person ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/voice-agent> .
+
+<https://demo.wazoo.dev/Project>
+  a rdfs:Class ;
+  rdfs:comment "A project in the demo." ;
+  dcterms:isReplacedBy schema:Project ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/voice-agent> .
+
+<https://demo.wazoo.dev/role>
+  a rdf:Property ;
+  rdfs:comment "What a person does." ;
+  dcterms:isReplacedBy schema:jobTitle ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/voice-agent> .
+
+<https://demo.wazoo.dev/managedBy>
+  a rdf:Property ;
+  rdfs:comment "The person who runs a project." ;
+  dcterms:isReplacedBy wazoo:owner ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/voice-agent> .

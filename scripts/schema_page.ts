@@ -1,102 +1,128 @@
-/** The HTML of the pages of https://schema.wazoo.dev/. */
+/** The HTML of https://schema.wazoo.dev/. */
 import { escapeHtml } from "../src/wiki/theme.ts";
-import { STATUS, type IndexEntry } from "./schema_types.ts";
 import {
   compact,
   NAMESPACE,
+  PREFIXES,
+  type ReplacedTerm,
   type SchemaTerm,
   type Vocabulary,
 } from "./schema_vocabulary.ts";
 
-/** An HTML link. */
-export function link(url: string, text = url): string {
-  return `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
+/** `schema/site.json`: how the page arranges the terms. */
+export interface SiteInfo {
+  /** The names of the terms in each group, with spaces between. */
+  readonly groups: Readonly<Record<string, string>>;
+  /** The properties to use with a class, all with a prefix. */
+  readonly classes: Readonly<Record<string, string>>;
+  /** The titles of the projects with replaced terms. */
+  readonly projects: Readonly<Record<string, string>>;
+  /** IRIs that are not terms, by their pattern, with what each one means. */
+  readonly identifiers: Readonly<Record<string, string>>;
 }
 
-function code(text: string): string {
-  return `<code>${escapeHtml(text)}</code>`;
-}
-
-function termHtml(term: SchemaTerm): string {
-  const own = term.iri.startsWith(NAMESPACE);
-  // Other IRIs identify a term but have no page of their own to link to.
-  const iri = own ? link(term.iri) : code(term.iri);
-  const facts = [`<dt>IRI</dt><dd>${iri}</dd>`];
-  if (term.range !== null) {
-    facts.push(`<dt>Value</dt><dd>${escapeHtml(compact(term.range))}</dd>`);
-  }
-  if (term.seeAlso !== null) {
-    facts.push(`<dt>Guide</dt><dd>${link(term.seeAlso)}</dd>`);
-  }
-  return `    <section id="${escapeHtml(term.name)}">
-      <h2>${escapeHtml(own ? compact(term.iri) : term.name)}</h2>
-      <p>${escapeHtml(term.comment)}</p>
-      <dl>${facts.join("")}</dl>
-    </section>`;
-}
-
-/** What a vocabulary's page says before its terms. */
-export function vocabularyIntro(
-  vocabulary: Vocabulary,
-  { status }: IndexEntry,
-): string {
-  const { description, namespaces, source, version } = vocabulary;
-  const facts = [
-    ["Namespace", namespaces.map(code).join("<br />")],
-    ["Status", `${status}: ${STATUS[status]}`],
-    ...(version === null ? [] : [["Version", escapeHtml(version)]]),
-    ...(source === null ? [] : [["Project", link(source)]]),
-  ].map(([name, value]) => `<dt>${name}</dt><dd>${value}</dd>`);
-  return `    <p><a href="/">All Wazoo vocabularies</a></p>
-    <p>${escapeHtml(description)}</p>
-    <dl>${facts.join("")}</dl>`;
-}
-
-/** The terms of a vocabulary, and then the IRIs that are not terms. */
-export function vocabularyTerms(
-  { terms }: Vocabulary,
-  { notes }: IndexEntry,
-): string {
-  const sections = terms.map(termHtml);
-  if (notes !== undefined) {
-    const items = Object.entries(notes.items).map(
-      ([iri, text]) => `<dt>${code(iri)}</dt><dd>${escapeHtml(text)}</dd>`,
-    );
-    sections.push(`    <section>
-      <h2>${escapeHtml(notes.title)}</h2>
-      <dl class="notes">${items.join("")}</dl>
-    </section>`);
-  }
-  return sections.join("\n");
-}
-
-/** What fills the slots of `schema/page.html`. */
-export interface Page {
-  readonly title: string;
-  readonly description: string;
-  /** The page's own address. */
-  readonly url: string;
-  /** The page's RDF is at `/<file>.ttl` and `/<file>.jsonld`. */
-  readonly file: string;
-  /** The file in `schema/` that the page is made from. */
-  readonly source: string;
-  readonly intro: string;
-  readonly body: string;
+/** Everything that the page shows. */
+export interface PageContent {
+  readonly vocabulary: Vocabulary;
+  readonly replaced: readonly ReplacedTerm[];
+  readonly info: SiteInfo;
   readonly jsonLd: string;
 }
 
+function link(url: string, text = url): string {
+  return `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
+}
+
+/** A term with a prefix, as a link to where it is defined. */
+function termLink(name: string): string {
+  const [prefix, local] = name.split(":") as [keyof typeof PREFIXES, string];
+  if (prefix === "wazoo") return link(`#${local}`, name);
+  const namespace = PREFIXES[prefix];
+  if (namespace === undefined) throw new Error(`No prefix for ${name}`);
+  const site = prefix === "schema" ? "https://schema.org/" : namespace;
+  return link(site + local, name);
+}
+
+/** The place of a replaced term on the page. */
+export function replacedId({ project, name }: ReplacedTerm): string {
+  return `old-${project || "wiki"}-${name}`;
+}
+
+function termHtml(term: SchemaTerm, properties: string | undefined): string {
+  const facts = [
+    ["IRI", link(term.iri)],
+    ["Kind of", term.parent && termLink(compact(term.parent))],
+    ["Value", term.range && escapeHtml(compact(term.range))],
+    ["Use with", properties?.split(" ").map(termLink).join(", ")],
+    ["Guide", term.seeAlso && link(term.seeAlso)],
+  ].filter(([, value]) => value);
+  return `    <section id="${term.name}">
+      <h3>wazoo:${term.name}</h3>
+      <p>${escapeHtml(term.comment)}</p>
+      <dl>${facts.map(([name, value]) => `<dt>${name}</dt><dd>${value}</dd>`).join("")}</dl>
+    </section>`;
+}
+
+function groupsHtml({ vocabulary, info }: PageContent): string {
+  const terms = new Map(vocabulary.terms.map((term) => [term.name, term]));
+  const groups = Object.entries(info.groups).map(([title, names]) => {
+    const sections = names.split(" ").map((name) => {
+      const term = terms.get(name);
+      if (!terms.delete(name)) throw new Error(`site.json: ${name}?`);
+      return termHtml(term!, info.classes[`wazoo:${name}`]);
+    });
+    return `    <h2>${escapeHtml(title)}</h2>\n${sections.join("\n")}`;
+  });
+  if (terms.size > 0) {
+    throw new Error(`Not in a group of site.json: ${[...terms.keys()]}`);
+  }
+  return groups.join("\n");
+}
+
+function classesHtml({ classes }: SiteInfo): string {
+  const rows = Object.entries(classes)
+    .filter(([name]) => !name.startsWith("wazoo:"))
+    .map(
+      ([name, properties]) =>
+        `<dt>${termLink(name)}</dt><dd>${properties.split(" ").map(termLink).join(", ")}</dd>`,
+    );
+  return `<dl class="notes">${rows.join("\n")}</dl>`;
+}
+
+function replacedHtml(term: ReplacedTerm): string {
+  const by = term.replacedBy && `→ ${termLink(compact(term.replacedBy))}`;
+  const note = term.note && ` ${escapeHtml(term.note)}`;
+  return `<dt id="${replacedId(term)}"><code>${escapeHtml(term.iri)}</code></dt><dd>${by ?? "No replacement."}${note ?? ""}<br /><small>${escapeHtml(term.comment)}</small></dd>`;
+}
+
+function projectsHtml({ replaced, info }: PageContent): string {
+  return Object.entries(info.projects)
+    .map(([project, title]) => {
+      const terms = replaced.filter((term) => term.project === project);
+      return `    <h3 id="old-${project || "wiki"}">${escapeHtml(title)}</h3>
+      <dl class="notes">${terms.map(replacedHtml).join("\n")}</dl>`;
+    })
+    .join("\n");
+}
+
 /** Fills in `schema/page.html`. */
-export function pageHtml(template: string, page: Page): string {
+export function pageHtml(template: string, content: PageContent): string {
+  const { vocabulary, info, jsonLd } = content;
+  const identifiers = Object.entries(info.identifiers).map(
+    ([iri, text]) =>
+      `<dt><code>${escapeHtml(iri)}</code></dt><dd>${escapeHtml(text)}</dd>`,
+  );
   const slots: Readonly<Record<string, string>> = {
-    "%title%": escapeHtml(page.title),
-    "%description%": escapeHtml(page.description),
-    "%url%": escapeHtml(page.url),
-    "%file%": escapeHtml(page.file),
-    "%source%": escapeHtml(page.source),
-    "%intro%": page.intro,
-    "%body%": page.body,
+    "%title%": escapeHtml(vocabulary.title),
+    "%description%": escapeHtml(vocabulary.description),
+    "%version%": escapeHtml(vocabulary.version),
+    "%url%": NAMESPACE,
+    "%groups%": groupsHtml(content),
+    "%classes%": classesHtml(info),
+    "%replaced%": projectsHtml(content),
+    "%identifiers%": identifiers.join("\n"),
     // `<` could otherwise end the script element early.
-    "%jsonld%": page.jsonLd.trim().replaceAll("<", "\\u003c"),
+    "%jsonld%": jsonLd.trim().replaceAll("<", "\\u003c"),
   };
   return template.replace(/%\w+%/g, (slot) => slots[slot] ?? slot);
 }

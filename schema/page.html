@@ -13,8 +13,8 @@
     <meta property="og:type" content="website" />
     <link rel="canonical" href="%url%" />
     <link rel="icon" href="https://wazoo.dev/favicon.svg" />
-    <link rel="alternate" type="text/turtle" href="/%file%.ttl" />
-    <link rel="alternate" type="application/ld+json" href="/%file%.jsonld" />
+    <link rel="alternate" type="text/turtle" href="/wazoo.ttl" />
+    <link rel="alternate" type="application/ld+json" href="/wazoo.jsonld" />
     <style>
       :root {
         --background: #f7f2e8;
@@ -43,11 +43,14 @@
       }
       a { color: var(--link); }
       h1 { font-size: 1.5rem; }
-      h2 { margin: 0; font-size: 1.125rem; }
       section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
-      section:target h2 { color: var(--link); }
+      section:target h3 { color: var(--link); }
       code { font: inherit; }
-      ul { padding-left: 1.25rem; }
+      h2 { margin: 2rem 0 1rem; font-size: 1.25rem; }
+      h3 { margin: 0; font-size: 1rem; }
+      h3[id] { margin: 1.5rem 0 0.75rem; }
+      small { color: var(--muted); }
+      dt:target { color: var(--link); }
       dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; font-size: 0.875rem; }
       dl.notes { display: block; }
       dl.notes dd { margin-bottom: 0.75rem; }
@@ -60,12 +63,46 @@
   </head>
   <body>
     <h1>%title%</h1>
-%intro%
+    <p>%description%</p>
     <p>
-      For tools: <a href="/%file%.ttl">Turtle</a> or
-      <a href="/%file%.jsonld">JSON-LD</a>.
-      <a href="https://github.com/wazootech/wiki/blob/main/schema/%source%">Source</a>.
+      <a href="#terms">Our terms</a>, <a href="#standard">standard terms to use</a>,
+      <a href="#replaced">replaced terms</a>, <a href="#identifiers">identifiers</a>
     </p>
-%body%
+    <p>
+      <strong>Projects are still moving to these terms.</strong> So far only
+      wazoo:layout, wazoo:visibility and wazoo:jsonSchema are in use. Until a
+      project has moved, its data uses the <a href="#replaced">older terms</a>.
+      <a href="https://github.com/wazootech/wiki/issues/520">Progress</a>.
+    </p>
+    <p>
+      Version %version%. For tools: <a href="/wazoo.ttl">Turtle</a> or
+      <a href="/wazoo.jsonld">JSON-LD</a>.
+      <a href="https://github.com/wazootech/wiki/tree/main/schema">Source</a>.
+    </p>
+    <h2 id="terms">Our terms</h2>
+    <p>Classes start with a capital letter. Properties are in camelCase.</p>
+%groups%
+    <h2 id="standard">Standard terms to use</h2>
+    <p>
+      Use these for things that a well-known vocabulary already describes. The
+      <code>schema:</code> prefix is <code>http://schema.org/</code>, with
+      <code>http</code>, as in schema.org's own JSON-LD context.
+    </p>
+    <p>
+      Any of them can also have rdfs:label, dcterms:source, pav:retrievedOn,
+      schema:author, dcterms:replaces and dcterms:isReplacedBy.
+    </p>
+%classes%
+    <h2 id="replaced">Replaced terms</h2>
+    <p>
+      The terms that each project used before, and what to use instead. Stored
+      data can still have them, so read both. Also as
+      <a href="/replaced.ttl">Turtle</a> and
+      <a href="/replaced.jsonld">JSON-LD</a>.
+    </p>
+%replaced%
+    <h2 id="identifiers">Identifiers</h2>
+    <p>These name one stored thing. They are not terms, and they do not change.</p>
+    <dl class="notes">%identifiers%</dl>
   </body>
 </html>

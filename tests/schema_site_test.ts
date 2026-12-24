@@ -11,10 +11,14 @@ import { fromFileUrl } from "@std/path";
 import jsonld from "jsonld";
 import { Parser } from "n3";
 import { renderSchemaSite, schemaSite } from "../scripts/build_schema.ts";
-import { checkPaths } from "../scripts/schema_routes.ts";
-import type { SchemaIndex } from "../scripts/schema_types.ts";
+import { redirects } from "../scripts/schema_routes.ts";
 import { missingNamespaces } from "../scripts/schema_scan.ts";
-import { NAMESPACE, readVocabulary } from "../scripts/schema_vocabulary.ts";
+import {
+  compact,
+  NAMESPACE,
+  readReplaced,
+  readVocabulary,
+} from "../scripts/schema_vocabulary.ts";
 import {
   renderWikiYaml,
   resolveInitOptions,
@@ -22,22 +26,22 @@ import {
 
 const ROOT = fromFileUrl(new URL("../", import.meta.url));
 const site = schemaSite();
-const index = JSON.parse(
-  readFileSync(join(ROOT, "schema/index.json"), "utf8"),
-) as SchemaIndex;
-const wiki = readVocabulary(NAMESPACE, site["wazoo.ttl"]!);
-const names = wiki.terms.map(({ name }) => name);
-const projects = readdirSync(join(ROOT, "schema"))
-  .filter((path) => path.endsWith(".ttl") && path !== "wazoo.ttl")
-  .map((path) => path.slice(0, -".ttl".length));
-const vocabularies = [
-  { page: "wiki.html", file: "wazoo", vocabulary: wiki },
-  ...projects.map((name) => ({
-    page: `${name}.html`,
-    file: name,
-    vocabulary: readVocabulary(NAMESPACE + name, site[`${name}.ttl`]!),
-  })),
-];
+const html = site["index.html"]!;
+const { terms } = readVocabulary(site["wazoo.ttl"]!);
+const replaced = readReplaced(site["replaced.ttl"]!);
+const names = terms.map(({ name }) => name);
+
+/** The standard terms that the site may name, each checked in its own vocabulary. */
+const STANDARD = {
+  schema:
+    "Action AuthorizeAction ChooseAction Claim CompletedActionStatus Conversation CreativeWork DigitalDocument Event FailedActionStatus HowTo HowToStep Organization Person Product Project Question RejectAction TechArticle " +
+    "about actionStatus additionalType affiliation agent attendee author citation codeRepository contactPoint contributor creativeWorkStatus dateCreated datePublished description endDate endTime expires identifier isPartOf jobTitle license manufacturer name object parentItem position result schemaVersion spatialCoverage startDate startTime temporalCoverage text value",
+  dcterms: "date isReplacedBy replaces source",
+  ical: "Vtodo due",
+  pav: "retrievedOn",
+  prov: "used wasDerivedFrom wasGeneratedBy",
+  rdfs: "label",
+};
 
 /** Every `wazoo:` name in the text files under `directory`. */
 function usedNames(directory: string): string[] {
@@ -65,20 +69,18 @@ test("wiki init binds wazoo: to the published namespace", () => {
 
 test("every wazoo: term in the scaffold, the code and the docs is defined", () => {
   const used = new Set([...usedNames("src"), ...usedNames("docs")]);
-  assert(used.has("layout") && used.has("synced_at"));
+  assert(used.has("layout") && used.has("visibility"));
+  const known = [...terms, ...replaced].map(({ iri }) => iri);
   assertEquals(
-    [...used].filter((name) => !names.includes(name)),
+    [...used].filter((name) => !known.includes(NAMESPACE + name)),
     [],
   );
 });
 
-test("published IRIs never change", () => {
-  const iris = vocabularies.flatMap(({ vocabulary }) =>
-    vocabulary.terms.map(({ iri }) => iri),
-  );
+test("the site still documents every IRI that it ever published", () => {
   const inNamespace = (namespace: string, terms: string) =>
     terms.split(" ").map((term) => namespace + term);
-  for (const iri of [
+  const published = [
     ...inNamespace(
       NAMESPACE,
       "jsonSchema layout visibility source source_run source_run_id synced_at",
@@ -125,68 +127,73 @@ test("published IRIs never change", () => {
       "urn:memsdk:",
       "content date supportingContext metadata group",
     ),
-  ]) {
-    assert(iris.includes(iri), iri);
-  }
-});
-
-test("each wiki term's IRI leads to its place on the wiki page", () => {
-  for (const { iri, name } of wiki.terms) {
-    assertEquals(iri, NAMESPACE + name);
-    assertStringIncludes(site._redirects!, `/${name} /wiki#${name} 303\n`);
-    // The terms were on the root page before, so old links have /#<term>.
-    assertStringIncludes(site["index.html"]!, `"${name}"`);
-  }
-  assertStringIncludes(site["index.html"]!, 'replace("/wiki" + location.hash)');
-});
-
-test("each vocabulary has a page with its terms, and links to its RDF", () => {
-  for (const { page, file, vocabulary } of vocabularies) {
-    const html = site[page]!;
-    for (const { iri, name } of vocabulary.terms) {
-      assertStringIncludes(html, `<section id="${name}">`);
-      assertStringIncludes(html, iri);
-    }
-    assertStringIncludes(html, `<h1>${vocabulary.title}</h1>`);
-    assertStringIncludes(html, `href="/${file}.ttl"`);
-    assertStringIncludes(site._headers!, `\n/${file}.ttl\n`);
-    assert(!/%\w+%/.test(html));
-  }
-});
-
-test("the index lists every vocabulary, with its terms counted", () => {
-  const html = site["index.html"]!;
-  const listed = Object.keys(index.vocabularies);
+  ];
+  const known = [...terms, ...replaced].map(({ iri }) => iri);
   assertEquals(
-    listed.filter((name) => !index.vocabularies[name]!.external).sort(),
-    ["wazoo", ...projects].sort(),
+    published.filter((iri) => !known.includes(iri)),
+    [],
   );
-  assertEquals(html.match(/<dt>Terms<\/dt>/g)?.length, listed.length);
-  assertStringIncludes(html, `<title>${index.title}</title>`);
-  assertStringIncludes(html, `og:title" content="${index.title}"`);
-  for (const { page, file, vocabulary } of vocabularies) {
-    const entry = html
-      .split("<section>")
-      .find((part) =>
-        part.includes(`<a href="/${page.replace(".html", "")}">`),
-      )!;
-    const count = `${vocabulary.terms.length} term`;
-    for (const text of [vocabulary.title, count, `/${file}.jsonld`]) {
-      assertStringIncludes(entry, text);
-    }
-    for (const { comment } of vocabulary.terms) assert(!html.includes(comment));
-    for (const namespace of vocabulary.namespaces) {
-      assertStringIncludes(entry, namespace);
-      assertStringIncludes(site["index.ttl"]!, `"${namespace}"`);
-    }
+  for (const { iri } of replaced) assertStringIncludes(html, iri);
+});
+
+test("a replacement is a term of ours or a known standard term", () => {
+  const known = [
+    ...names.map((name) => `wazoo:${name}`),
+    ...Object.entries(STANDARD).flatMap(([prefix, list]) =>
+      list.split(" ").map((name) => `${prefix}:${name}`),
+    ),
+  ];
+  const replacements = replaced
+    .flatMap(({ replacedBy }) => replacedBy ?? [])
+    .map(compact);
+  const shown = [...html.matchAll(/<a href="[^"]*">(\w+:\w+)<\/a>/g)].map(
+    (match) => match[1]!,
+  );
+  assert(shown.length > replacements.length);
+  assertEquals(
+    [...replacements, ...shown].filter((name) => !known.includes(name)),
+    [],
+  );
+});
+
+test("a term without a replacement says why", () => {
+  for (const { iri, replacedBy, note } of replaced) {
+    assert(replacedBy !== null || note !== null, iri);
   }
 });
 
-test("each project has a version, and only twins has no public source", () => {
-  for (const { file, vocabulary } of vocabularies.slice(1)) {
-    assert(/^\d+\.\d+\.\d+$/.test(vocabulary.version ?? ""), file);
-    assertEquals(vocabulary.source === null, file === "twins", file);
+test("the page warns that Worlds does not check the new shapes graph yet", () => {
+  const graph = terms.find(({ name }) => name === "ShapesGraph")!;
+  assertStringIncludes(graph.comment, "are not checked");
+  assertStringIncludes(graph.comment, "https://wazoo.dev/ns/worlds#shapes");
+});
+
+test("every address of the site leads to a place on the page", () => {
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]!);
+  assertEquals(ids.length, new Set(ids).size);
+  const rules = new Map(
+    site
+      ._redirects!.trim()
+      .split("\n")
+      .map((rule) => rule.split(" ") as [string, string, string])
+      .map(([from, to]) => [from, to]),
+  );
+  for (const [from, to] of rules) {
+    const [file, id] = to.slice(1).split("#") as [string, string?];
+    assert((file || "index.html") in site, from);
+    assert(id === undefined || ids.includes(id), `${from} ${to}`);
   }
+  for (const { iri } of [...terms, ...replaced]) {
+    if (iri.startsWith(NAMESPACE)) {
+      assert(rules.has("/" + iri.slice(NAMESPACE.length)), iri);
+    }
+  }
+  for (const path of ["/twins", "/worlds.ttl", "/index.jsonld", "/wiki"]) {
+    assert(rules.has(path), path);
+  }
+  assertThrows(() =>
+    redirects({ terms: ["twins"], replaced: {}, projects: ["twins"] }),
+  );
 });
 
 test("the scan finds namespaces that the site does not list", () => {
@@ -199,22 +206,17 @@ test("the scan finds namespaces that the site does not list", () => {
   ]);
 });
 
-test("a wiki term and a project page can't share a path", () => {
-  checkPaths(["layout"], ["worlds"]);
-  assertThrows(() => checkPaths(["Worlds"], ["worlds"]));
-  assertThrows(() => checkPaths(["wboard"], []));
-  assertThrows(() => checkPaths([], ["synced"]));
-  assertThrows(() => checkPaths([], ["Bad_Name"]));
-  assertThrows(() => checkPaths([], ["wiki"]));
-});
-
-test("the JSON-LD files and the JSON-LD in the pages equal the Turtle", async () => {
-  const canonical = async (input: object): Promise<string> =>
-    await jsonld.canonize(input);
-  const pages = [...vocabularies, { page: "index.html", file: "index" }];
-  for (const { page, file } of pages) {
+test("the JSON-LD files and the JSON-LD in the page equal the Turtle", async () => {
+  const embedded = html.match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  )![1]!;
+  for (const [turtle, json] of [
+    ["wazoo.ttl", site["wazoo.jsonld"]!],
+    ["wazoo.ttl", embedded],
+    ["replaced.ttl", site["replaced.jsonld"]!],
+  ] as const) {
     const triples = new Parser()
-      .parse(site[`${file}.ttl`]!)
+      .parse(site[turtle]!)
       .map(({ subject, predicate, object }) => {
         const value =
           object.termType === "Literal"
@@ -224,30 +226,36 @@ test("the JSON-LD files and the JSON-LD in the pages equal the Turtle", async ()
       })
       .sort()
       .join("");
-    const embedded = site[page]!.match(
-      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
-    )![1]!;
-    for (const text of [site[`${file}.jsonld`]!, embedded]) {
-      assertEquals(await canonical(JSON.parse(text) as object), triples);
-    }
+    assertEquals(await jsonld.canonize(JSON.parse(json) as object), triples);
   }
 });
 
+/** Renders a site with one term. */
+function renderTerm(name: string, comment: string): string {
+  const wazoo = `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+    <${NAMESPACE}> <http://purl.org/dc/terms/title> ${comment} ;
+      <http://purl.org/dc/terms/description> ${comment} ;
+      <http://www.w3.org/2002/07/owl#versionInfo> "1" .
+    <${NAMESPACE}${name}> a rdfs:Class ;
+      rdfs:label "x" ; rdfs:comment ${comment} .`;
+  const info = {
+    groups: { A: name },
+    classes: {},
+    projects: {},
+    identifiers: {},
+  };
+  const template = "%title%%description%%groups%%jsonld%";
+  return renderSchemaSite({ wazoo, replaced: "", info, template })[
+    "index.html"
+  ]!;
+}
+
 test("page text from the vocabulary is escaped", () => {
-  const text = '"</script><b>"';
-  const { "wiki.html": html } = renderSchemaSite(
-    {
-      title: "",
-      description: "",
-      vocabularies: { wazoo: { page: "wiki", status: "stable" } },
-    },
-    {
-      wazoo: `<${NAMESPACE}> <http://purl.org/dc/terms/title> ${text} ;
-        <http://purl.org/dc/terms/description> ${text} .
-        <${NAMESPACE}x> <http://www.w3.org/2000/01/rdf-schema#label> "x" ;
-        <http://www.w3.org/2000/01/rdf-schema#comment> ${text} .`,
-    },
-    "%title%%description%%body%%jsonld%",
-  );
-  assert(!html!.includes("</script>") && !html!.includes("<b>"));
+  const page = renderTerm("Thing", '"</script><b>"');
+  assert(!page.includes("</script>") && !page.includes("<b>"));
+});
+
+test("a class must start with a capital letter, and have no underscore", () => {
+  assertThrows(() => renderTerm("thing", '"x"'), Error, "Wrong capitals");
+  assertThrows(() => renderTerm("A_thing", '"x"'), Error, "Wrong capitals");
 });
