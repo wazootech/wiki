@@ -39,8 +39,7 @@ function termLink(name: string): string {
   if (prefix === "wazoo") return link(`#${local}`, name);
   const namespace = PREFIXES[prefix];
   if (namespace === undefined) throw new Error(`No prefix for ${name}`);
-  const site = prefix === "schema" ? "https://schema.org/" : namespace;
-  return link(site + local, name);
+  return link(namespace + local, name);
 }
 
 /** The place of a replaced term on the page. */

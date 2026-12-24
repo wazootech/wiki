@@ -156,6 +156,15 @@ test("a replacement is a term of ours or a known standard term", () => {
   );
 });
 
+test("schema.org terms have the https form", () => {
+  for (const file of ["wazoo", "replaced"]) {
+    assertStringIncludes(site[`${file}.ttl`]!, "<https://schema.org/>");
+    for (const form of ["ttl", "jsonld"]) {
+      assert(!site[`${file}.${form}`]!.includes("http://schema.org/"), file);
+    }
+  }
+});
+
 test("a term without a replacement says why", () => {
   for (const { iri, replacedBy, note } of replaced) {
     assert(replacedBy !== null || note !== null, iri);

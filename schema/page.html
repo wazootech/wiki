@@ -84,9 +84,11 @@
 %groups%
     <h2 id="standard">Standard terms to use</h2>
     <p>
-      Use these for things that a well-known vocabulary already describes. The
-      <code>schema:</code> prefix is <code>http://schema.org/</code>, with
-      <code>http</code>, as in schema.org's own JSON-LD context.
+      Use these for things that a well-known vocabulary already describes. Write
+      schema.org terms with <code>https://schema.org/</code>, the form that
+      <a href="https://schema.org/docs/developers.html">schema.org prefers</a>,
+      and read <code>http://schema.org/</code> as the same. JSON-LD that loads
+      schema.org's own context gives the <code>http</code> form, so convert it.
     </p>
     <p>
       Any of them can also have rdfs:label, dcterms:source, pav:retrievedOn,
