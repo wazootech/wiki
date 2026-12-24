@@ -904,7 +904,7 @@
 <https://demo.wazoo.dev/kgc2027#object>
   a rdf:Property ;
   rdfs:comment "The product that it works with." ;
-  dcterms:isReplacedBy wazoo:object ;
+  skos:changeNote "It links to a product, and wazoo:object holds plain words, so it keeps this address." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/kgc-demo> .
 
 <https://demo.wazoo.dev/kgc2027#validUntil>
