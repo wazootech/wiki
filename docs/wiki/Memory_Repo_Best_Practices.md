@@ -58,8 +58,42 @@ A memory repo must be stable, unchanged, and replayable over time. It is the dur
 1. **Dedup by source identifier.** Every capture carries a source ID (`schema:identifier`); duplicate IDs within or across runs are skipped.
 1. **No TTL, no pruning.** Memory is the second-brain promise: nothing expires because of age. The repo is the memory, not a cache of it.
 1. **Run bookkeeping.** Each source keeps a `SUMMARY.json` that records the last run and its result; it doubles as the connector `status` output.
-1. **Stable derived pages.** Replaying identical source data leaves generated wiki pages untouched. Page-level run fields (`wazoo:source_run`, `wazoo:source_run_id`, and `wazoo:synced_at`) record the last run that changed the page and advance only when its source-derived content changes; source-wide run accounting stays in `raw/<source>/SUMMARY.json`.
+1. **Stable derived pages.** Replaying identical source data leaves generated wiki pages untouched. Page-level [import fields](#import-fields) record the last run that changed the page and advance only when its source-derived content changes; source-wide run accounting stays in `raw/<source>/SUMMARY.json`.
 1. **Provenance, not copies.** Wiki pages reference captures through stable URLs or URIs (`raw:<source>/...` inside the repo, or `memory://<owner>/<source>/<path>` across repos) rather than inlining raw content.
+
+### Import fields
+
+An import script records where a page came from, which run last changed it, and when:
+
+```yaml
+---
+"@type": schema:Message
+schema:identifier: 19283abc
+dcterms:source: https://mail.google.com/mail/u/0/#all/19283abc
+prov:wasGeneratedBy: https://github.com/wazootech/memory/actions/runs/16812345678
+pav:retrievedOn: 2026-08-27T13:00:00Z
+---
+```
+
+If the run has no URL, put its ID on the run, not on the page:
+
+```yaml
+prov:wasGeneratedBy:
+  schema:identifier: "16812345678"
+```
+
+Don't add `@id` there: Wiki CLI then keeps only the link and drops the ID.
+
+`wiki init` binds `dcterms` but not `pav` or `prov`. Add them to `graph.context` in `wiki.yml`, because `wiki check` doesn't report a missing prefix:
+
+```yaml
+graph:
+  context:
+    pav: http://purl.org/pav/
+    prov: http://www.w3.org/ns/prov#
+```
+
+Wikis that use the older `wazoo:source`, `wazoo:source_run`, `wazoo:source_run_id` and `wazoo:synced_at` keep working. Wiki CLI doesn't act on either set, but a query for one doesn't find the other.
 
 ## Datasets per source
 
