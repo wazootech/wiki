@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- scripts/build_schema.ts fills in the slots from schema/wazoo.ttl. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="The wazoo: terms that Wiki CLI and its wikis use in page frontmatter." />
+    <title>Wazoo wiki terms</title>
+    <link rel="canonical" href="https://schema.wazoo.dev/" />
+    <link rel="icon" href="https://wazoo.dev/favicon.svg" />
+    <link rel="alternate" type="text/turtle" href="/wazoo.ttl" />
+    <link rel="alternate" type="application/ld+json" href="/wazoo.jsonld" />
+    <style>
+      :root {
+        --background: #f7f2e8;
+        --text: #1f1b14;
+        --muted: #5c5548;
+        --line: #ddd5c4;
+        --link: #9a4f00;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #040404;
+          --text: #b0b0b1;
+          --muted: #7c7c7c;
+          --line: #262626;
+          --link: #ff8c00;
+        }
+      }
+      body {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 2rem 1.25rem;
+        background: var(--background);
+        color: var(--text);
+        font: 1rem/1.6 "IBM Plex Mono", ui-monospace, monospace;
+        overflow-wrap: anywhere;
+      }
+      a { color: var(--link); }
+      h1 { font-size: 1.5rem; }
+      h2 { margin: 0; font-size: 1.125rem; }
+      section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
+      section:target h2 { color: var(--link); }
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; font-size: 0.875rem; }
+      dt { color: var(--muted); }
+      dd { margin: 0; }
+    </style>
+    <script type="application/ld+json">
+%jsonld%
+    </script>
+  </head>
+  <body>
+    <h1>Wazoo wiki terms</h1>
+    <p>
+      These are the terms that <a href="https://wiki.wazoo.dev/">Wiki CLI</a> and
+      its wikis use in page frontmatter with the <code>wazoo:</code> prefix, which
+      stands for <code>https://schema.wazoo.dev/</code>.
+    </p>
+    <p>
+      For tools: <a href="/wazoo.ttl">Turtle</a> or
+      <a href="/wazoo.jsonld">JSON-LD</a>.
+      <a href="https://github.com/wazootech/wiki/blob/main/schema/wazoo.ttl">Source</a>.
+    </p>
+%terms%
+  </body>
+</html>

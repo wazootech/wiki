@@ -1,0 +1,67 @@
+# The terms behind the `wazoo:` prefix in a wiki's frontmatter, published at
+# https://schema.wazoo.dev/. This file is the only source: scripts/build_schema.ts
+# makes the page, the JSON-LD and the redirects from it.
+#
+# Never rename or remove a term: wikis already use these IRIs.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://schema.wazoo.dev/>
+  a owl:Ontology ;
+  dcterms:title "Wazoo wiki terms" ;
+  dcterms:description "The terms that Wiki CLI and its wikis use in page frontmatter with the wazoo: prefix." .
+
+wazoo:jsonSchema
+  a rdf:Property ;
+  rdfs:label "JSON Schema" ;
+  rdfs:comment "A JSON Schema that wiki check validates frontmatter against: an http(s) URL, or the path of a .json file inside the wiki. On a page that also has sh:targetClass, it applies to every page of that class. On any other page, it applies to that page. It can have several values." ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/wiki_check/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:layout
+  a rdf:Property ;
+  rdfs:label "layout" ;
+  rdfs:comment "The path, inside the wiki, of the .html layout that renders this page instead of the site's default layout." ;
+  rdfs:range xsd:string ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/Wiki_Page_Layouts/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:visibility
+  a rdf:Property ;
+  rdfs:label "visibility" ;
+  rdfs:comment "Whether wiki build --public publishes this page: \"public\" or \"private\". A page without it is private. A plain wiki build ignores it and publishes every page." ;
+  rdfs:range xsd:string ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/wiki_build/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:source
+  a rdf:Property ;
+  rdfs:label "source" ;
+  rdfs:comment "The short name of the outside system that this page's content was imported from, such as \"gmail\". Import scripts write it; Wiki CLI does not act on it." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:source_run
+  a rdf:Property ;
+  rdfs:label "source run" ;
+  rdfs:comment "The URL of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:source_run_id
+  a rdf:Property ;
+  rdfs:label "source run ID" ;
+  rdfs:comment "The ID of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:synced_at
+  a rdf:Property ;
+  rdfs:label "synced at" ;
+  rdfs:comment "The ISO 8601 date and time of the last import run that changed this page. Import scripts write it; Wiki CLI does not act on it." ;
+  rdfs:seeAlso <https://wiki.wazoo.dev/Memory_Repo_Best_Practices/> ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
