@@ -15,10 +15,13 @@ const XSD = "http://www.w3.org/2001/XMLSchema#";
 
 /** Prefixes for the JSON-LD context and for IRIs shown on the page. */
 const PREFIXES: Readonly<Record<string, string>> = {
+  dcat: "http://www.w3.org/ns/dcat#",
   dcterms: DCTERMS,
   owl: OWL,
   rdf: "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
   rdfs: RDFS,
+  schema: "https://schema.org/",
+  void: "http://rdfs.org/ns/void#",
   wazoo: NAMESPACE,
   xsd: XSD,
 };
@@ -28,6 +31,7 @@ export interface SchemaTerm {
   readonly iri: string;
   /** The part of the IRI after the namespace: the term's place on the page. */
   readonly name: string;
+  readonly label: string;
   readonly comment: string;
   readonly range: string | null;
   readonly seeAlso: string | null;
@@ -41,6 +45,8 @@ export interface Vocabulary {
   readonly description: string;
   readonly version: string | null;
   readonly source: string | null;
+  /** What the IRIs of the terms start with. */
+  readonly namespaces: readonly string[];
   readonly terms: readonly SchemaTerm[];
   readonly turtle: string;
   readonly jsonLd: string;
@@ -65,15 +71,16 @@ function jsonLdValue(term: Term): unknown {
   return term.value;
 }
 
-function toJsonLd(quads: readonly Quad[]): string {
+/** Writes the triples of a Turtle file without blank nodes as JSON-LD. */
+export function toJsonLd(quads: readonly Quad[]): string {
   const nodes = new Map<string, Record<string, unknown>>();
   for (const { subject, predicate, object } of quads) {
     const node = nodes.get(subject.value) ?? { "@id": subject.value };
     nodes.set(subject.value, node);
     const isType = predicate.value === RDF_TYPE;
     const key = isType ? "@type" : compact(predicate.value);
-    if (key in node) throw new Error(`${subject.value} repeats ${key}`);
-    node[key] = isType ? compact(object.value) : jsonLdValue(object);
+    const value = isType ? compact(object.value) : jsonLdValue(object);
+    node[key] = key in node ? [node[key], value].flat() : value;
   }
   const document = { "@context": PREFIXES, "@graph": [...nodes.values()] };
   return JSON.stringify(document, null, 2) + "\n";
@@ -96,7 +103,8 @@ export function readVocabulary(iri: string, turtle: string): Vocabulary {
   iris.delete(iri);
   const terms = [...iris].map((term) => ({
     iri: term,
-    name: term.slice(Math.max(term.lastIndexOf("/"), term.indexOf("#")) + 1),
+    name: term.match(/[^/#:]*$/)![0],
+    label: required(term, `${RDFS}label`),
     comment: required(term, `${RDFS}comment`),
     range: value(term, `${RDFS}range`),
     seeAlso: value(term, `${RDFS}seeAlso`),
@@ -111,6 +119,9 @@ export function readVocabulary(iri: string, turtle: string): Vocabulary {
     description: required(iri, `${DCTERMS}description`),
     version: value(iri, `${OWL}versionInfo`),
     source: value(iri, `${DCTERMS}source`),
+    namespaces: [
+      ...new Set(terms.map((term) => term.iri.slice(0, -term.name.length))),
+    ],
     terms,
     turtle,
     jsonLd: toJsonLd(quads),

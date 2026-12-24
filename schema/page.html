@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- scripts/build_schema.ts fills in the slots from the Turtle files in schema/. -->
+<!-- scripts/build_schema.ts fills in the slots from the files in schema/. -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -7,7 +7,11 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="%description%" />
     <title>%title%</title>
-    <link rel="canonical" href="%iri%" />
+    <meta property="og:title" content="%title%" />
+    <meta property="og:description" content="%description%" />
+    <meta property="og:url" content="%url%" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="%url%" />
     <link rel="icon" href="https://wazoo.dev/favicon.svg" />
     <link rel="alternate" type="text/turtle" href="/%file%.ttl" />
     <link rel="alternate" type="application/ld+json" href="/%file%.jsonld" />
@@ -42,8 +46,11 @@
       h2 { margin: 0; font-size: 1.125rem; }
       section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
       section:target h2 { color: var(--link); }
+      code { font: inherit; }
       ul { padding-left: 1.25rem; }
       dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; font-size: 0.875rem; }
+      dl.notes { display: block; }
+      dl.notes dd { margin-bottom: 0.75rem; }
       dt { color: var(--muted); }
       dd { margin: 0; }
     </style>
@@ -57,8 +64,8 @@
     <p>
       For tools: <a href="/%file%.ttl">Turtle</a> or
       <a href="/%file%.jsonld">JSON-LD</a>.
-      <a href="https://github.com/wazootech/wiki/blob/main/schema/%file%.ttl">Source</a>.
+      <a href="https://github.com/wazootech/wiki/blob/main/schema/%source%">Source</a>.
     </p>
-%terms%
+%body%
   </body>
 </html>

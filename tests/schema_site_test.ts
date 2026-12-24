@@ -10,11 +10,10 @@ import {
 import { fromFileUrl } from "@std/path";
 import jsonld from "jsonld";
 import { Parser } from "n3";
-import {
-  checkPaths,
-  renderSchemaSite,
-  schemaSite,
-} from "../scripts/build_schema.ts";
+import { renderSchemaSite, schemaSite } from "../scripts/build_schema.ts";
+import { checkPaths } from "../scripts/schema_routes.ts";
+import type { SchemaIndex } from "../scripts/schema_types.ts";
+import { missingNamespaces } from "../scripts/schema_scan.ts";
 import { NAMESPACE, readVocabulary } from "../scripts/schema_vocabulary.ts";
 import {
   renderWikiYaml,
@@ -23,13 +22,16 @@ import {
 
 const ROOT = fromFileUrl(new URL("../", import.meta.url));
 const site = schemaSite();
+const index = JSON.parse(
+  readFileSync(join(ROOT, "schema/index.json"), "utf8"),
+) as SchemaIndex;
 const wiki = readVocabulary(NAMESPACE, site["wazoo.ttl"]!);
 const names = wiki.terms.map(({ name }) => name);
-const projects = Object.keys(site)
+const projects = readdirSync(join(ROOT, "schema"))
   .filter((path) => path.endsWith(".ttl") && path !== "wazoo.ttl")
   .map((path) => path.slice(0, -".ttl".length));
 const vocabularies = [
-  { page: "index.html", file: "wazoo", vocabulary: wiki },
+  { page: "wiki.html", file: "wazoo", vocabulary: wiki },
   ...projects.map((name) => ({
     page: `${name}.html`,
     file: name,
@@ -93,18 +95,49 @@ test("published IRIs never change", () => {
     ),
     ...inNamespace(
       "https://wazoo.dev/ns/agentic-web#",
-      "Fact subject property value trust Action usesFact purpose",
+      "Fact subject property value trust Action usesFact purpose FactShape ActionShape TrustedFactShape",
+    ),
+    ...inNamespace(
+      "https://wazoo.dev/twins#",
+      "Person Organization Commitment Deadline Task Thread Decision Event Opportunity Run Action Approval Procedure ProcedureStep " +
+        "name label description status role org contact relationship orgType due owner nextAction channel participants lastMessage needsReply " +
+        "decidedAt start end attendees kind stage agent task started ended outcome actor actionType target approvedBy approvalDecision at " +
+        "source retrievedAt blame supersededBy supersedesStatement procedure stepIndex precondition expectedOutcome evidence question",
+    ),
+    ...inNamespace(
+      "https://worlds.wazoo.dev/ns/memory#",
+      "Claim FactClaim EventClaim PreferenceClaim RelationshipClaim PlanClaim claimSubject claimAction claimObject claimText claimWhen claimWhere status Active",
+    ),
+    ...inNamespace(
+      "https://wazoo.dev/ns/frontiermemory#",
+      "Trajectory trajId turn outcome OutcomePass OutcomeFail OutcomeUnknown speaker extractor",
+    ),
+    ...inNamespace(
+      "https://demo.wazoo.dev/kgc2027#",
+      "Product CompatibilityClaim CompatibilityClaimShape name maker displayOutput displayInput DisplayPort14 maxRefresh usbPorts subject object validUntil testReference",
+    ),
+    ...inNamespace("https://demo.wazoo.dev/", "Person Project role managedBy"),
+    ...inNamespace(
+      "https://kit.wazoo.dev/",
+      "inDataset parent title completed orderIndex value createdAt",
+    ),
+    ...inNamespace(
+      "urn:memsdk:",
+      "content date supportingContext metadata group",
     ),
   ]) {
     assert(iris.includes(iri), iri);
   }
 });
 
-test("each wiki term's IRI leads to its place on the root page", () => {
+test("each wiki term's IRI leads to its place on the wiki page", () => {
   for (const { iri, name } of wiki.terms) {
     assertEquals(iri, NAMESPACE + name);
-    assertStringIncludes(site._redirects!, `/${name} /#${name} 303\n`);
+    assertStringIncludes(site._redirects!, `/${name} /wiki#${name} 303\n`);
+    // The terms were on the root page before, so old links have /#<term>.
+    assertStringIncludes(site["index.html"]!, `"${name}"`);
   }
+  assertStringIncludes(site["index.html"]!, 'replace("/wiki" + location.hash)');
 });
 
 test("each vocabulary has a page with its terms, and links to its RDF", () => {
@@ -121,13 +154,49 @@ test("each vocabulary has a page with its terms, and links to its RDF", () => {
   }
 });
 
-test("the root page lists each project, and each project has a version", () => {
-  assert(projects.length > 0);
-  for (const { file, vocabulary } of vocabularies.slice(1)) {
-    assertStringIncludes(site["index.html"]!, `<a href="/${file}">`);
-    assert(/^\d+\.\d+\.\d+$/.test(vocabulary.version ?? ""), file);
-    assert(vocabulary.source !== null, file);
+test("the index lists every vocabulary, with its terms counted", () => {
+  const html = site["index.html"]!;
+  const listed = Object.keys(index.vocabularies);
+  assertEquals(
+    listed.filter((name) => !index.vocabularies[name]!.external).sort(),
+    ["wazoo", ...projects].sort(),
+  );
+  assertEquals(html.match(/<dt>Terms<\/dt>/g)?.length, listed.length);
+  assertStringIncludes(html, `<title>${index.title}</title>`);
+  assertStringIncludes(html, `og:title" content="${index.title}"`);
+  for (const { page, file, vocabulary } of vocabularies) {
+    const entry = html
+      .split("<section>")
+      .find((part) =>
+        part.includes(`<a href="/${page.replace(".html", "")}">`),
+      )!;
+    const count = `${vocabulary.terms.length} term`;
+    for (const text of [vocabulary.title, count, `/${file}.jsonld`]) {
+      assertStringIncludes(entry, text);
+    }
+    for (const { comment } of vocabulary.terms) assert(!html.includes(comment));
+    for (const namespace of vocabulary.namespaces) {
+      assertStringIncludes(entry, namespace);
+      assertStringIncludes(site["index.ttl"]!, `"${namespace}"`);
+    }
   }
+});
+
+test("each project has a version, and only twins has no public source", () => {
+  for (const { file, vocabulary } of vocabularies.slice(1)) {
+    assert(/^\d+\.\d+\.\d+$/.test(vocabulary.version ?? ""), file);
+    assertEquals(vocabulary.source === null, file === "twins", file);
+  }
+});
+
+test("the scan finds namespaces that the site does not list", () => {
+  const text = `<https://wazoo.dev/new#a> "https://x.wazoo.dev/" urn:wazoo:y:1
+    <https://wazoo.dev/twins#Person> https://docs.wazoo.dev/page`;
+  assertEquals(missingNamespaces(text, "https://wazoo.dev/twins#"), [
+    "https://wazoo.dev/new#",
+    "https://x.wazoo.dev/",
+    "urn:wazoo:y:",
+  ]);
 });
 
 test("a wiki term and a project page can't share a path", () => {
@@ -136,12 +205,14 @@ test("a wiki term and a project page can't share a path", () => {
   assertThrows(() => checkPaths(["wboard"], []));
   assertThrows(() => checkPaths([], ["synced"]));
   assertThrows(() => checkPaths([], ["Bad_Name"]));
+  assertThrows(() => checkPaths([], ["wiki"]));
 });
 
 test("the JSON-LD files and the JSON-LD in the pages equal the Turtle", async () => {
   const canonical = async (input: object): Promise<string> =>
     await jsonld.canonize(input);
-  for (const { page, file } of vocabularies) {
+  const pages = [...vocabularies, { page: "index.html", file: "index" }];
+  for (const { page, file } of pages) {
     const triples = new Parser()
       .parse(site[`${file}.ttl`]!)
       .map(({ subject, predicate, object }) => {
@@ -164,13 +235,19 @@ test("the JSON-LD files and the JSON-LD in the pages equal the Turtle", async ()
 
 test("page text from the vocabulary is escaped", () => {
   const text = '"</script><b>"';
-  const { "index.html": html } = renderSchemaSite(
+  const { "wiki.html": html } = renderSchemaSite(
+    {
+      title: "",
+      description: "",
+      vocabularies: { wazoo: { page: "wiki", status: "stable" } },
+    },
     {
       wazoo: `<${NAMESPACE}> <http://purl.org/dc/terms/title> ${text} ;
         <http://purl.org/dc/terms/description> ${text} .
-        <${NAMESPACE}x> <http://www.w3.org/2000/01/rdf-schema#comment> ${text} .`,
+        <${NAMESPACE}x> <http://www.w3.org/2000/01/rdf-schema#label> "x" ;
+        <http://www.w3.org/2000/01/rdf-schema#comment> ${text} .`,
     },
-    "%title%%description%%terms%%jsonld%",
+    "%title%%description%%body%%jsonld%",
   );
   assert(!html!.includes("</script>") && !html!.includes("<b>"));
 });

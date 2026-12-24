@@ -1,12 +1,14 @@
 /**
- * Builds https://schema.wazoo.dev/ from the Turtle files in `schema/`.
+ * Builds https://schema.wazoo.dev/ from the files in `schema/`.
  *
- * `wazoo.ttl` has the wiki terms, `https://schema.wazoo.dev/<term>`. They are on
- * the root page, and each term's IRI redirects there. Every other file is one
- * project's vocabulary, with its page at `/<project>`.
+ * `index.json` lists the vocabularies, and the root page is made from it. Each
+ * Turtle file is one project's vocabulary, with its page at `/<project>`.
+ * `wazoo.ttl` has the wiki terms, `https://schema.wazoo.dev/<term>`: their page
+ * is `/wiki`, and each term's IRI redirects there.
  *
  *     bun scripts/build_schema.ts    # writes schema/_site/
  */
+import { escapeHtml } from "../src/wiki/theme.ts";
 import {
   mkdirSync,
   readdirSync,
@@ -15,102 +17,83 @@ import {
   writeFileSync,
 } from "node:fs";
 import { fromFileUrl, join } from "@std/path";
-import { indexIntro, pageHtml, projectIntro } from "./schema_page.ts";
+import { Parser } from "n3";
 import {
-  NAMESPACE,
-  readVocabulary,
-  type Vocabulary,
-} from "./schema_vocabulary.ts";
+  externalListing,
+  indexEntries,
+  indexTurtle,
+  ownListing,
+} from "./schema_index.ts";
+import type { SchemaIndex } from "./schema_types.ts";
+import { checkPaths, rdfHeaders, redirects, WIKI } from "./schema_routes.ts";
+import { pageHtml, vocabularyIntro, vocabularyTerms } from "./schema_page.ts";
+import { NAMESPACE, readVocabulary, toJsonLd } from "./schema_vocabulary.ts";
 
 const SOURCE = fromFileUrl(new URL("../schema/", import.meta.url));
 const OUTPUT = join(SOURCE, "_site");
 
-/** The file with the wiki terms. */
-const WIKI = "wazoo";
-
-/**
- * IRIs outside the vocabulary that still lead somewhere useful. The issue that
- * asked for this page shortened `synced_at` to `synced`.
- */
-const EXTRA_REDIRECTS: Readonly<Record<string, string>> = {
-  synced: "synced_at",
-};
-
-/** Paths that no wiki term may take, for the pages of projects without one yet. */
-const RESERVED = ["botfile", "index", "wboard", "wiki", WIKI];
-
 /** The files of the site, by path. */
 export type SchemaSite = Readonly<Record<string, string>>;
 
-/** Wiki terms and project pages share the paths directly under the root. */
-export function checkPaths(
-  wikiTerms: readonly string[],
-  projects: readonly string[],
-): void {
-  const badName = projects.find((name) => !/^[a-z][a-z0-9-]*$/.test(name));
-  if (badName !== undefined) throw new Error(`Bad project name: ${badName}`);
-  const taken = new Set([...RESERVED, ...projects]);
-  const clash = [...wikiTerms, ...Object.keys(EXTRA_REDIRECTS)].find((term) =>
-    taken.has(term.toLowerCase()),
-  );
-  if (clash !== undefined) {
-    throw new Error(`/${clash} can't be both a wiki term and a project page`);
-  }
-}
-
-function rdfHeaders(path: string, file: string): string {
-  return `${path}
-  Link: </${file}.ttl>; rel="alternate"; type="text/turtle", </${file}.jsonld>; rel="alternate"; type="application/ld+json"
-/${file}.ttl
-  ! Content-Type
-  Content-Type: text/turtle; charset=utf-8
-/${file}.jsonld
-  ! Content-Type
-  Content-Type: application/ld+json
-`;
-}
-
-/** Every file of the site, from Turtle files by name and the page template. */
+/** Every file of the site, from the Turtle files by name. */
 export function renderSchemaSite(
+  index: SchemaIndex,
   sources: Readonly<Record<string, string>>,
   template: string,
 ): SchemaSite {
-  const { [WIKI]: wikiTurtle = "", ...others } = sources;
-  const wiki = readVocabulary(NAMESPACE, wikiTurtle);
-  const projects = Object.entries(others).map(
-    ([name, turtle]) =>
-      [name, readVocabulary(NAMESPACE + name, turtle)] as const,
-  );
-  const names = wiki.terms.map(({ name }) => name);
-  checkPaths(names, Object.keys(others));
-
   const site: Record<string, string> = {};
-  const add = (
-    page: string,
-    file: string,
-    vocabulary: Vocabulary,
-    intro: string,
-  ) => {
-    site[`${page}.html`] = pageHtml(template, vocabulary, file, intro);
-    site[`${file}.ttl`] = vocabulary.turtle;
-    site[`${file}.jsonld`] = vocabulary.jsonLd;
-  };
-  add("index", WIKI, wiki, indexIntro(projects.map(([, project]) => project)));
-  for (const [name, project] of projects) {
-    add(name, name, project, projectIntro(project));
-  }
-  const redirects = [
-    ...names.map((name) => [name, name]),
-    ...Object.entries(EXTRA_REDIRECTS),
-  ];
-  site._redirects = redirects
-    .map(([from, to]) => `/${from} /#${to} 303\n`)
-    .join("");
-  site._headers = [
-    "/*\n  Access-Control-Allow-Origin: *\n",
-    rdfHeaders("/", WIKI),
-    ...projects.map(([name]) => rdfHeaders(`/${name}`, name)),
-  ].join("");
+  let headers = "/*\n  Access-Control-Allow-Origin: *\n";
+  const unlisted = Object.keys(sources).filter(
+    (name) => !(name in index.vocabularies),
+  );
+  if (unlisted.length > 0) throw new Error(`Not in index.json: ${unlisted}`);
+
+  const listings = Object.entries(index.vocabularies).map(([file, entry]) => {
+    if (entry.external) return externalListing(entry.external, entry.status);
+    const page = entry.page ?? file;
+    const vocabulary = readVocabulary(
+      file === WIKI ? NAMESPACE : NAMESPACE + file,
+      sources[file] ?? "",
+    );
+    const { title, description, turtle, jsonLd } = vocabulary;
+    site[`${page}.html`] = pageHtml(template, {
+      title,
+      description,
+      file,
+      jsonLd,
+      url: NAMESPACE + page,
+      source: `${file}.ttl`,
+      intro: vocabularyIntro(vocabulary, entry),
+      body: vocabularyTerms(vocabulary, entry),
+    });
+    site[`${file}.ttl`] = turtle;
+    site[`${file}.jsonld`] = jsonLd;
+    headers += rdfHeaders(`/${page}`, file);
+    return ownListing(vocabulary, file, entry);
+  });
+
+  const terms = readVocabulary(NAMESPACE, sources[WIKI] ?? "").terms;
+  const names = terms.map(({ name }) => name);
+  checkPaths(
+    names,
+    Object.keys(sources).filter((name) => name !== WIKI),
+  );
+  const turtle = indexTurtle(index, listings);
+  const jsonLd = toJsonLd(new Parser().parse(turtle));
+  site["index.html"] = pageHtml(template, {
+    title: index.title,
+    description: index.description,
+    url: NAMESPACE,
+    file: "index",
+    source: "index.json",
+    jsonLd,
+    intro: `    <p>${escapeHtml(index.description)}</p>`,
+    body: indexEntries(listings, names),
+  });
+  site["index.ttl"] = turtle;
+  site["index.jsonld"] = jsonLd;
+  site._headers = headers + rdfHeaders("/", "index");
+  site._redirects = redirects(names);
   return site;
 }
 
@@ -123,6 +106,7 @@ export function schemaSite(): SchemaSite {
     .sort()
     .map((name) => [name.slice(0, -".ttl".length), read(name)]);
   return renderSchemaSite(
+    JSON.parse(read("index.json")) as SchemaIndex,
     Object.fromEntries(sources) as Record<string, string>,
     read("page.html"),
   );

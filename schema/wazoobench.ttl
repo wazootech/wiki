@@ -1,0 +1,166 @@
+# Terms in the claim graph of Wazoobench. The IRIs are the ones in src/ontology.ts
+# (wazootech/wazoobench): never change one here. That file also names Superseded, which
+# no code uses.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix claim: <https://worlds.wazoo.dev/ns/memory#> .
+@prefix fm: <https://wazoo.dev/ns/frontiermemory#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://schema.wazoo.dev/wazoobench>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "Wazoobench terms" ;
+  dcterms:description "The terms that Wazoobench, a benchmark for agent memory, uses for claims taken from recorded agent sessions and for where each claim came from." ;
+  dcterms:source <https://github.com/wazootech/wazoobench> .
+
+claim:Claim
+  a rdfs:Class ;
+  rdfs:label "claim" ;
+  rdfs:comment "A statement taken from a recorded session. Each claim also has one of the five types below." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:FactClaim
+  a rdfs:Class ;
+  rdfs:label "fact claim" ;
+  rdfs:comment "A claim that something is the case. Also the type of a claim that fits no other." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:EventClaim
+  a rdfs:Class ;
+  rdfs:label "event claim" ;
+  rdfs:comment "A claim that something happened." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:PreferenceClaim
+  a rdfs:Class ;
+  rdfs:label "preference claim" ;
+  rdfs:comment "A claim about what someone prefers." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:RelationshipClaim
+  a rdfs:Class ;
+  rdfs:label "relationship claim" ;
+  rdfs:comment "A claim about how two things are connected." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:PlanClaim
+  a rdfs:Class ;
+  rdfs:label "plan claim" ;
+  rdfs:comment "A claim about what someone intends to do." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimSubject
+  a rdf:Property ;
+  rdfs:label "claim subject" ;
+  rdfs:comment "What the claim is about." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimAction
+  a rdf:Property ;
+  rdfs:label "claim action" ;
+  rdfs:comment "What the subject does, or how it relates to the object." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimObject
+  a rdf:Property ;
+  rdfs:label "claim object" ;
+  rdfs:comment "What the action applies to." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimText
+  a rdf:Property ;
+  rdfs:label "claim text" ;
+  rdfs:comment "The whole claim as a sentence." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimWhen
+  a rdf:Property ;
+  rdfs:label "claim when" ;
+  rdfs:comment "When it applies, as written in the session." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:claimWhere
+  a rdf:Property ;
+  rdfs:label "claim where" ;
+  rdfs:comment "Where it applies, as written in the session." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:status
+  a rdf:Property ;
+  rdfs:label "status" ;
+  rdfs:comment "Whether the claim still holds. The value is Active." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+claim:Active
+  a rdfs:Resource ;
+  rdfs:label "active" ;
+  rdfs:comment "The status of a claim that holds." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:Trajectory
+  a rdfs:Class ;
+  rdfs:label "trajectory" ;
+  rdfs:comment "One recorded session of an agent working on a task." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:trajId
+  a rdf:Property ;
+  rdfs:label "trajectory ID" ;
+  rdfs:comment "The ID of the session, on the session itself and on each claim taken from it." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:turn
+  a rdf:Property ;
+  rdfs:label "turn" ;
+  rdfs:comment "The number of the turn that a claim was taken from." ;
+  rdfs:range xsd:integer ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:outcome
+  a rdf:Property ;
+  rdfs:label "outcome" ;
+  rdfs:comment "How the session ended: OutcomePass, OutcomeFail or OutcomeUnknown." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:OutcomePass
+  a rdfs:Resource ;
+  rdfs:label "outcome pass" ;
+  rdfs:comment "The agent completed the task." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:OutcomeFail
+  a rdfs:Resource ;
+  rdfs:label "outcome fail" ;
+  rdfs:comment "The agent did not complete the task." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:OutcomeUnknown
+  a rdfs:Resource ;
+  rdfs:label "outcome unknown" ;
+  rdfs:comment "The result of the session is not known." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:speaker
+  a rdf:Property ;
+  rdfs:label "speaker" ;
+  rdfs:comment "Who said what the claim was taken from: \"user\", \"assistant\" or \"other\"." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .
+
+fm:extractor
+  a rdf:Property ;
+  rdfs:label "extractor" ;
+  rdfs:comment "What found the claim: \"llm\" for a language model, or \"fallback\" for fixed rules." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/wazoobench> .

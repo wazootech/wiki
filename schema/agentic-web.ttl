@@ -7,11 +7,12 @@
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix wz: <https://wazoo.dev/ns/agentic-web#> .
 
 <https://schema.wazoo.dev/agentic-web>
   a owl:Ontology ;
-  owl:versionInfo "1.0.0" ;
+  owl:versionInfo "1.1.0" ;
   dcterms:title "Agentic web terms" ;
   dcterms:description "The terms that the agent on agents.wazoo.dev uses to keep facts in the browser, and to refuse actions on facts whose source is not verified." ;
   dcterms:source <https://github.com/wazootech/docs.wazoo.dev/tree/main/agents> .
@@ -74,4 +75,22 @@ wz:purpose
   rdfs:comment "What the fact is used for." ;
   rdfs:domain wz:Action ;
   rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:FactShape
+  a sh:NodeShape ;
+  rdfs:label "fact shape" ;
+  rdfs:comment "The rules for a fact: exactly one source, one trust level and one value." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:ActionShape
+  a sh:NodeShape ;
+  rdfs:label "action shape" ;
+  rdfs:comment "The rules for an action: it uses at least one fact, and each of those passes TrustedFactShape." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .
+
+wz:TrustedFactShape
+  a sh:NodeShape ;
+  rdfs:label "trusted fact shape" ;
+  rdfs:comment "The rule for a fact that an action may use: its trust is \"verified\"." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/agentic-web> .

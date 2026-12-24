@@ -1,0 +1,51 @@
+# Terms that the Worlds adapter of MemSDK writes into stored worlds. The IRIs are the ones
+# in packages/worlds/src/serialize-memories.ts (wazootech/memsdk): never change one here.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix mem: <urn:memsdk:> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://schema.wazoo.dev/memsdk>
+  a owl:Ontology ;
+  owl:versionInfo "1.0.0" ;
+  dcterms:title "MemSDK terms" ;
+  dcterms:description "The terms that the Worlds adapter of MemSDK uses to store the documents of an agent's memory." ;
+  dcterms:source <https://github.com/wazootech/memsdk> .
+
+mem:content
+  a rdf:Property ;
+  rdfs:label "content" ;
+  rdfs:comment "The text of a document." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+mem:date
+  a rdf:Property ;
+  rdfs:label "date" ;
+  rdfs:comment "The date of a document, as the caller gave it." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+mem:supportingContext
+  a rdf:Property ;
+  rdfs:label "supporting context" ;
+  rdfs:comment "More text that helps to understand the document." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+mem:metadata
+  a rdf:Property ;
+  rdfs:label "metadata" ;
+  rdfs:comment "Extra data that the caller stored with the document, as JSON." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .
+
+mem:group
+  a rdf:Property ;
+  rdfs:label "group" ;
+  rdfs:comment "The group that the caller gave for the document, as JSON." ;
+  rdfs:range xsd:string ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/memsdk> .

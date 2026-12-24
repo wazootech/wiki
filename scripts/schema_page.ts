@@ -1,5 +1,6 @@
 /** The HTML of the pages of https://schema.wazoo.dev/. */
 import { escapeHtml } from "../src/wiki/theme.ts";
+import { STATUS, type IndexEntry } from "./schema_types.ts";
 import {
   compact,
   NAMESPACE,
@@ -7,14 +8,19 @@ import {
   type Vocabulary,
 } from "./schema_vocabulary.ts";
 
-function link(url: string, text = url): string {
+/** An HTML link. */
+export function link(url: string, text = url): string {
   return `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
+}
+
+function code(text: string): string {
+  return `<code>${escapeHtml(text)}</code>`;
 }
 
 function termHtml(term: SchemaTerm): string {
   const own = term.iri.startsWith(NAMESPACE);
   // Other IRIs identify a term but have no page of their own to link to.
-  const iri = own ? link(term.iri) : `<code>${escapeHtml(term.iri)}</code>`;
+  const iri = own ? link(term.iri) : code(term.iri);
   const facts = [`<dt>IRI</dt><dd>${iri}</dd>`];
   if (term.range !== null) {
     facts.push(`<dt>Value</dt><dd>${escapeHtml(compact(term.range))}</dd>`);
@@ -29,57 +35,68 @@ function termHtml(term: SchemaTerm): string {
     </section>`;
 }
 
-/** What the wiki page says before its terms: what `wazoo:` is, and an index. */
-export function indexIntro(projects: readonly Vocabulary[]): string {
-  const items = projects.map(
-    ({ iri, title, description }) =>
-      `      <li>${link(iri.slice(NAMESPACE.length - 1), title)}: ${escapeHtml(description)}</li>`,
-  );
-  return `    <p>
-      These are the terms that <a href="https://wiki.wazoo.dev/">Wiki CLI</a> and
-      its wikis use in page frontmatter with the <code>wazoo:</code> prefix, which
-      stands for <code>${NAMESPACE}</code>.
-    </p>
-    <p>Other Wazoo projects have their own terms:</p>
-    <ul>
-${items.join("\n")}
-    </ul>`;
-}
-
-/** What a project's page says before its terms. */
-export function projectIntro(vocabulary: Vocabulary): string {
-  const moved = vocabulary.terms.some(
-    ({ iri }) => !iri.startsWith(`${vocabulary.iri}#`),
-  );
-  const note = `
-    <p>
-      Use each IRI exactly as it is written here. These are the ones that the code
-      and stored data use today. They are not under <code>${escapeHtml(vocabulary.iri)}#</code>.
-    </p>`;
-  return `    <p>${escapeHtml(vocabulary.description)}</p>${moved ? note : ""}
-    <p>
-      Version ${escapeHtml(vocabulary.version ?? "")}.
-      ${link(vocabulary.source ?? "", "Project")}.
-      <a href="/">All Wazoo vocabularies</a>.
-    </p>`;
-}
-
-/** Fills in `schema/page.html` for one vocabulary, whose files are `/<file>.*`. */
-export function pageHtml(
-  template: string,
+/** What a vocabulary's page says before its terms. */
+export function vocabularyIntro(
   vocabulary: Vocabulary,
-  file: string,
-  intro: string,
+  { status }: IndexEntry,
 ): string {
+  const { description, namespaces, source, version } = vocabulary;
+  const facts = [
+    ["Namespace", namespaces.map(code).join("<br />")],
+    ["Status", `${status}: ${STATUS[status]}`],
+    ...(version === null ? [] : [["Version", escapeHtml(version)]]),
+    ...(source === null ? [] : [["Project", link(source)]]),
+  ].map(([name, value]) => `<dt>${name}</dt><dd>${value}</dd>`);
+  return `    <p><a href="/">All Wazoo vocabularies</a></p>
+    <p>${escapeHtml(description)}</p>
+    <dl>${facts.join("")}</dl>`;
+}
+
+/** The terms of a vocabulary, and then the IRIs that are not terms. */
+export function vocabularyTerms(
+  { terms }: Vocabulary,
+  { notes }: IndexEntry,
+): string {
+  const sections = terms.map(termHtml);
+  if (notes !== undefined) {
+    const items = Object.entries(notes.items).map(
+      ([iri, text]) => `<dt>${code(iri)}</dt><dd>${escapeHtml(text)}</dd>`,
+    );
+    sections.push(`    <section>
+      <h2>${escapeHtml(notes.title)}</h2>
+      <dl class="notes">${items.join("")}</dl>
+    </section>`);
+  }
+  return sections.join("\n");
+}
+
+/** What fills the slots of `schema/page.html`. */
+export interface Page {
+  readonly title: string;
+  readonly description: string;
+  /** The page's own address. */
+  readonly url: string;
+  /** The page's RDF is at `/<file>.ttl` and `/<file>.jsonld`. */
+  readonly file: string;
+  /** The file in `schema/` that the page is made from. */
+  readonly source: string;
+  readonly intro: string;
+  readonly body: string;
+  readonly jsonLd: string;
+}
+
+/** Fills in `schema/page.html`. */
+export function pageHtml(template: string, page: Page): string {
   const slots: Readonly<Record<string, string>> = {
-    "%title%": escapeHtml(vocabulary.title),
-    "%description%": escapeHtml(vocabulary.description),
-    "%iri%": escapeHtml(vocabulary.iri),
-    "%file%": escapeHtml(file),
-    "%intro%": intro,
-    "%terms%": vocabulary.terms.map(termHtml).join("\n"),
+    "%title%": escapeHtml(page.title),
+    "%description%": escapeHtml(page.description),
+    "%url%": escapeHtml(page.url),
+    "%file%": escapeHtml(page.file),
+    "%source%": escapeHtml(page.source),
+    "%intro%": page.intro,
+    "%body%": page.body,
     // `<` could otherwise end the script element early.
-    "%jsonld%": vocabulary.jsonLd.trim().replaceAll("<", "\\u003c"),
+    "%jsonld%": page.jsonLd.trim().replaceAll("<", "\\u003c"),
   };
   return template.replace(/%\w+%/g, (slot) => slots[slot] ?? slot);
 }
