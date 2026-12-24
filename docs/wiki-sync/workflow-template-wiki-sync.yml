@@ -1,4 +1,4 @@
-# Wiki sync — scheduled CI driver for the wiki-sync skill.
+# Wiki sync — scheduled CI driver for the wiki-sync prompt.
 #
 # Install: copy this file into the wiki-owning repo as
 # .github/workflows/wiki-sync.yml, then:
@@ -7,12 +7,12 @@
 #      for `deno fmt --check docs/`), plus an optional validate step between
 #      the agent and the commit so a failed run cannot land or bump the
 #      anchor.
-# The prompt is read from a vendored skills/wiki/references/sync.md when present;
-# otherwise "Resolve skill prompt file" fetches it from wazootech/wiki pinned
-# by SKILL_PIN — bump that commit deliberately to pick up skill updates.
+# The prompt is read from a vendored docs/wiki-sync/sync.md when present;
+# otherwise "Resolve prompt file" fetches it from wazootech/wiki pinned
+# by PROMPT_PIN — bump that commit deliberately to pick up prompt updates.
 # Enable the cron trigger only after manual dispatch runs prove the loop.
 #
-# Contract (skills/wiki/references/sync.md, "Scheduled syncs (CI)"):
+# Contract (docs/wiki-sync/sync.md, "Scheduled syncs (CI)"):
 # - Exits cheaply when no wiki-relevant source changed since docs/.sync-base.
 # - Resumes an open docs/sync-ci PR; new deltas force-push onto it.
 # - The agent bumps docs/.sync-base inside the single docs-only commit this
@@ -39,7 +39,7 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -62,7 +62,7 @@ jobs:
           BASE="$(cat docs/.sync-base 2>/dev/null || git log -1 --format=%H -- docs/)"
           # An unresolvable anchor (corrupt entry, rewritten history) must
           # not kill the run: fall back to the last commit touching docs/,
-          # per the skill's "One anchor, deterministic diffs" principle.
+          # per the prompt's "One anchor, deterministic diffs" principle.
           if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "::warning::docs/.sync-base '$BASE' does not resolve; falling back to the last commit that touched docs/"
             BASE="$(git log -1 --format=%H -- docs/)"
@@ -81,26 +81,27 @@ jobs:
         if: steps.state.outputs.relevant == 'false'
         run: echo "Nothing to sync; stopping cleanly."
 
-      # Locate the prompt source: consumers that vendor the skill use their
+      # Locate the prompt source: consumers that vendor the prompt use their
       # local copy; everyone else fetches it pinned to a wiki-toolchain
-      # commit so prompts stay reproducible. Bump SKILL_PIN deliberately.
-      - name: Resolve skill prompt file
-        id: skill
+      # commit so prompts stay reproducible. Bump PROMPT_PIN deliberately.
+      - name: Resolve prompt file
+        id: prompt
         if: steps.state.outputs.relevant == 'true'
         env:
-          SKILL_PIN: e45166c16496866f55cf64ad798d15de0ebf3e4d
+          PROMPT_PIN: 4ef83f19ac80d394963cb02368cddb86464c629f
         run: |
-          LOCAL="skills/wiki/references/sync.md"
+          LOCAL="docs/wiki-sync/sync.md"
           if [ -f "$LOCAL" ]; then
             echo "path=$LOCAL" >> "$GITHUB_OUTPUT"
             echo "Using vendored $LOCAL"
           else
-            DEST="$RUNNER_TEMP/wiki-sync-SKILL.md"
+            # This immutable revision predates the prompt move.
+            DEST="$RUNNER_TEMP/wiki-sync-PROMPT.md"
             curl -fsSL \
-              "https://raw.githubusercontent.com/wazootech/wiki/$SKILL_PIN/$LOCAL" \
+              "https://raw.githubusercontent.com/wazootech/wiki/$PROMPT_PIN/skills/wiki/references/sync.md" \
               -o "$DEST"
             echo "path=$DEST" >> "$GITHUB_OUTPUT"
-            echo "Fetched skill at pinned commit $SKILL_PIN"
+            echo "Fetched prompt at pinned commit $PROMPT_PIN"
           fi
 
       # Toolchain steps go here if validators need them, e.g.:
@@ -111,9 +112,9 @@ jobs:
       # =====================================================================
       # AGENT WIRING — uncomment exactly ONE block and set its secret.
       #
-      # This skill file IS the prompt: the "Resolve skill prompt file" step
-      # exposes it as SKILL_PATH (vendored copy or pinned fetch). Each
-      # wiring tells the agent to follow the skill end to end against THIS
+      # The "Resolve prompt file" step
+      # exposes it as PROMPT_PATH (vendored copy or pinned fetch). Each
+      # wiring tells the agent to follow the prompt end to end against THIS
       # checkout, editing only docs/ and leaving ALL changes uncommitted
       # (no git add/commit/push, no PRs) — the workflow owns committing,
       # pushing, and PR creation below.
@@ -124,7 +125,7 @@ jobs:
       #   if: steps.state.outputs.relevant == 'true'
       #   env:
       #     BASE: ${{ steps.state.outputs.base }}
-      #     SKILL_PATH: ${{ steps.skill.outputs.path }}
+      #     PROMPT_PATH: ${{ steps.prompt.outputs.path }}
       #     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       #   run: |
       #     curl -fsSL https://opencode.ai/install | bash
@@ -132,10 +133,10 @@ jobs:
       #       echo "::error::ANTHROPIC_API_KEY is not set; add the provider secret to run the sync agent."
       #       exit 1
       #     fi
-      #     PROMPT="$(cat "$SKILL_PATH")
-      #       Follow this skill end to end for THIS checkout. Base commit:
+      #     PROMPT="$(cat "$PROMPT_PATH")
+      #       Follow this prompt end to end for THIS checkout. Base commit:
       #       ${BASE}. Edit only docs/; bump docs/.sync-base last, after the
-      #       skill's Step 8 validation passes. Leave all changes
+      #       prompt's Step 8 validation passes. Leave all changes
       #       uncommitted: do not git add, commit, push, or open PRs."
       #     opencode run "$PROMPT"
 
@@ -147,7 +148,7 @@ jobs:
       #   if: steps.state.outputs.relevant == 'true'
       #   env:
       #     BASE: ${{ steps.state.outputs.base }}
-      #     SKILL_PATH: ${{ steps.skill.outputs.path }}
+      #     PROMPT_PATH: ${{ steps.prompt.outputs.path }}
       #     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       #   run: |
       #     curl -fsSL https://pi.dev/install.sh | sh
@@ -155,10 +156,10 @@ jobs:
       #       echo "::error::ANTHROPIC_API_KEY is not set; add the provider secret to run the sync agent."
       #       exit 1
       #     fi
-      #     PROMPT="$(cat "$SKILL_PATH")
-      #       Follow this skill end to end for THIS checkout. Base commit:
+      #     PROMPT="$(cat "$PROMPT_PATH")
+      #       Follow this prompt end to end for THIS checkout. Base commit:
       #       ${BASE}. Edit only docs/; bump docs/.sync-base last, after the
-      #       skill's Step 8 validation passes. Leave all changes
+      #       prompt's Step 8 validation passes. Leave all changes
       #       uncommitted: do not git add, commit, push, or open PRs."
       #     pi -p "$PROMPT"
 
@@ -167,7 +168,7 @@ jobs:
       #   if: steps.state.outputs.relevant == 'true'
       #   env:
       #     BASE: ${{ steps.state.outputs.base }}
-      #     SKILL_PATH: ${{ steps.skill.outputs.path }}
+      #     PROMPT_PATH: ${{ steps.prompt.outputs.path }}
       #     ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       #   run: |
       #     npm install -g @anthropic-ai/claude-code
@@ -175,10 +176,10 @@ jobs:
       #       echo "::error::ANTHROPIC_API_KEY is not set; add the provider secret to run the sync agent."
       #       exit 1
       #     fi
-      #     PROMPT="$(cat "$SKILL_PATH")
-      #       Follow this skill end to end for THIS checkout. Base commit:
+      #     PROMPT="$(cat "$PROMPT_PATH")
+      #       Follow this prompt end to end for THIS checkout. Base commit:
       #       ${BASE}. Edit only docs/; bump docs/.sync-base last, after the
-      #       skill's Step 8 validation passes. Leave all changes
+      #       prompt's Step 8 validation passes. Leave all changes
       #       uncommitted: do not git add, commit, push, or open PRs."
       #     claude -p "$PROMPT" --dangerously-skip-permissions
 
@@ -187,7 +188,7 @@ jobs:
       #   if: steps.state.outputs.relevant == 'true'
       #   env:
       #     BASE: ${{ steps.state.outputs.base }}
-      #     SKILL_PATH: ${{ steps.skill.outputs.path }}
+      #     PROMPT_PATH: ${{ steps.prompt.outputs.path }}
       #     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       #   run: |
       #     npm install -g @openai/codex
@@ -195,10 +196,10 @@ jobs:
       #       echo "::error::OPENAI_API_KEY is not set; add the provider secret to run the sync agent."
       #       exit 1
       #     fi
-      #     PROMPT="$(cat "$SKILL_PATH")
-      #       Follow this skill end to end for THIS checkout. Base commit:
+      #     PROMPT="$(cat "$PROMPT_PATH")
+      #       Follow this prompt end to end for THIS checkout. Base commit:
       #       ${BASE}. Edit only docs/; bump docs/.sync-base last, after the
-      #       skill's Step 8 validation passes. Leave all changes
+      #       prompt's Step 8 validation passes. Leave all changes
       #       uncommitted: do not git add, commit, push, or open PRs."
       #     codex exec "$PROMPT"
 
@@ -239,7 +240,7 @@ jobs:
         run: |
           HEAD="$(git rev-parse origin/main)"
           LOG="$(git log --oneline "$BASE"..origin/main | sed 's/^/    /')"
-          BODY="$(printf '%s\n\nSynced %s..%s:\n\n%s\n\nEdits follow the wiki-sync skill. The anchor (docs/.sync-base) rides inside the docs-only commit: merging anchors the wiki.' \
+          BODY="$(printf '%s\n\nSynced %s..%s:\n\n%s\n\nEdits follow the wiki-sync prompt. The anchor (docs/.sync-base) rides inside the docs-only commit: merging anchors the wiki.' \
             "Scheduled wiki sync." "$BASE" "$HEAD" "$LOG")"
           EXISTING="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
           if [ -n "$EXISTING" ] && [ "$EXISTING" != "null" ]; then

@@ -2,11 +2,11 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 usage() {
   cat <<'EOF'
-Usage: skills/wiki/scripts/audit.sh -c <wiki.yml> [FILE...]
+Usage: scripts/audit.sh -c <wiki.yml> [FILE...]
 
 Run strict wiki validators in CI order:
   fmt --check → lint --strict → check --strict → render --check
@@ -73,10 +73,11 @@ else
   exit 127
 fi
 
+# Bash 3 treats an empty array as unset under nounset.
 if ((${#FILES[@]} > 0)); then
-  FILE_ARGS=("${FILES[@]}")
+  set -- "${FILES[@]}"
 else
-  FILE_ARGS=()
+  set --
 fi
 
 run_stage() {
@@ -91,13 +92,13 @@ run_stage() {
   fi
 }
 
-run_stage "fmt --check" fmt --check "${FILE_ARGS[@]}"
-run_stage "lint --strict" lint --strict -v "${FILE_ARGS[@]}"
-run_stage "check --strict" check --strict -v "${FILE_ARGS[@]}"
+run_stage "fmt --check" fmt --check "$@"
+run_stage "lint --strict" lint --strict -v "$@"
+run_stage "check --strict" check --strict -v "$@"
 run_stage "render --check" render --check
 
 if [[ -d "${REPO_ROOT}/.github/workflows" ]] && grep -rqE 'wiki[[:space:]].*link.*--check|wiki[[:space:]]+link[[:space:]]+--check' "${REPO_ROOT}/.github/workflows" 2>/dev/null; then
-  run_stage "link --check" link --check "${FILE_ARGS[@]}"
+  run_stage "link --check" link --check "$@"
 else
   echo "==> link --check (skipped — not wired in .github/workflows/)"
 fi

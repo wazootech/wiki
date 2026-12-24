@@ -16,7 +16,7 @@ about the code. The detailed style stays fully available as an opt-in
 verify" applies only to numbers a repo has opted into.
 
 This is a *code-wiki* maintenance workflow (repo `docs/` folders), distinct from
-the semantic-wiki authoring flows in this skill's other references. The wiki it
+semantic wiki authoring. The wiki it
 was built for: `wazootech/sparql-engine`, whose docs live in `docs/` (pages
 `00`–`09`).
 
@@ -36,8 +36,8 @@ not in a config file. An explicit directive looks like:
 
 ```markdown
 <!-- in the repo's AGENTS.md, next to its docs-maintenance notes -->
-We keep `docs/` in sync with the wiki skill's sync reference at
-`detail_level: line-numbers` (see skills/wiki/references/sync.md).
+We keep `docs/` in sync with the sync prompt at
+`detail_level: line-numbers` (see docs/wiki-sync/sync.md).
 ```
 
 No explicit directive (or no `AGENTS.md`) means `minimal` — the default.
@@ -285,7 +285,7 @@ generation means an agent runs this workflow directly in a checkout, on demand
 after source changes land; no workflow is required. When you want that extra
 layer, embed [`workflow-template-wiki-sync.yml`](workflow-template-wiki-sync.yml)
 — a sibling of this reference — as `.github/workflows/wiki-sync.yml` in the
-wiki-owning repo: copy-to-install, so operator customizations survive skill
+wiki-owning repo: copy-to-install, so operator customizations survive prompt
 updates. The template encodes this contract:
 
 - **Triggers.** The wrapper is dispatch-only (`workflow_dispatch`) — a manual

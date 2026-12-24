@@ -4,7 +4,6 @@
 [![npm downloads](https://img.shields.io/npm/dm/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
 [![CI Status](https://github.com/wazootech/wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/wazootech/wiki/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![skills.sh](https://skills.sh/b/wazootech/wiki)](https://skills.sh/wazootech/wiki)
 
 **Wiki CLI** is a command-line tool for Markdown wikis. You keep writing in
 Obsidian, VS Code, or any editor — the CLI validates your documents, runs
@@ -66,33 +65,17 @@ CLI itself; `wiki query --pretty` renders Rich tables in the terminal; YAML and
 JSON frontmatter feed into the same queryable model; per-page layouts via
 `wazoo:layout`.
 
-## Agent skills
+## Checking a wiki
 
-Wiki CLI ships one consolidated agent skill for coding assistants (Claude Code,
-Cursor, OpenCode, Gemini). It is not a thin wrapper — it encodes opinionated
-best practices that apply to any wiki or docs repo:
+Use `wiki fmt --check` to check formatting, `wiki lint` to flag style issues,
+and `wiki check` to validate links and data. Run `wiki render --check` to
+find stale query results.
 
-- **[wiki](skills/wiki/SKILL.md)** — the consolidated operational skill. Routes
-  to install, scaffold, audit, deploy, or code-wiki sync workflows. Encodes the
-  "silence is golden" philosophy (exit 0 on success) and deterministic
-  verification scripts instead of agent reasoning about whether things look
-  right. Code-wiki maintenance (`references/sync.md`) treats the last-synced
-  commit as an anchor and diffs forward, editing only the pages the diff
-  demands; defaults to drift-free docs with an opt-in `detail_level` directive.
-
-Integration and template proposals are not handled by a skill: they follow the
-contributing guide in the
-[wiki-templates](https://github.com/wazootech/wiki-templates) repository. No new
-templates are added there, so proposals belong in this repository's issue
-tracker.
-
-```bash
-npx skills add wazootech/wiki@wiki -g -y
-```
-
-The skills follow the same convention as the CLI: deterministic scripts
-(`verify.sh`, `audit.sh`) for anything that can be checked, agent reasoning only
-for decisions that require judgment.
+From this checkout, run [`bash scripts/verify.sh`](scripts/verify.sh) to check
+the CLI and [`bash scripts/audit.sh -c docs/wiki.yml`](scripts/audit.sh) to run
+the full docs audit. To keep a code wiki in sync with source changes, use
+the [sync prompt](docs/wiki-sync/sync.md) and its
+[optional workflow](docs/wiki-sync/workflow-template-wiki-sync.yml).
 
 ## Templates
 

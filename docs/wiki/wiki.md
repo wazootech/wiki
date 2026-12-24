@@ -201,10 +201,6 @@ Files with raw RDF extensions are parsed by the Deno RDF/JS stack using the form
 - [RDF](RDF.md) — RDF data model and serialization references
 - Individual format pages: [Turtle](Turtle.md), [TriG](TriG.md), [N-Triples](N_Triples.md), [N-Quads](N_Quads.md), [RDF/XML](RDF_XML.md), [Notation3](Notation3.md), [JSON-LD](JSON_LD.md)
 
-## Agent skills
-
-Procedural knowledge for coding agents: [Wiki Skills](Wiki_Skills.md) (`skills/wiki/` in the repository).
-
 ## Start here
 
 - [Getting Started](Getting_Started.md) — install, `wiki init`, first `check` and `serve`

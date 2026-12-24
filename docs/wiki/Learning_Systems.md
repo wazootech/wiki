@@ -28,7 +28,7 @@ In this ecosystem, recursive learning manifests as:
 
 - The **[Vivary](Vivary.md) agent loop** — read `.vivary/context.md` first, act, verify with `tropo check`, and stop at deliberate human gates. Verification results and gate outcomes are recorded as receipts that later turns reuse.
 - **[Vivary governance](Vivary.md#governance--capsules-receipts-and-policy)** — `tropo check` gates the whole graph, and Task Capsules + Execution Receipts bind what ran to one question and scope, so verification feeds the next cycle.
-- **[Procedural Knowledge](Procedural_Knowledge.md)** — self-updating workflows: [SPARQL](SPARQL.md) blocks that [render](wiki_render.md) live results, [SHACL](SHACL.md) shapes that validate structure, and [wiki skills](Wiki_Skills.md) that encode repeatable processes.
+- **[Procedural Knowledge](Procedural_Knowledge.md)** — self-updating workflows: [SPARQL](SPARQL.md) blocks that [render](wiki_render.md) live results and [SHACL](SHACL.md) shapes that validate structure.
 - **[wiki render](wiki_render.md)** — `wiki render --check` detects stale SPARQL result blocks from a prior run and flags them for regeneration, closing the recursive loop.
 
 The key property: **the system improves its own process by examining its output**. The loop feeds into itself.
