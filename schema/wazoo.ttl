@@ -285,12 +285,12 @@ wazoo:completed
 wazoo:ShapesGraph
   a rdfg:Graph ;
   rdfs:label "shapes graph" ;
-  rdfs:comment "The named graph that holds a world's SHACL shapes. Worlds does not read this address yet: rules stored here are not checked. Until it does, use https://wazoo.dev/ns/worlds#shapes." ;
+  rdfs:comment "The named graph that holds a world's SHACL shapes. Worlds reads this address since 0.16.13, as well as the older https://wazoo.dev/ns/worlds#shapes. Earlier versions do not check rules stored here." ;
   rdfs:seeAlso <https://docs.wazoo.dev/worlds/update> ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:DerivedGraph
   a rdfg:Graph ;
   rdfs:label "derived graph" ;
-  rdfs:comment "The named graph for facts that follow only from several graphs together. The reasoner does not write this address yet: it still uses https://wazoo.dev/ns/reasoner#derived." ;
+  rdfs:comment "The named graph for facts that follow only from several graphs together. The reasoner writes this address since 0.5.0. Before, it used https://wazoo.dev/ns/reasoner#derived." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
