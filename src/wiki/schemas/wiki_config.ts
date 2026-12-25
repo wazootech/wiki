@@ -780,6 +780,7 @@ const configSpec: ModelSpec = {
   label: "Config",
   forbidExtra: true,
   fields: [
+    ["rules", { defaultValue: undefined }],
     ["wiki", { model: () => wikiBlockSpec }],
     ["graph", { model: () => graphBlockSpec }],
     ["site", { model: () => siteBlockSpec }],
@@ -835,6 +836,7 @@ function validateSources(value: unknown): unknown {
 
 /** Everything a `Config` can be constructed from. */
 export interface ConfigInput {
+  readonly rules?: unknown;
   readonly wiki?: unknown;
   readonly graph?: unknown;
   readonly site?: unknown;
@@ -855,6 +857,7 @@ export interface ConfigInput {
  * TypeScript way.
  */
 export class Config {
+  readonly rules: unknown;
   readonly wiki: WikiBlock;
   readonly graph: GraphBlock;
   readonly site: SiteBlock;
@@ -869,6 +872,7 @@ export class Config {
   constructor(data: ConfigInput = {}, options: { configName?: string } = {}) {
     const resolved = resolveConfig(data, options.configName ?? "");
     this.config_root = resolved.config_root;
+    this.rules = resolved.rules;
     this.wiki = resolved.wiki;
     this.graph = resolved.graph;
     this.site = resolved.site;
@@ -1012,6 +1016,7 @@ export class Config {
 
 /** The fully resolved values behind a {@link Config}. */
 interface ResolvedConfig {
+  readonly rules: unknown;
   readonly wiki: WikiBlock;
   readonly graph: GraphBlock;
   readonly site: SiteBlock;
@@ -1118,6 +1123,7 @@ function resolveRuntime(
   const fmt = parseFmtConfig(values["fmt"], configName);
 
   return {
+    rules: values["rules"],
     wiki: {
       input: inputs,
       assets,

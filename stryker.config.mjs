@@ -3,6 +3,7 @@ import process from "node:process";
 // The tests that cover each source file in src/wiki/. Each change runs them all, so a
 // file that isn't listed, which gets every test, takes much longer.
 const suites = [
+  [["rule_layers.ts", "rule_shapes.ts", "check_rule_layers.ts"], ["rule_layers_test"]],
   [["impact.ts"], ["impact_test"]],
   [["export_formats.ts"], ["export_test", "export_cli_test"]],
   [["auth/"], ["auth_"]],

@@ -6,6 +6,9 @@
 
 - `wiki impact <page>` lists dependent pages. Use `--depth` to limit the search.
 
+- `wiki check` combines reusable SHACL rule packs and nested `wiki.yml` rules.
+  A child can tighten a rule but cannot weaken it.
+
 - `wiki init` writes `AGENTS.md` when missing. Pass `--no-agents` to skip it.
 
 ### Changed

@@ -65,7 +65,10 @@ export function pathWithinRoot(path: string, root: string): boolean {
 }
 
 /** Every document file under the configured inputs, sorted, minus exclusions. */
-export function iterDocumentFiles(config: Config): string[] {
+export function iterDocumentFiles(
+  config: Config,
+  onConfig?: (file: string) => void,
+): string[] {
   const docFiles: string[] = [];
   for (const inputDir of config.wiki.input) {
     if (!isDirectory(inputDir)) continue;
@@ -73,6 +76,10 @@ export function iterDocumentFiles(config: Config): string[] {
       if (!isFile(filePath)) continue;
       if (!DOCUMENT_EXTENSIONS.has(extname(filePath).toLowerCase())) continue;
       if (config.isExcluded(filePath)) continue;
+      if (basename(filePath) === "wiki.yml") {
+        onConfig?.(filePath);
+        continue;
+      }
       docFiles.push(filePath);
     }
   }
