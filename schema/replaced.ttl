@@ -541,6 +541,18 @@
   dcterms:isReplacedBy wazoo:expectedOutcome ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
 
+<https://wazoo.dev/twins#consequence>
+  a rdf:Property ;
+  rdfs:comment "What happens if a deadline is missed." ;
+  dcterms:isReplacedBy wazoo:consequence ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
+<https://wazoo.dev/twins#rationale>
+  a rdf:Property ;
+  rdfs:comment "Why a decision was made." ;
+  dcterms:isReplacedBy wazoo:rationale ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/twins> .
+
 <https://wazoo.dev/twins#evidence>
   a rdf:Property ;
   rdfs:comment "What shows that a procedure or a step works." ;
