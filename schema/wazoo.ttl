@@ -17,7 +17,7 @@
 
 <https://schema.wazoo.dev/>
   a owl:Ontology ;
-  owl:versionInfo "2.0.0" ;
+  owl:versionInfo "2.1.0" ;
   dcterms:title "Wazoo vocabulary" ;
   dcterms:description "The RDF terms that Wazoo projects share. It defines only what well-known vocabularies such as schema.org do not have." ;
   dcterms:source <https://github.com/wazootech/wiki/tree/main/schema> .
@@ -86,6 +86,18 @@ wazoo:relationship
   a rdf:Property ;
   rdfs:label "relationship" ;
   rdfs:comment "How a person is connected to the person whose data this is." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:consequence
+  a rdf:Property ;
+  rdfs:label "consequence" ;
+  rdfs:comment "What happens if a deadline is missed." ;
+  rdfs:isDefinedBy <https://schema.wazoo.dev/> .
+
+wazoo:rationale
+  a rdf:Property ;
+  rdfs:label "rationale" ;
+  rdfs:comment "Why a decision was made." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:Run

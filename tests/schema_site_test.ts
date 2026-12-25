@@ -104,7 +104,7 @@ test("the site still documents every IRI that it ever published", () => {
       "Person Organization Commitment Deadline Task Thread Decision Event Opportunity Run Action Approval Procedure ProcedureStep " +
         "name label description status role org contact relationship orgType due owner nextAction channel participants lastMessage needsReply " +
         "decidedAt start end attendees kind stage agent task started ended outcome actor actionType target approvedBy approvalDecision at " +
-        "source retrievedAt blame supersededBy supersedesStatement procedure stepIndex precondition expectedOutcome evidence question",
+        "source retrievedAt blame supersededBy supersedesStatement procedure stepIndex precondition expectedOutcome evidence question consequence rationale",
     ),
     ...inNamespace(
       "https://worlds.wazoo.dev/ns/memory#",

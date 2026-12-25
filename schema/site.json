@@ -1,6 +1,6 @@
 {
   "groups": {
-    "Work": "Commitment Deadline Opportunity status owner nextAction stage channel lastMessage needsReply relationship",
+    "Work": "Commitment Deadline Opportunity status owner nextAction stage channel lastMessage needsReply relationship consequence rationale",
     "Agent activity": "Run precondition expectedOutcome",
     "Memory": "Memory PreferenceMemory DecisionMemory PersonMemory ProjectMemory FindingMemory CorrectionMemory EventMemory RelationshipMemory PlanMemory predicate object trust extractor supportingContext group",
     "Entities": "CanonicalEntity aliasUrnsJson observedIn embeddingJson metadata",
@@ -10,7 +10,7 @@
   },
   "classes": {
     "wazoo:Commitment": "schema:description wazoo:status ical:due wazoo:owner wazoo:nextAction",
-    "wazoo:Deadline": "schema:description ical:due",
+    "wazoo:Deadline": "schema:description ical:due wazoo:consequence",
     "wazoo:Opportunity": "schema:name wazoo:stage ical:due wazoo:nextAction",
     "wazoo:Run": "schema:agent schema:description schema:startTime schema:endTime schema:actionStatus schema:result schema:identifier",
     "wazoo:Memory": "schema:text schema:about wazoo:predicate wazoo:object schema:temporalCoverage schema:spatialCoverage schema:author schema:dateCreated prov:wasDerivedFrom wazoo:extractor wazoo:supportingContext wazoo:group",
@@ -24,7 +24,7 @@
     "schema:Conversation": "schema:contributor wazoo:channel wazoo:lastMessage wazoo:needsReply",
     "schema:Event": "schema:startDate schema:endDate schema:attendee schema:additionalType",
     "schema:Action": "schema:agent schema:object schema:endTime schema:additionalType schema:result prov:used",
-    "schema:ChooseAction": "schema:description schema:endTime",
+    "schema:ChooseAction": "schema:description schema:endTime wazoo:rationale",
     "schema:AuthorizeAction": "schema:description schema:agent schema:endTime",
     "schema:RejectAction": "schema:description schema:agent schema:endTime",
     "schema:HowTo": "schema:name schema:citation",
