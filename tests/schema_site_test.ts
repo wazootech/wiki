@@ -171,9 +171,9 @@ test("a term without a replacement says why", () => {
   }
 });
 
-test("the page warns that Worlds does not check the new shapes graph yet", () => {
+test("the page says which Worlds versions check the new shapes graph", () => {
   const graph = terms.find(({ name }) => name === "ShapesGraph")!;
-  assertStringIncludes(graph.comment, "are not checked");
+  assertStringIncludes(graph.comment, "since 0.16.13");
   assertStringIncludes(graph.comment, "https://wazoo.dev/ns/worlds#shapes");
 });
 

@@ -44,7 +44,7 @@
   a rdfs:Resource ;
   rdfs:comment "The named graph that holds a world's SHACL shapes. Writes to the world are checked against them, unless checking is turned off. A world without shapes accepts every write." ;
   dcterms:isReplacedBy wazoo:ShapesGraph ;
-  skos:changeNote "Keep using this address for now. Worlds does not read the new one yet, so rules stored there are not checked." ;
+  skos:changeNote "Worlds reads both addresses since 0.16.13. Earlier versions read only this one, and do not check rules stored at the new one." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/worlds> .
 
 <https://wazoo.dev/identity#CanonicalEntity>
@@ -143,7 +143,7 @@
   a rdfs:Resource ;
   rdfs:comment "The named graph for facts that follow only from several graphs together. A fact that follows from one graph alone is listed in that graph." ;
   dcterms:isReplacedBy wazoo:DerivedGraph ;
-  skos:changeNote "Keep using this address for now. The reasoner does not write the new one yet." ;
+  skos:changeNote "The reasoner writes the new address since 0.5.0. Worlds reads both since 0.16.13." ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/reasoner> .
 
 <https://linked-markdown.wazoo.dev/ns#Document>
