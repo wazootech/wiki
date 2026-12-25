@@ -4,6 +4,7 @@ import process from "node:process";
 // file that isn't listed, which gets every test, takes much longer.
 const suites = [
   [["rule_layers.ts", "rule_shapes.ts", "check_rule_layers.ts"], ["rule_layers_test"]],
+  [["impact.ts"], ["impact_test"]],
   [["export_formats.ts"], ["export_test", "export_cli_test"]],
   [["auth/"], ["auth_"]],
   [["edit.ts", "edit_ops.ts"], ["edit_"]],

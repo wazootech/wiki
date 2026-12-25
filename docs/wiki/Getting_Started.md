@@ -112,18 +112,6 @@ bun docs/build.ts --output-dir _site
 
 See [Deploying to GitHub Pages](Deploying_to_GitHub_Pages.md) for the GitHub Actions workflow.
 
-## Agent skills
-
-Coding agents can use the consolidated **`wiki`** skill documented in [Wiki Skills](Wiki_Skills.md).
-
-After upgrading Wiki CLI or when skills behave unexpectedly, refresh agent skills:
-
-```bash
-npx skills add wazootech/wiki@wiki -g -y
-```
-
-Do not commit `.agents/skills/` to your wiki repo unless you intentionally vendor a snapshot — stale copies miss fixes like deploy workflow templates.
-
 ## Next steps
 
 - [wiki](wiki.md) — command reference home

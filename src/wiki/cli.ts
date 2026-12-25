@@ -2751,6 +2751,18 @@ const COMMANDS: readonly CommandDefinition[] = [
     },
   },
   {
+    names: ["impact"],
+    description: "List pages that depend on a page.",
+    run: async ({ args, configPath, wikiInputs }) => {
+      const { parseImpact, runImpact } = await import("./impact.ts");
+      const parsed = parseImpact(args);
+      if (typeof parsed === "number") return parsed;
+      const wiki = await loadWiki(configPath, wikiInputs);
+      if (typeof wiki === "number") return wiki;
+      return await runImpact(wiki.config, parsed);
+    },
+  },
+  {
     names: ["init"],
     description: "Scaffold a new wiki project in the current directory.",
     run: async ({ args }) => {

@@ -75,6 +75,9 @@ check:
 
 # Convention severities (wiki lint): links, filenames, headings.
 lint:
+  heading_levels: error
+  duplicate_headings: error
+  headings: error
   # Wikilinks, markdown links, fragments, assets, wiki: CURIEs.
   broken_links: warning
   # Wiki filename_pattern regex (see wiki.filename_pattern).

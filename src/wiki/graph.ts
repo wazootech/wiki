@@ -697,35 +697,18 @@ export interface FrontmatterGraphOptions {
   readonly derived?: DerivedMetadata | null;
 }
 
-/** Convert a parsed frontmatter mapping into an RDF graph. */
-export function frontmatterToGraph(
-  data: DataRecord | null | undefined,
-  context: Context | Config,
-  options: FrontmatterGraphOptions = {},
-): RdfGraph {
-  const binding = rdfBinding(context);
-  const rdfContext = binding.context;
-  const contentPredicate = options.contentPredicate ?? binding.contentPredicate;
+/** documentIri resolves a page identifier using the graph compiler's defaults. */
+export function documentIri(
+  record: DataRecord,
+  rdfContext: Context,
+  options: FrontmatterGraphOptions,
+): string | null {
   const includeFileExtension = options.includeFileExtension ?? false;
   const fileExt = options.fileExt ?? ".md";
   const fileId = options.fileId ?? null;
-  const body = options.body ?? null;
-
-  const graph = new RdfGraph();
-  rdfContext.bindNamespaces(graph);
-  graph.vocab = rdfContext.vocab;
-
-  const record: DataRecord = data ?? {};
-  const types = effectiveTypes(record, context);
-  if (!isTruthy(record) || types.length === 0) return graph;
-
   let docId = isTruthy(record["@id"]) ? record["@id"] : record["id"];
   if (!isTruthy(docId)) {
-    // No `@id` and no route to derive one from: Python returns a *fresh*
-    // unbound `Graph()` here rather than the graph built above. The triple set
-    // is empty either way, so returning the bound graph is indistinguishable —
-    // and one less place for a namespace binding to mysteriously vanish.
-    if (!isTruthy(fileId)) return graph;
+    if (!isTruthy(fileId)) return null;
     docId = `${rdfContext.baseIri}${fileId}${
       includeFileExtension ? fileExt : ""
     }`;
@@ -736,6 +719,30 @@ export function frontmatterToGraph(
     const expanded = expandCurie(subjectIri, rdfContext);
     if (expanded !== null) subjectIri = expanded;
   }
+  return subjectIri;
+}
+
+/** Convert a parsed frontmatter mapping into an RDF graph. */
+export function frontmatterToGraph(
+  data: DataRecord | null | undefined,
+  context: Context | Config,
+  options: FrontmatterGraphOptions = {},
+): RdfGraph {
+  const binding = rdfBinding(context);
+  const rdfContext = binding.context;
+  const contentPredicate = options.contentPredicate ?? binding.contentPredicate;
+  const body = options.body ?? null;
+
+  const graph = new RdfGraph();
+  rdfContext.bindNamespaces(graph);
+  graph.vocab = rdfContext.vocab;
+
+  const record: DataRecord = data ?? {};
+  const types = effectiveTypes(record, context);
+  if (!isTruthy(record) || types.length === 0) return graph;
+
+  const subjectIri = documentIri(record, rdfContext, options);
+  if (subjectIri === null) return graph;
   const subject = namedNode(subjectIri);
 
   for (const item of types) {

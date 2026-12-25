@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 wiki_supports_engine() {
   local version help fmt_help major minor patch
@@ -34,12 +34,12 @@ source_checkout_ready() {
 # The write verbs (wiki edit, new, set, patch, mv, rm) arrived after the CLI
 # above qualifies as the TypeScript engine, so a ready CLI may still lack them. Report
 # which, without changing the exit code: an older CLI is still a working CLI,
-# and the skill routes structural edits to the hand-edit fallback.
+# and older versions still support manual edits.
 report_write_verbs() {
   if "$@" edit --help >/dev/null 2>&1; then
     echo "verify.sh: write verbs available (wiki edit)"
   else
-    echo "verify.sh: write verbs unavailable; hand-edit fallback (see references/edit.md)"
+    echo "verify.sh: write verbs unavailable; hand-edit fallback"
   fi
 }
 
@@ -56,9 +56,9 @@ if source_checkout_ready; then
 fi
 
 if wiki_help_ok; then
-  echo "verify.sh: stale wiki on PATH — upgrade it or use a Bun source checkout (see references/install.md)" >&2
+  echo "verify.sh: stale wiki on PATH — upgrade it or use a Bun source checkout (see README.md#installation)" >&2
   exit 2
 fi
 
-echo "verify.sh: supported Wiki CLI not found (see references/install.md)" >&2
+echo "verify.sh: supported Wiki CLI not found (see README.md#installation)" >&2
 exit 1

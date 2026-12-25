@@ -4,7 +4,7 @@ import { assertEquals, assertStringIncludes } from "@std/assert";
 import { dirname, fromFileUrl, join } from "@std/path";
 
 const REPO_ROOT = dirname(dirname(fromFileUrl(import.meta.url)));
-const VERIFY_SCRIPT = join(REPO_ROOT, "skills/wiki/scripts/verify.sh");
+const VERIFY_SCRIPT = join(REPO_ROOT, "scripts/verify.sh");
 
 /**
  * Locate a bash to run `verify.sh` with.
@@ -52,8 +52,9 @@ function createStub(root: string, name: string, content: string): void {
   sys.chmodSync(path, 0o755);
 }
 
-async function runVerifier(
+async function runScript(
   options: {
+    readonly audit?: boolean;
     readonly wikiVersion?: string;
     readonly wikiFormat?: string;
     readonly wikiHelp?: boolean;
@@ -98,7 +99,9 @@ async function runVerifier(
 
   try {
     return await new sys.Command(resolveBash(), {
-      args: [VERIFY_SCRIPT],
+      args: options.audit
+        ? [join(REPO_ROOT, "scripts/audit.sh"), "-c", "docs/wiki.yml"]
+        : [VERIFY_SCRIPT],
       cwd: REPO_ROOT,
       // PATH is `:`-separated on POSIX and `;`-separated on Windows. The
       // stubs live in `bin`, and verify.sh has to find `bun` and `wiki`
@@ -118,7 +121,7 @@ async function runVerifier(
 }
 
 test("verify prefers the Bun source checkout over the retired Python CLI on PATH", async () => {
-  const result = await runVerifier({
+  const result = await runScript({
     wikiVersion: "0.1.23",
     wikiFormat: "Format markdown with mdformat.",
   });
@@ -130,7 +133,7 @@ test("verify prefers the Bun source checkout over the retired Python CLI on PATH
 });
 
 test("verify rejects the retired CLI when the source checkout is also stale", async () => {
-  const result = await runVerifier({
+  const result = await runScript({
     wikiVersion: "0.1.23",
     wikiFormat: "Format markdown with mdformat.",
     bunVersion: "0.1.23",
@@ -143,7 +146,7 @@ test("verify rejects the retired CLI when the source checkout is also stale", as
 });
 
 test("verify requires the Deno formatter signature at the cutover version", async () => {
-  const result = await runVerifier({
+  const result = await runScript({
     wikiVersion: "0.2.0",
     wikiFormat: "Format markdown with mdformat.",
     bunVersion: "0.1.23",
@@ -152,7 +155,7 @@ test("verify requires the Deno formatter signature at the cutover version", asyn
 });
 
 test("verify accepts the Deno CLI at the cutover version", async () => {
-  const result = await runVerifier();
+  const result = await runScript();
   assertEquals(result.code, 0, new TextDecoder().decode(result.stderr));
   assertStringIncludes(
     new TextDecoder().decode(result.stdout),
@@ -161,10 +164,24 @@ test("verify accepts the Deno CLI at the cutover version", async () => {
 });
 
 test("verify checks the engine identity on its source checkout fallback", async () => {
-  const result = await runVerifier({ wikiHelp: false });
+  const result = await runScript({ wikiHelp: false });
   assertEquals(result.code, 0, new TextDecoder().decode(result.stderr));
   assertStringIncludes(
     new TextDecoder().decode(result.stdout),
     "wiki ready via Bun source checkout",
   );
+});
+
+test("audit runs all stages with no file arguments", async () => {
+  const result = await runScript({ audit: true, wikiHelp: false });
+  assertEquals(result.code, 0, new TextDecoder().decode(result.stderr));
+  const output = new TextDecoder().decode(result.stdout);
+  for (const stage of [
+    "fmt --check",
+    "lint --strict",
+    "check --strict",
+    "render --check",
+  ]) {
+    assertStringIncludes(output, "==> " + stage);
+  }
 });

@@ -100,6 +100,7 @@ The `Wiki` class is the in-process library surface. Unit tests under `tests/` ru
 - Production URL: https://wiki.wazoo.dev
 - Previews: Workers Builds serves each branch at `<branch>.preview.wiki.wazoo.dev`
 - Verification: after landing docs/site changes, wait for the **Workers Builds: wiki** check on the merge commit and verify the production URL loads.
+- https://schema.wazoo.dev is a second Worker, `wazoo-schema` (`schema/wrangler.jsonc`), which `bun scripts/build_schema.ts` builds from `schema/` as one page. `wazoo.ttl` defines the `wazoo:` terms that all Wazoo projects share; a new one must be defined there first, and `tests/schema_site_test.ts` checks this. Add a term only if no well-known vocabulary has it: look in schema.org, then Dublin Core, PROV, PAV and iCalendar. Classes are PascalCase and properties are camelCase. Put each term in a group in `site.json`, and raise `owl:versionInfo`. `replaced.ttl` lists every older term with its replacement; never remove one, because stored data still uses them. Write general definitions, with no data, names or links from a private project. `bun scripts/schema_scan.ts <checkout>...` finds namespaces that the page does not list; don't run it in CI.
 
 ### Release workflow
 
