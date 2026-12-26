@@ -26,7 +26,7 @@ import {
 import { basename, extname, isAbsolute, join, resolve } from "@std/path";
 import { ValueError } from "./errors.ts";
 import { DOCUMENT_EXTENSIONS } from "./parser.ts";
-import type { Config } from "./config.ts";
+import { type Config, CONFIG_FILENAMES } from "./config.ts";
 
 import { quote } from "./urlquote.ts";
 import type { OutputEntry, PageRoute } from "./schemas/domain.ts";
@@ -64,11 +64,16 @@ export function pathWithinRoot(path: string, root: string): boolean {
   return true;
 }
 
-/**
- * RULE_FILENAMES are the names a folder can give its rules. A file with one of
- * these names is configuration, never a page.
- */
+/** RULE_FILENAMES are the names a folder can give its rules. */
 export const RULE_FILENAMES: readonly string[] = ["wiki.yml", "wiki.yaml"];
+
+/**
+ * isConfigFile says whether a file has a config name, which is never a page.
+ * Case is ignored, because Windows and macOS would open `Wiki.yml` too.
+ */
+export function isConfigFile(path: string): boolean {
+  return CONFIG_FILENAMES.includes(basename(path).toLowerCase());
+}
 
 /** Every document file under the configured inputs, sorted, minus exclusions. */
 export function iterDocumentFiles(
@@ -80,12 +85,12 @@ export function iterDocumentFiles(
     if (!isDirectory(inputDir)) continue;
     for (const filePath of sortedTreePaths(inputDir)) {
       if (!isFile(filePath)) continue;
-      if (!DOCUMENT_EXTENSIONS.has(extname(filePath).toLowerCase())) continue;
       if (config.isExcluded(filePath)) continue;
-      if (RULE_FILENAMES.includes(basename(filePath))) {
+      if (isConfigFile(filePath)) {
         onConfig?.(filePath);
         continue;
       }
+      if (!DOCUMENT_EXTENSIONS.has(extname(filePath).toLowerCase())) continue;
       docFiles.push(filePath);
     }
   }

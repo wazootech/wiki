@@ -868,10 +868,13 @@ export class Config {
   readonly fmt: FmtConfig | null;
   readonly sparql_service: SparqlServiceBlock;
   readonly config_root: string;
+  /** The loaded file's name for error messages; empty without a file. */
+  readonly config_name: string;
 
   constructor(data: ConfigInput = {}, options: { configName?: string } = {}) {
     const resolved = resolveConfig(data, options.configName ?? "");
     this.config_root = resolved.config_root;
+    this.config_name = options.configName ?? "";
     this.rules = resolved.rules;
     this.wiki = resolved.wiki;
     this.graph = resolved.graph;

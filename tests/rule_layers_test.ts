@@ -1,18 +1,13 @@
 import { test } from "node:test";
-import {
-  assertEquals,
-  assertRejects,
-  assertStringIncludes,
-  assertThrows,
-} from "@std/assert";
-import { dirname, join } from "@std/path";
+import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { join } from "@std/path";
 import * as sys from "../src/wiki/sys.ts";
 import { Config } from "../src/wiki/config.ts";
 import { runCheck } from "../src/wiki/audit.ts";
-import { EditUsageError } from "../src/wiki/edit.ts";
-import { Wiki } from "../src/wiki/wiki.ts";
 import { iterDocumentFiles } from "../src/wiki/paths.ts";
-import { layerRules, RuleLoosened } from "../src/wiki/rule_layers.ts";
+import { layerRules } from "../src/wiki/rule_layers.ts";
+import { RuleLoosened } from "../src/wiki/rule_tighten.ts";
+import { withWiki } from "./support/rule_wiki.ts";
 import { findingCode } from "../src/wiki/finding_codes.ts";
 
 const original = {
@@ -152,130 +147,6 @@ test("pack order, empty folders and scoped checks preserve minimum counts", asyn
   }
 });
 
-/** withWiki runs a test in a throwaway wiki whose root rule allows Ada and Bo. */
-async function withWiki(
-  body: (
-    root: string,
-    write: (file: string, text: string) => void,
-    check: () => Promise<string[]>,
-  ) => Promise<void>,
-) {
-  const root = sys.makeTempDirSync();
-  const write = (file: string, text: string) => {
-    const path = join(root, file);
-    sys.mkdirSync(dirname(path), { recursive: true });
-    sys.writeTextFileSync(path, text);
-  };
-  write("wiki.yml", "wiki: {input: [wiki]}\n" + ROOT_RULES);
-  try {
-    await body(root, write, async () =>
-      (await runCheck(Config.load(root))).errors.map(
-        (issue) => `${issue.code} ${issue.route ?? issue.message}`,
-      ),
-    );
-  } finally {
-    sys.removeSync(root, { recursive: true });
-  }
-}
-const ROOT_RULES =
-  'rules: {shapes: {name: {targetClass: "schema:Person", path: "schema:name", in: [Ada, Bo]}}}';
-const ONLY_ADA = "rules: {shapes: {name: {in: [Ada]}}}";
-const person = (name: string) =>
-  `---\ntype: schema:Person\nschema:name: ${name}\n---\n# Person\n`;
-
-test("wiki.yaml works like wiki.yml, and a folder may have only one", async () => {
-  await withWiki(async (root, write, check) => {
-    write("wiki/Team/Page.md", person("Bo"));
-    assertEquals(await check(), []);
-    write("wiki/Team/wiki.yaml", ONLY_ADA);
-    assertEquals(iterDocumentFiles(Config.load(root)).length, 1);
-    assertEquals(await check(), ["shacl_violation Team/Page"]);
-    write("wiki/Team/wiki.yaml", "rules: {shapes: {name: {in: [Eve]}}}");
-    assertStringIncludes((await check())[0]!, "rule_loosened ");
-    write("wiki/Team/wiki.yml", ONLY_ADA);
-    const [both] = await check();
-    assertStringIncludes(both!, "rule_invalid ");
-    assertStringIncludes(both!, "has both wiki.yml and wiki.yaml. Keep one.");
-  });
-});
-
-test("a full config in a page folder fails until it is excluded", async () => {
-  await withWiki(async (_root, write, check) => {
-    write("wiki/Team/Page.md", person("Eve"));
-    write("wiki/Team/wiki.yml", "wiki: {input: [.]}");
-    const [invalid] = await check();
-    assertStringIncludes(invalid!, "rule_invalid ");
-    assertStringIncludes(invalid!, "wiki.exclude");
-    write(
-      "wiki.yml",
-      "wiki: {input: [wiki], exclude: [wiki/Team/wiki.yml]}\n" + ROOT_RULES,
-    );
-    assertEquals(await check(), ["shacl_violation Team/Page"]);
-  });
-});
-
-test("installed sources keep their own configs and follow the root rules", async () => {
-  await withWiki(async (_root, write, check) => {
-    const repo = ".wiki/sources/acm/repo";
-    write("wiki.yml", `wiki: {input: [wiki, ${repo}]}\n${ROOT_RULES}`);
-    write(repo + "/wiki.yml", "wiki: {input: [wiki]}");
-    write(repo + "/wiki/Good.md", person("Bo"));
-    write(repo + "/wiki/Bad.md", person("Eve"));
-    assertEquals(await check(), ["shacl_violation wiki/Bad"]);
-  });
-});
-
-test("rules outside the wiki root are refused, not ignored", async () => {
-  await withWiki(async (root, write) => {
-    write("inner/wiki.yml", "wiki: {input: [../wiki]}");
-    write("wiki/Page.md", person("Bo"));
-    const check = async () =>
-      (await runCheck(Config.load(join(root, "inner")))).errors;
-    assertEquals(await check(), []);
-    write("wiki/wiki.yml", ONLY_ADA);
-    const [refused] = await check();
-    assertEquals(refused?.code, "rule_invalid");
-    assertStringIncludes(refused!.message, "is outside the wiki root");
-  });
-});
-
-test("a page with an unsafe name does not hide other violations", async () => {
-  await withWiki(async (_root, write, check) => {
-    write("wiki/A Page.md", person("Bo"));
-    write("wiki/Zed.md", person("Eve"));
-    const errors = await check();
-    assertEquals(
-      errors.map((error) => error.split(" ")[0]),
-      ["shacl_system_error", "shacl_violation", "route_safety"],
-    );
-  });
-});
-
-test("a syntax error names the rules file or the pack", async () => {
-  await withWiki(async (_root, write, check) => {
-    write("wiki/Team/wiki.yml", "rules: [");
-    assertStringIncludes((await check())[0]!, "wiki.yml: ");
-    write("wiki/Team/wiki.yml", "rules: {packs: [bad.rules]}");
-    write("wiki/Team/bad.rules", "name: [");
-    assertStringIncludes((await check())[0]!, "wiki.yml: bad.rules: ");
-  });
-});
-
-test("page edits refuse a rules file", async () => {
-  await withWiki(async (root, write) => {
-    for (const name of ["wiki.yml", "wiki.yaml"]) {
-      write("wiki/Team/" + name, ONLY_ADA);
-      const path = "wiki/Team/" + name;
-      await assertRejects(
-        () =>
-          new Wiki(Config.load(root)).edit({ ops: [{ op: "delete", path }] }),
-        EditUsageError,
-        "configuration, not a page",
-      );
-    }
-  });
-});
-
 test("a pack must be a named .rules file inside the wiki root", async () => {
   await withWiki(async (root, write) => {
     const pack = "name: Pack\nshapes: {name: {in: [Ada]}}";
@@ -294,7 +165,7 @@ test("a pack must be a named .rules file inside the wiki root", async () => {
       layerRules(parent, { packs }, inner, inner);
     assertEquals(load(["pack.rules"]).get("name")?.in, ["Ada"]);
     for (const [packs, message] of [
-      ["pack.rules", "expects a list"],
+      ["pack.rules", "rules.packs must be a list"],
       [["pack.yml"], "relative .rules file"],
       [[join(inner, "pack.rules")], "relative .rules file"],
       [["../outside.rules"], "not in the subpath"],
@@ -304,12 +175,35 @@ test("a pack must be a named .rules file inside the wiki root", async () => {
   });
 });
 
-test("only the root .wiki folder is skipped, and rules stand alone", async () => {
-  await withWiki(async (_root, write, check) => {
-    write("wiki/My.wiki/Page.md", person("Bo"));
-    write("wiki/My.wiki/wiki.yml", ONLY_ADA);
-    assertEquals(await check(), ["shacl_violation My.wiki/Page"]);
-    write("wiki/My.wiki/wiki.yml", ONLY_ADA + "\nlint: {}");
-    assertStringIncludes((await check())[0]!, "Expected only rules");
-  });
+test("a rule error names the field, the value and the limit", () => {
+  const load = (shapes: unknown) => () =>
+    layerRules(new Map(), { shapes }, ".", ".");
+  const parent = load({ name: original })();
+  const patch = (fields: unknown) => () =>
+    layerRules(parent, { shapes: { name: fields } }, ".", ".");
+  for (const [run, message] of [
+    [load({ name: { path: "schema:name" } }), "shapes.name.targetClass must"],
+    [load({ name: { ...original, path: 3 } }), "shapes.name.path must"],
+    [load({ name: { ...original, minCount: 1.5 } }), "shapes.name.minCount"],
+    [load({ name: { ...original, severity: "off" } }), "shapes.name.severity"],
+    [load({ name: { ...original, in: ["Ada", 7] } }), "shapes.name.in entry 2"],
+    [load({ name: { ...original, in: [] } }), "shapes.name.in is empty"],
+    [load({ name: { ...original, min: 1 } }), 'unknown field "min"'],
+    [
+      load({ name: { ...original, in: undefined, minCount: 0 } }),
+      "shapes.name needs a positive minCount",
+    ],
+    [patch({ in: ["Eve"] }), 'in adds "Eve". Allowed: Ada, Bo'],
+    [patch({ minCount: 0 }), "minCount must be at least 1"],
+    [patch({ severity: "warning" }), "severity must stay error"],
+    [patch({ path: "schema:url" }), "path must stay schema:name"],
+    [patch({ targetClass: "a:B" }), "targetClass must stay schema:Person"],
+  ] as const)
+    assertStringIncludes(assertThrows(run, Error).message, message);
+  for (const scalar of [new Date(0), null, "text", ["list"]])
+    assertThrows(
+      () => layerRules(new Map(), scalar, ".", "."),
+      Error,
+      "rules must be a mapping",
+    );
 });

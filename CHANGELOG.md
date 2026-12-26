@@ -13,11 +13,18 @@
 
 ### Changed
 
-- **A file named `wiki.yml` or `wiki.yaml` in a page folder is now
-  configuration, not a page.** It may contain only `rules:`. If a folder has its
-  own full wiki config, `wiki check` fails with `E120`. To keep that file, add
-  its path to `wiki.exclude`, for example `exclude: [wiki/Team/wiki.yml]`; the
-  other pages in the folder are still checked. If the file was a page, rename it.
+- **Breaking: a `wiki.yml` or `wiki.yaml` below the config root is now
+  configuration, not a page.** This covers page folders and every folder between
+  the config root and the pages. The file may contain only `rules:`. `wiki check`
+  fails with `E120` for a full wiki config there, for `wiki.json` or
+  `wiki.toml`, for another spelling such as `Wiki.yml`, and for a folder with
+  both `wiki.yml` and `wiki.yaml`. In the config root, it fails for the last two.
+  - To keep such a file, add its path to `wiki.exclude`, for example
+    `exclude: [wiki/Team/wiki.yml]`. Other pages in the folder are still checked.
+  - If the file was a page, rename it.
+
+- `wiki edit` and `wiki file` reject a change that turns a warning on a page
+  into an error, for example by moving it to a folder with stricter rules.
 
 - `wiki check` and `wiki lint` show stable finding codes in text and JSON.
   Use `wiki lint --json` to read the report in scripts.
