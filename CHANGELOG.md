@@ -22,6 +22,8 @@
   - To keep such a file, add its path to `wiki.exclude`, for example
     `exclude: [wiki/Team/wiki.yml]`. Other pages in the folder are still checked.
   - If the file was a page, rename it.
+  - With `input: ["."]`, the config in the root is no longer a page either, so
+    `wiki export` leaves out its triples.
 
 - `wiki edit` and `wiki file` reject a change that turns a warning on a page
   into an error, for example by moving it to a folder with stricter rules.
