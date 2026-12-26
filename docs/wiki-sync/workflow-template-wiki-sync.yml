@@ -88,17 +88,16 @@ jobs:
         id: prompt
         if: steps.state.outputs.relevant == 'true'
         env:
-          PROMPT_PIN: 4ef83f19ac80d394963cb02368cddb86464c629f
+          PROMPT_PIN: ad96e14970e71f1cf0fbfd9f079e0dd76ee07971
         run: |
           LOCAL="docs/wiki-sync/sync.md"
           if [ -f "$LOCAL" ]; then
             echo "path=$LOCAL" >> "$GITHUB_OUTPUT"
             echo "Using vendored $LOCAL"
           else
-            # This immutable revision predates the prompt move.
             DEST="$RUNNER_TEMP/wiki-sync-PROMPT.md"
             curl -fsSL \
-              "https://raw.githubusercontent.com/wazootech/wiki/$PROMPT_PIN/skills/wiki/references/sync.md" \
+              "https://raw.githubusercontent.com/wazootech/wiki/$PROMPT_PIN/$LOCAL" \
               -o "$DEST"
             echo "path=$DEST" >> "$GITHUB_OUTPUT"
             echo "Fetched prompt at pinned commit $PROMPT_PIN"
