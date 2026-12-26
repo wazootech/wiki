@@ -6,7 +6,7 @@ This repository dogfoods the docs wiki at `docs/wiki.yml` (`docs/wiki/`). Use **
 
 ### Product naming
 
-- **Wiki** — overall product name in prose (docs, skills, CHANGELOG).
+- **Wiki** — overall product name in prose (docs, CHANGELOG).
 - **Wiki CLI** — specifically for the command-line interface (`wiki` command).
 - **TypeScript API** — the in-process API exported from `src/wiki/mod.ts` and published as `@wazootech/wiki`. It runs on Node.js, Bun and Deno.
 - **`wiki`** — the command and subcommands (`wiki fmt`, `wiki check`, …). Use for PATH checks, install verification, and shell examples.
