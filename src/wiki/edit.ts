@@ -67,6 +67,7 @@ import {
   buildPageManifest,
   detectOutputCollisions,
   iterDocumentFiles,
+  RULE_FILENAMES,
   routeForDocumentFile,
   validateRouteSafety,
 } from "./paths.ts";
@@ -740,6 +741,11 @@ function targetPath(config: Config, raw: string): string {
   if (within(path, join(config.config_root, ".wiki"))) {
     throw new EditUsageError(
       `${raw}: files under .wiki/ (installed sources, cache) are read-only.`,
+    );
+  }
+  if (RULE_FILENAMES.includes(basename(path))) {
+    throw new EditUsageError(
+      `${raw}: this file is configuration, not a page. Edit it directly.`,
     );
   }
   if (!config.wiki.input.some((input) => within(path, input))) {

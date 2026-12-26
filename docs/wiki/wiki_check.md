@@ -94,7 +94,9 @@ rules:
   packs: [rules/people.rules]
 ```
 
-Run `wiki check` from the root. It applies packs in order, then inline `rules.shapes`. Each nested `wiki.yml` adds rules for that folder and its descendants. It accepts only the `rules` block. Siblings keep their own rules.
+Run `wiki check` from the root. It applies packs in order, then inline `rules.shapes`. Each nested `wiki.yml` or `wiki.yaml` adds rules for that folder and its descendants. It accepts only the `rules` block. Siblings keep their own rules.
+
+A file with either name is configuration, never a page. A folder with both names fails with `E120`, and so does a full wiki config or a rules file outside the wiki root. To keep another wiki's config in a page folder, add its path to `wiki.exclude`, for example `wiki/Team/wiki.yml`. Configs inside [installed sources](Wiki_Configuration.md#external-data-sources-sources) are ignored; the root rules apply to their pages.
 
 For example, add this to `wiki/Editors/wiki.yml` to require the Editor role there.
 

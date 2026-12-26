@@ -99,10 +99,15 @@ export function layerRules(
       throw new Error("Expected a relative .rules file");
     const path = resolve(folder, file);
     relativeWithin(path, root);
-    const pack = mapping(parse(readText(path)), ["name", "shapes"]);
-    if (typeof pack.name !== "string" || !pack.name.trim())
-      throw new Error("Missing pack name in " + file);
-    apply(pack.shapes);
+    try {
+      const pack = mapping(parse(readText(path)), ["name", "shapes"]);
+      if (typeof pack.name !== "string" || !pack.name.trim())
+        throw new Error("Missing pack name");
+      apply(pack.shapes);
+    } catch (error) {
+      if (error instanceof Error) error.message = file + ": " + error.message;
+      throw error;
+    }
   }
   if (block.shapes !== undefined) apply(block.shapes);
   return rules;

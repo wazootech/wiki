@@ -64,6 +64,12 @@ export function pathWithinRoot(path: string, root: string): boolean {
   return true;
 }
 
+/**
+ * RULE_FILENAMES are the names a folder can give its rules. A file with one of
+ * these names is configuration, never a page.
+ */
+export const RULE_FILENAMES: readonly string[] = ["wiki.yml", "wiki.yaml"];
+
 /** Every document file under the configured inputs, sorted, minus exclusions. */
 export function iterDocumentFiles(
   config: Config,
@@ -76,7 +82,7 @@ export function iterDocumentFiles(
       if (!isFile(filePath)) continue;
       if (!DOCUMENT_EXTENSIONS.has(extname(filePath).toLowerCase())) continue;
       if (config.isExcluded(filePath)) continue;
-      if (basename(filePath) === "wiki.yml") {
+      if (RULE_FILENAMES.includes(basename(filePath))) {
         onConfig?.(filePath);
         continue;
       }

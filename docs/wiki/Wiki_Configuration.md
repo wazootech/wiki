@@ -45,20 +45,21 @@ Relative **`--input`** paths on the CLI resolve against the config file director
 
 Top-level blocks follow a **compile pipeline** plus **audit lanes**, not arbitrary grouping. `wiki init` and [docs/wiki.yml](https://github.com/wazootech/wiki/blob/main/docs/wiki.yml) use the same order as the packaged scaffold [`wiki.yml`](https://github.com/wazootech/wiki/blob/main/src/wiki/templates/wiki.yml).
 
-| Block             | Role                                                  | Command(s)                        | Schema   | Init scaffold     |
-| ----------------- | ----------------------------------------------------- | --------------------------------- | -------- | ----------------- |
-| `wiki:`           | Corpus on disk — inputs, assets, filename regex       | `check`, `lint`, `build`, `serve` | optional | yes               |
-| `graph:`          | RDF compile — prefixes, document IRIs, body literals  | `check`, `query`, `render`        | optional | yes               |
-| `site:`           | Publish routing — layout path, URL prefix, path style | `build`, `serve`                  | optional | yes               |
-| `site.auth:`      | Whole-site server-side access gate                    | `wiki auth`, `wiki serve`         | optional | no                |
-| `link:`           | `wiki link` apply format and rename repair map        | `wiki link`                       | optional | yes               |
-| `check:`          | Integrity severities                                  | `wiki check`                      | optional | yes               |
-| `lint:`           | Convention severities                                 | `wiki lint`                       | optional | yes               |
-| `sources:`        | External data sources (git repos)                     | `wiki install`, `wiki remove`     | optional | commented example |
-| `sparql_service:` | Opt-in SPARQL HTTP on `wiki serve`                    | `wiki serve`                      | optional | commented example |
-| `fmt:`            | Mechanical Markdown via the Deno formatter            | `wiki fmt`                        | optional | inline mapping    |
+| Block             | Role                                                   | Command(s)                        | Schema   | Init scaffold     |
+| ----------------- | ------------------------------------------------------ | --------------------------------- | -------- | ----------------- |
+| `wiki:`           | Corpus on disk — inputs, assets, filename regex        | `check`, `lint`, `build`, `serve` | optional | yes               |
+| `graph:`          | RDF compile — prefixes, document IRIs, body literals   | `check`, `query`, `render`        | optional | yes               |
+| `site:`           | Publish routing — layout path, URL prefix, path style  | `build`, `serve`                  | optional | yes               |
+| `site.auth:`      | Whole-site server-side access gate                     | `wiki auth`, `wiki serve`         | optional | no                |
+| `link:`           | `wiki link` apply format and rename repair map         | `wiki link`                       | optional | yes               |
+| `check:`          | Integrity severities                                   | `wiki check`                      | optional | yes               |
+| `lint:`           | Convention severities                                  | `wiki lint`                       | optional | yes               |
+| `rules:`          | Rule packs, inline rules ([wiki check](wiki_check.md)) | `wiki check`                      | optional | no                |
+| `sources:`        | External data sources (git repos)                      | `wiki install`, `wiki remove`     | optional | commented example |
+| `sparql_service:` | Opt-in SPARQL HTTP on `wiki serve`                     | `wiki serve`                      | optional | commented example |
+| `fmt:`            | Mechanical Markdown via the Deno formatter             | `wiki fmt`                        | optional | inline mapping    |
 
-**Order in the file:** source and semantics first (`wiki`, `graph`), then publish and authoring (`site`, `link`), then severity tables (`check`, `lint`), optional serve (`sparql_service`), then `fmt` last.
+**Order in the file:** source and semantics first (`wiki`, `graph`), then publish and authoring (`site`, `link`), then severity tables (`check`, `lint`), optional `rules`, optional serve (`sparql_service`), then `fmt` last.
 
 **Split keys** — policy lives in one block, severity or tooling in another:
 
