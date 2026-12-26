@@ -275,3 +275,41 @@ test("page edits refuse a rules file", async () => {
     }
   });
 });
+
+test("a pack must be a named .rules file inside the wiki root", async () => {
+  await withWiki(async (root, write) => {
+    const pack = "name: Pack\nshapes: {name: {in: [Ada]}}";
+    write("outside.rules", pack);
+    write("inner/pack.rules", pack);
+    write("inner/pack.yml", pack);
+    write("inner/unnamed.rules", 'name: " "\nshapes: {name: {in: [Ada]}}');
+    const inner = join(root, "inner");
+    const parent = layerRules(
+      new Map(),
+      { shapes: { name: original } },
+      inner,
+      inner,
+    );
+    const load = (packs: unknown) =>
+      layerRules(parent, { packs }, inner, inner);
+    assertEquals(load(["pack.rules"]).get("name")?.in, ["Ada"]);
+    for (const [packs, message] of [
+      ["pack.rules", "expects a list"],
+      [["pack.yml"], "relative .rules file"],
+      [[join(inner, "pack.rules")], "relative .rules file"],
+      [["../outside.rules"], "not in the subpath"],
+      [["unnamed.rules"], "Missing pack name"],
+    ] as const)
+      assertThrows(() => load(packs), Error, message);
+  });
+});
+
+test("only the root .wiki folder is skipped, and rules stand alone", async () => {
+  await withWiki(async (_root, write, check) => {
+    write("wiki/My.wiki/Page.md", person("Bo"));
+    write("wiki/My.wiki/wiki.yml", ONLY_ADA);
+    assertEquals(await check(), ["shacl_violation My.wiki/Page"]);
+    write("wiki/My.wiki/wiki.yml", ONLY_ADA + "\nlint: {}");
+    assertStringIncludes((await check())[0]!, "Expected only rules");
+  });
+});
