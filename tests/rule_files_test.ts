@@ -236,3 +236,34 @@ test(
     });
   },
 );
+
+test("a page edit may create a folder, and its rules apply", async () => {
+  await withWiki(async (root, write) => {
+    write("wiki/Team/wiki.yml", ONLY_ADA);
+    const create = async (name: string) =>
+      (
+        await Wiki.load(root).edit({
+          ops: [
+            {
+              op: "create",
+              path: "wiki/Team/New/Page.md",
+              content: person(name),
+            },
+          ],
+        })
+      ).status;
+    assertEquals(await create("Ada"), "dry_run");
+    assertEquals(await create("Bo"), "rejected");
+  });
+});
+
+test("wiki.json is a main config in the root, and a finding fails the check", async () => {
+  await withWiki(async (root, write) => {
+    write("wiki.json", "{}");
+    write("wiki/Plain.md", "# No metadata\n");
+    write("wiki/Page.md", person("Bo"));
+    assertEquals((await runCheck(Config.load(root))).ok, true);
+    write("wiki/Page.md", person("Eve"));
+    assertEquals((await runCheck(Config.load(root))).ok, false);
+  });
+});

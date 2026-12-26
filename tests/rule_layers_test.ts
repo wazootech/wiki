@@ -185,6 +185,8 @@ test("a rule error names the field, the value and the limit", () => {
     [load({ name: { path: "schema:name" } }), "shapes.name.targetClass must"],
     [load({ name: { ...original, path: 3 } }), "shapes.name.path must"],
     [load({ name: { ...original, minCount: 1.5 } }), "shapes.name.minCount"],
+    [load({ name: { ...original, minCount: -1 } }), "shapes.name.minCount"],
+    [load({ " ": original }), "A rule needs a name"],
     [load({ name: { ...original, severity: "off" } }), "shapes.name.severity"],
     [load({ name: { ...original, in: ["Ada", 7] } }), "shapes.name.in entry 2"],
     [load({ name: { ...original, in: [] } }), "shapes.name.in is empty"],
