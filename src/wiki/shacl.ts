@@ -40,7 +40,7 @@ import type { DatasetCore, Quad, Term } from "@rdfjs/types";
 import { RDFS, SH } from "./context.ts";
 import type { Config } from "./config.ts";
 import { frontmatterToGraph, loadGraph } from "./graph.ts";
-import { deriveMetadata } from "./derived.ts";
+import { type DerivedMetadata, deriveMetadata } from "./derived.ts";
 
 import { documentDataFromPath } from "./parser.ts";
 import { routeForDocumentFile } from "./paths.ts";
@@ -179,14 +179,26 @@ export async function validateShacl(
   dataGraph: RdfGraph,
   shapesGraph: RdfGraph,
 ): Promise<ShaclOutcome> {
+  return await shaclValidator(shapesGraph)(dataGraph);
+}
+
+/**
+ * {@link validateShacl} for many data graphs. Preparing the shapes costs more
+ * than checking a page, so this does it once.
+ */
+export function shaclValidator(
+  shapesGraph: RdfGraph,
+): (dataGraph: RdfGraph) => Promise<ShaclOutcome> {
   const validator = new SHACLValidator(asDataset(shapesGraph));
-  const report = await validator.validate(asDataset(dataGraph));
-  return {
-    conforms: report.conforms,
-    resultsText: formatReport(report.conforms, report.results),
-    results: report.results.map((result) =>
-      structuredResult(result, shapesGraph),
-    ),
+  return async (dataGraph) => {
+    const report = await validator.validate(asDataset(dataGraph));
+    return {
+      conforms: report.conforms,
+      resultsText: formatReport(report.conforms, report.results),
+      results: report.results.map((result) =>
+        structuredResult(result, shapesGraph),
+      ),
+    };
   };
 }
 
@@ -351,6 +363,20 @@ export async function loadWikiShapes(config: Config): Promise<RdfGraph> {
   return loadShapes(await loadGraph(config, { infer: false }));
 }
 
+/** One document's metadata as a graph, or `null` when it has none. */
+export async function documentGraph(
+  filePath: string,
+  config: Config,
+  derived?: DerivedMetadata,
+): Promise<RdfGraph | null> {
+  const data = documentDataFromPath(filePath);
+  if (data === null || Object.keys(data).length === 0) return null;
+  return frontmatterToGraph(data, config, {
+    fileId: routeForDocumentFile(config, filePath),
+    derived: derived ?? (await deriveMetadata(filePath)),
+  });
+}
+
 /**
  * Validate one document's metadata against the shapes the wiki declares.
  *
@@ -364,16 +390,12 @@ export async function checkShaclFile(
   config: Config,
   shapesGraph?: RdfGraph,
 ): Promise<ShaclOutcome | null> {
-  const data = documentDataFromPath(filePath);
-  if (data === null || Object.keys(data).length === 0) return null;
-
-  const shapes = shapesGraph ?? (await loadWikiShapes(config));
-  const dataGraph = frontmatterToGraph(data, config, {
-    fileId: routeForDocumentFile(config, filePath),
-    derived: await deriveMetadata(filePath),
-  });
-
-  return await validateShacl(dataGraph, shapes);
+  const dataGraph = await documentGraph(filePath, config);
+  if (dataGraph === null) return null;
+  return await validateShacl(
+    dataGraph,
+    shapesGraph ?? (await loadWikiShapes(config)),
+  );
 }
 
 /**

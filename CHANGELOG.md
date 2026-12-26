@@ -6,9 +6,27 @@
 
 - `wiki impact <page>` lists dependent pages. Use `--depth` to limit the search.
 
+- `wiki check` combines reusable SHACL rule packs and nested `wiki.yml` or
+  `wiki.yaml` rules. A child can tighten a rule but cannot weaken it.
+
 - `wiki init` writes `AGENTS.md` when missing. Pass `--no-agents` to skip it.
 
 ### Changed
+
+- **Breaking: a `wiki.yml` or `wiki.yaml` below the config root is now
+  configuration, not a page.** This covers page folders and every folder between
+  the config root and the pages. The file may contain only `rules:`. `wiki check`
+  fails with `E120` for a full wiki config there, for `wiki.json` or
+  `wiki.toml`, for another spelling such as `Wiki.yml`, and for a folder with
+  both `wiki.yml` and `wiki.yaml`. In the config root, it fails for the last two.
+  - To keep such a file, add its path to `wiki.exclude`, for example
+    `exclude: [wiki/Team/wiki.yml]`. Other pages in the folder are still checked.
+  - If the file was a page, rename it.
+  - With `input: ["."]`, the config in the root is no longer a page either, so
+    `wiki export` leaves out its triples.
+
+- `wiki edit` and `wiki file` reject a change that turns a warning on a page
+  into an error, for example by moving it to a folder with stricter rules.
 
 - `wiki check` and `wiki lint` show stable finding codes in text and JSON.
   Use `wiki lint --json` to read the report in scripts.

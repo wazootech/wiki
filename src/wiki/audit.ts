@@ -35,6 +35,7 @@
  * `_is_setext_text_line` stays because `lint_thematic_breaks` does use it.
  */
 
+import { checkRuleLayers } from "./check_rule_layers.ts";
 import { basename, join, resolve } from "@std/path";
 import { errorText, ValueError } from "./errors.ts";
 import { buildAssetManifest } from "./assets.ts";
@@ -492,7 +493,7 @@ export async function runCheck(
 ): Promise<AuditReport> {
   const fileFilter = options.fileFilter ?? null;
   const filePaths = options.filePaths ?? null;
-  let report = AuditReport.empty();
+  let report = await checkRuleLayers(config, filePaths, fileFilter);
 
   // Ill-formed shapes come first. SHACL with a broken shape reports nothing
   // trustworthy (a misspelled constraint never fires, so a green pass means

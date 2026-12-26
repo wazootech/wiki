@@ -70,7 +70,60 @@ Broken links, filename pattern, and heading style are **not** part of `wiki chec
 
 `wiki check path/to/Page.md` (or multiple paths) runs **SHACL and JSON Schema** per file. Route safety, output collisions, and layout frontmatter rules are **full-wiki only**. Cross-document SHACL interactions may only appear in a full-wiki check. Broken links on those pages require `wiki lint` with the same paths.
 
-`--strict` applies only when warnings exist; scoped mode does not emit warnings today.
+`--strict` turns warnings into errors in scoped mode too, for example those from [layered rules](#layered-rules).
+
+## Layered rules
+
+Share SHACL property rules across wikis with a named YAML pack. Save this example as `rules/people.rules` under the wiki root. The `.rules` extension keeps packs out of the page list.
+
+```yaml
+name: People
+shapes:
+  role:
+    targetClass: schema:Person
+    path: schema:jobTitle
+    minCount: 1
+    in: [Editor, Writer]
+    severity: warning
+```
+
+List packs in the root `wiki.yml`. Paths resolve from the file that lists them. They must stay inside the wiki root.
+
+```yaml
+rules:
+  packs: [rules/people.rules]
+```
+
+Run `wiki check` from the root. It applies packs in order, then inline `rules.shapes`. Each nested `wiki.yml` or `wiki.yaml` adds rules for that folder and its descendants. It accepts only the `rules` block. Siblings keep their own rules.
+
+This applies to page folders and to every folder between the config root and the pages. A file with either name is configuration, never a page. These fail with `E120`:
+
+- a folder with both names
+- another spelling, such as `Wiki.yml`, because only some systems would find it
+- below the config root, a full wiki config, a `wiki.json` or a `wiki.toml`
+- a rules file outside the wiki root
+
+To keep another wiki's config in such a folder, add its path to `wiki.exclude`, for example `wiki/Team/wiki.yml`.
+
+With `-c site.yml`, a `wiki.yml` beside it that has only `rules` applies on top of `site.yml`. A full `wiki.yml` there is another wiki's config, so it is not read.
+
+Configs inside [installed sources](Wiki_Configuration.md#external-data-sources-sources) are ignored; the root rules apply to their pages. A pack can come from an installed source: after `wiki install`, list its path, such as `.wiki/sources/acm/repo/people.rules`.
+
+For example, add this to `wiki/Editors/wiki.yml` to require the Editor role there.
+
+```yaml
+rules:
+  shapes:
+    role:
+      in: [Editor]
+      severity: error
+```
+
+The shape name identifies the rule across layers. A new rule needs a target class, a property path and a positive minimum count or a nonempty list of allowed strings. Severity defaults to `error`. Later layers inherit omitted fields. They may add rules, raise a minimum, narrow a list or raise a warning to an error.
+
+Changing the target or path, lowering a minimum or severity, or widening a list fails with `E119`. Invalid packs and unknown fields fail with `E120`.
+
+The checker compiles each folder's rules into SHACL property shapes and validates each page's frontmatter on its own. So a rule does not see Turtle blocks, and it does not follow an `rdfs:subClassOf` that another page states: a rule for `schema:Person` skips a page whose type is a subclass. Existing [SHACL](SHACL.md) shapes still run separately. Use those for such cases and for cross-page constraints.
 
 ## Finding codes
 
@@ -98,6 +151,8 @@ In JSON, match `findingCode` for a specific severity or `code` for the rule name
 | `thematic_breaks`       | E116  | W216    |
 | `link_style`            | E117  | W217    |
 | `redundant_frontmatter` | E118  | W218    |
+| `rule_loosened`         | E119  | —       |
+| `rule_invalid`          | E120  | —       |
 
 ## JSON output
 

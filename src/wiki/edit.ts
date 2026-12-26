@@ -66,6 +66,7 @@ import { DOCUMENT_EXTENSIONS, documentDataFromPath } from "./parser.ts";
 import {
   buildPageManifest,
   detectOutputCollisions,
+  isConfigFile,
   iterDocumentFiles,
   routeForDocumentFile,
   validateRouteSafety,
@@ -742,6 +743,11 @@ function targetPath(config: Config, raw: string): string {
       `${raw}: files under .wiki/ (installed sources, cache) are read-only.`,
     );
   }
+  if (isConfigFile(path)) {
+    throw new EditUsageError(
+      `${raw}: this file is configuration, not a page. Edit it directly.`,
+    );
+  }
   if (!config.wiki.input.some((input) => within(path, input))) {
     throw new EditUsageError(`${raw}: not under any wiki.input directory.`);
   }
@@ -1135,24 +1141,41 @@ function issueKeys(issue: Issue): string[] {
   );
 }
 
-/** Issues in `after` whose keys outnumber their occurrences in `before`. */
-function newIssues(before: AuditReport, after: AuditReport): Issue[] {
+/** How often each finding occurs. */
+function countIssues(issues: readonly Issue[]): Map<string, number> {
   const counts = new Map<string, number>();
-  for (const issue of [...before.errors, ...before.warnings]) {
-    for (const key of issueKeys(issue)) {
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
+  for (const key of issues.flatMap(issueKeys)) {
+    counts.set(key, (counts.get(key) ?? 0) + 1);
   }
+  return counts;
+}
+
+/**
+ * Issues in `after` whose keys outnumber their occurrences in `before`.
+ *
+ * A warning that becomes an error is new; an error that becomes a warning is
+ * not. Errors go first, so each takes an earlier error before a warning can.
+ */
+function newIssues(before: AuditReport, after: AuditReport): Issue[] {
+  const errors = countIssues(before.errors);
+  const warnings = countIssues(before.warnings);
   const introduced: Issue[] = [];
-  for (const issue of [...after.errors, ...after.warnings]) {
-    let fresh = false;
-    for (const key of issueKeys(issue)) {
-      const remaining = counts.get(key) ?? 0;
-      if (remaining > 0) counts.set(key, remaining - 1);
-      else fresh = true;
+  const compare = (
+    issues: readonly Issue[],
+    earlier: readonly Map<string, number>[],
+  ) => {
+    for (const issue of issues) {
+      let fresh = false;
+      for (const key of issueKeys(issue)) {
+        const counts = earlier.find((map) => (map.get(key) ?? 0) > 0);
+        if (counts) counts.set(key, counts.get(key)! - 1);
+        else fresh = true;
+      }
+      if (fresh) introduced.push(issue);
     }
-    if (fresh) introduced.push(issue);
-  }
+  };
+  compare(after.errors, [errors]);
+  compare(after.warnings, [warnings, errors]);
   return introduced;
 }
 
