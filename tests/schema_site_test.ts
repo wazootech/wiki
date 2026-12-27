@@ -239,6 +239,43 @@ test("the page of a class links to its kinds", () => {
   );
 });
 
+test("the page of a term says what kind of term it is", () => {
+  for (const [name, kind] of [
+    ["Memory", "Class"],
+    ["status", "Property"],
+    ["ShapesGraph", "Named graph"],
+  ]) {
+    assertStringIncludes(site[`${name}.html`]!, `<small>${kind}</small>`);
+  }
+});
+
+test("the page of a class describes its properties", () => {
+  const deadline = site["Deadline.html"]!;
+  assertStringIncludes(deadline, "<dd>What happens if a deadline is missed.");
+  assertStringIncludes(deadline, "<dd>The date when it is due.</dd>");
+  // A kind of memory has the properties of every memory.
+  assertStringIncludes(
+    site["PlanMemory.html"]!,
+    '<dt><a href="/extractor">wazoo:extractor</a> (xsd:string)</dt>',
+  );
+  assert(!site["status.html"]!.includes("<h2>Properties</h2>"));
+});
+
+test("the page of a term lists exactly the older terms that it replaces", () => {
+  const listed = terms.flatMap(({ name, iri }) =>
+    [
+      ...site[`${name}.html`]!.matchAll(/<a href="\/#(old-[^"]+)">([^<]+)</g),
+    ].map(([, id, old]) => {
+      assertStringIncludes(html, `<dt id="${id}">`);
+      return `${old} ${iri}`;
+    }),
+  );
+  const expected = replaced
+    .filter(({ replacedBy }) => replacedBy?.startsWith(NAMESPACE))
+    .map(({ iri, replacedBy }) => `${iri} ${replacedBy}`);
+  assertEquals(listed.sort(), expected.sort());
+});
+
 test("the page of a property links to the classes that use it", () => {
   assertStringIncludes(
     site["expectedOutcome.html"]!,
@@ -310,6 +347,7 @@ function renderTerm(name: string, comment: string): string[] {
   const info = {
     groups: { A: name },
     classes: {},
+    standard: {},
     projects: {},
     identifiers: {},
   };

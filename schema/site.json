@@ -30,6 +30,24 @@
     "schema:HowTo": "schema:name schema:citation",
     "schema:HowToStep": "schema:isPartOf schema:position wazoo:precondition wazoo:expectedOutcome schema:citation"
   },
+  "standard": {
+    "schema:description": "What it is about, in a sentence.",
+    "schema:name": "Its name.",
+    "schema:identifier": "An ID that something else gave it. It can have several.",
+    "schema:text": "What is remembered, in full.",
+    "schema:about": "Who or what it is about.",
+    "schema:author": "Who or what wrote it.",
+    "schema:dateCreated": "When it was written down.",
+    "schema:temporalCoverage": "The time that it is about.",
+    "schema:spatialCoverage": "The place that it is about.",
+    "schema:agent": "Who or what did it.",
+    "schema:startTime": "When it started.",
+    "schema:endTime": "When it ended.",
+    "schema:actionStatus": "How it ended: schema:CompletedActionStatus or schema:FailedActionStatus.",
+    "schema:result": "What came out of it.",
+    "ical:due": "The date when it is due.",
+    "prov:wasDerivedFrom": "What it was taken from, such as a conversation."
+  },
   "projects": {
     "": "Wiki",
     "worlds": "Worlds",
