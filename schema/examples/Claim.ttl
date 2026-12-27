@@ -1,0 +1,12 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:claim-1 a schema:Claim ;
+  schema:text "Ana works in Lisbon." ;
+  schema:about ex:ana ;
+  wazoo:predicate "works in" ;
+  wazoo:object "Lisbon" ;
+  wazoo:trust "verified" ;
+  prov:wasDerivedFrom ex:message-3 .

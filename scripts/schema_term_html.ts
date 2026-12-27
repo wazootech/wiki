@@ -56,6 +56,11 @@ export interface FactSources {
   readonly classes: Readonly<Record<string, string>>;
 }
 
+/** The kinds of values that a property has, or nothing for other terms. */
+export function valueText({ ranges }: SchemaTerm): string {
+  return ranges.map(compact).join(" or ");
+}
+
 /** What is known about a term, as a list. Its own page shows the properties apart. */
 export function factsHtml(
   term: SchemaTerm,
@@ -77,7 +82,7 @@ export function factsHtml(
         ours,
       ),
     ],
-    ["Value", term.range && escapeHtml(compact(term.range))],
+    ["Value", escapeHtml(valueText(term))],
     ["Use with", ours === "#" && termLinks(classes[name]?.split(" ") ?? [])],
     ["Used on", termLinks(usedOn, ours)],
     ["Guide", term.seeAlso && link(term.seeAlso)],

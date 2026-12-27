@@ -1,0 +1,9 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-1 a wazoo:Memory ;
+  schema:text "The office is closed on Mondays." ;
+  schema:dateCreated "2027-01-04T09:00:00Z" ;
+  wazoo:supportingContext "Ana said this while planning a visit." ;
+  wazoo:group "{\"team\":\"sales\"}" .

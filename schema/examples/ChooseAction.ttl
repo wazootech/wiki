@@ -1,0 +1,8 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:choose-host a schema:ChooseAction ;
+  schema:description "Host the website on Cloudflare." ;
+  schema:endTime "2027-01-04" ;
+  wazoo:rationale "The rest of our sites are there." .

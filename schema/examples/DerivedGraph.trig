@@ -1,0 +1,10 @@
+@prefix ex: <https://example.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:people { ex:ana a ex:Founder . }
+ex:classes { ex:Founder rdfs:subClassOf schema:Person . }
+
+# This follows only from both graphs together.
+wazoo:DerivedGraph { ex:ana a schema:Person . }

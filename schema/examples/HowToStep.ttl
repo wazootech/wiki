@@ -1,0 +1,12 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:release a schema:HowTo ;
+  schema:name "Release a version" .
+
+ex:release-step-2 a schema:HowToStep ;
+  schema:isPartOf ex:release ;
+  schema:position 2 ;
+  wazoo:precondition "All tests pass." ;
+  wazoo:expectedOutcome "The new version is on npm." .

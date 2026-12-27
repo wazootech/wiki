@@ -1,0 +1,11 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:run-7 a wazoo:Run ;
+  schema:agent "release-bot" ;
+  schema:description "Release version 1.2.0." ;
+  schema:startTime "2027-01-04T09:00:00Z" ;
+  schema:endTime "2027-01-04T09:03:00Z" ;
+  schema:actionStatus schema:CompletedActionStatus ;
+  schema:result "Version 1.2.0 is on npm." .

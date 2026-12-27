@@ -1,8 +1,8 @@
 /**
- * Reads the Turtle files of https://schema.wazoo.dev/, and writes them as
- * JSON-LD. `scripts/build_schema.ts` makes the site from them.
+ * Reads the Turtle files of https://schema.wazoo.dev/.
+ * `scripts/build_schema.ts` makes the site from them.
  */
-import { Parser, type Quad, type Term } from "n3";
+import { Parser } from "n3";
 
 /** The namespace that `wiki init` binds to the `wazoo:` prefix. */
 export const NAMESPACE = "https://schema.wazoo.dev/";
@@ -30,7 +30,8 @@ export interface SchemaTerm {
   readonly comment: string;
   readonly kind: "Class" | "Property" | "Named graph";
   readonly parent: string | null;
-  readonly range: string | null;
+  /** The kinds of values that a property has. */
+  readonly ranges: readonly string[];
   readonly seeAlso: string | null;
 }
 
@@ -64,43 +65,24 @@ export function compact(iri: string): string {
   return iri;
 }
 
-function jsonLdValue(term: Term): unknown {
-  if (term.termType !== "Literal") return { "@id": compact(term.value) };
-  if (term.language || term.datatype.value !== `${PREFIXES.xsd}string`) {
-    throw new Error(`Only plain strings are supported: ${term.value}`);
-  }
-  return term.value;
-}
-
-/** Writes the triples of a Turtle file without blank nodes as JSON-LD. */
-export function toJsonLd(quads: readonly Quad[]): string {
-  const nodes = new Map<string, Record<string, unknown>>();
-  for (const { subject, predicate, object } of quads) {
-    const node = nodes.get(subject.value) ?? { "@id": subject.value };
-    nodes.set(subject.value, node);
-    const isType = predicate.value === `${PREFIXES.rdf}type`;
-    const key = isType ? "@type" : compact(predicate.value);
-    const value = isType ? compact(object.value) : jsonLdValue(object);
-    node[key] = key in node ? [node[key], value].flat() : value;
-  }
-  const document = { "@context": PREFIXES, "@graph": [...nodes.values()] };
-  return JSON.stringify(document, null, 2) + "\n";
-}
-
 function reader(turtle: string) {
   const quads = new Parser().parse(turtle);
+  const values = (subject: string, predicate: string): string[] =>
+    quads
+      .filter(
+        (quad) =>
+          quad.subject.value === subject && quad.predicate.value === predicate,
+      )
+      .map((quad) => quad.object.value);
   const value = (subject: string, predicate: string): string | null =>
-    quads.find(
-      (quad) =>
-        quad.subject.value === subject && quad.predicate.value === predicate,
-    )?.object.value ?? null;
+    values(subject, predicate)[0] ?? null;
   const required = (subject: string, predicate: string): string => {
     const found = value(subject, predicate);
     if (found === null) throw new Error(`${subject} has no ${predicate}`);
     return found;
   };
   const iris = [...new Set(quads.map((quad) => quad.subject.value))];
-  return { value, required, iris };
+  return { value, values, required, iris };
 }
 
 function kindOf(type: string): SchemaTerm["kind"] {
@@ -114,8 +96,8 @@ function kindOf(type: string): SchemaTerm["kind"] {
 
 /** Reads `schema/wazoo.ttl`. */
 export function readVocabulary(turtle: string): Vocabulary {
-  const { value, required, iris } = reader(turtle);
-  const { dcterms, owl, rdf, rdfs } = PREFIXES;
+  const { value, values, required, iris } = reader(turtle);
+  const { dcterms, owl, rdf, rdfs, schema } = PREFIXES;
   const terms = iris
     .filter((iri) => iri !== NAMESPACE)
     .map((iri) => {
@@ -127,7 +109,9 @@ export function readVocabulary(turtle: string): Vocabulary {
         comment: required(iri, `${rdfs}comment`),
         kind: kindOf(required(iri, `${rdf}type`)),
         parent: value(iri, `${rdfs}subClassOf`),
-        range: value(iri, `${rdfs}range`),
+        ranges: [`${rdfs}range`, `${schema}rangeIncludes`].flatMap((range) =>
+          values(iri, range),
+        ),
         seeAlso: value(iri, `${rdfs}seeAlso`),
       };
     });
