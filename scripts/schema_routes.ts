@@ -19,24 +19,20 @@ ${rdf.join("")}`;
 export interface Paths {
   /** The names of the terms. */
   readonly terms: readonly string[];
-  /** The replaced terms that were at `/<name>`, with their place on the page. */
+  /** The replaced terms that were at `/<name>`, with their place on the index page. */
   readonly replaced: Readonly<Record<string, string>>;
   /** The projects that had a page at `/<project>`. */
   readonly projects: readonly string[];
 }
 
 /**
- * The `_redirects` rules. Each term leads to its place on the page, and so does
- * every address of the site before it had one page: a page for each project, and
- * `/wiki` for the wiki terms, whose `#<term>` the browser keeps.
+ * The `_redirects` rules. Each term has a page of its own, so only the older
+ * addresses lead to a place on the index page: the replaced terms, a page for
+ * each project, and `/wiki` for the wiki terms, whose `#<term>` the browser
+ * keeps. A redirect would hide the page of a term with the same address.
  */
 export function redirects({ terms, replaced, projects }: Paths): string {
-  const taken = projects.find((project) => terms.includes(project));
-  if (taken !== undefined) {
-    throw new Error(`/${taken} can't be both a term and an old project page`);
-  }
   const rules = [
-    ...terms.map((name) => [name, `/#${name}`]),
     ...Object.entries(replaced).map(([name, id]) => [name, `/#${id}`]),
     ...projects.flatMap((project) => [
       [project, `/#old-${project}`],
@@ -48,6 +44,10 @@ export function redirects({ terms, replaced, projects }: Paths): string {
     ["synced", "/#old-wiki-synced_at"],
     ["index.ttl", "/wazoo.ttl"],
     ["index.jsonld", "/wazoo.jsonld"],
-  ];
+  ] as [string, string][];
+  const taken = rules.find(([from]) => terms.includes(from));
+  if (taken !== undefined) {
+    throw new Error(`/${taken[0]} can't be both a term and an old address`);
+  }
   return rules.map(([from, to]) => `/${from} ${to} 303\n`).join("");
 }

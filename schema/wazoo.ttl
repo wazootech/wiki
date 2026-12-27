@@ -1,5 +1,5 @@
 # The terms that Wazoo projects define, published at https://schema.wazoo.dev/.
-# scripts/build_schema.ts makes the page, the JSON-LD and the redirects from it.
+# scripts/build_schema.ts makes the pages, the JSON-LD and the redirects from it.
 #
 # Add a term only if no well-known vocabulary has one with that meaning. Look in
 # schema.org first, then Dublin Core, PROV, PAV and iCalendar. Classes and named

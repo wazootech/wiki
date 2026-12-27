@@ -15,48 +15,7 @@
     <link rel="icon" href="https://wazoo.dev/favicon.svg" />
     <link rel="alternate" type="text/turtle" href="/wazoo.ttl" />
     <link rel="alternate" type="application/ld+json" href="/wazoo.jsonld" />
-    <style>
-      :root {
-        --background: #f7f2e8;
-        --text: #1f1b14;
-        --muted: #5c5548;
-        --line: #ddd5c4;
-        --link: #9a4f00;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --background: #040404;
-          --text: #b0b0b1;
-          --muted: #7c7c7c;
-          --line: #262626;
-          --link: #ff8c00;
-        }
-      }
-      body {
-        max-width: 44rem;
-        margin: 0 auto;
-        padding: 2rem 1.25rem;
-        background: var(--background);
-        color: var(--text);
-        font: 1rem/1.6 "IBM Plex Mono", ui-monospace, monospace;
-        overflow-wrap: anywhere;
-      }
-      a { color: var(--link); }
-      h1 { font-size: 1.5rem; }
-      section { padding: 1.25rem 0; border-top: 1px solid var(--line); }
-      section:target h3 { color: var(--link); }
-      code { font: inherit; }
-      h2 { margin: 2rem 0 1rem; font-size: 1.25rem; }
-      h3 { margin: 0; font-size: 1rem; }
-      h3[id] { margin: 1.5rem 0 0.75rem; }
-      small { color: var(--muted); }
-      dt:target { color: var(--link); }
-      dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; font-size: 0.875rem; }
-      dl.notes { display: block; }
-      dl.notes dd { margin-bottom: 0.75rem; }
-      dt { color: var(--muted); }
-      dd { margin: 0; }
-    </style>
+    <link rel="stylesheet" href="/style.css" />
     <script type="application/ld+json">
 %jsonld%
     </script>
@@ -80,7 +39,8 @@
       <a href="https://github.com/wazootech/wiki/tree/main/schema">Source</a>.
     </p>
     <h2 id="terms">Our terms</h2>
-    <p>Classes start with a capital letter. Properties are in camelCase.</p>
+    <p>Classes start with a capital letter. Properties are in camelCase.
+      Each term also has its own page, at its IRI.</p>
 %groups%
     <h2 id="standard">Standard terms to use</h2>
     <p>
