@@ -1,0 +1,12 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+# The owner can be a link, as here, or plain text.
+ex:website a schema:Project ;
+  schema:name "New website" ;
+  wazoo:owner ex:ana .
+
+ex:ana a schema:Person ;
+  schema:name "Ana" ;
+  wazoo:relationship "colleague" .

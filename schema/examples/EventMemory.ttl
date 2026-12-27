@@ -1,0 +1,13 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-3 a wazoo:EventMemory ;
+  schema:text "Ana moved to Lisbon in May 2026." ;
+  schema:about ex:ana ;
+  wazoo:predicate "moved to" ;
+  wazoo:object "Lisbon" ;
+  wazoo:extractor "llm" ;
+  schema:temporalCoverage "2026-05" ;
+  prov:wasDerivedFrom ex:message-3 .

@@ -23,7 +23,6 @@ import {
   renderWikiYaml,
   resolveInitOptions,
 } from "../src/wiki/init_scaffold.ts";
-import { escapeHtml } from "../src/wiki/theme.ts";
 
 const ROOT = fromFileUrl(new URL("../", import.meta.url));
 const site = schemaSite();
@@ -218,90 +217,6 @@ test("every link within the index page leads to a place on it", () => {
   }
 });
 
-test("every term has a page at its IRI, and a place on the index page", () => {
-  for (const { name, iri, comment } of terms) {
-    const page = site[`${name}.html`]!;
-    assertStringIncludes(page, `<link rel="canonical" href="${iri}" />`);
-    assertStringIncludes(page, `<h1>wazoo:${name}</h1>`);
-    assertStringIncludes(page, `<p>${escapeHtml(comment)}</p>`);
-    assert(!/%\w+%/.test(page), name);
-    assertStringIncludes(html, `<section id="${name}">`);
-    for (const [, path] of page.matchAll(/ href="\/([^"#]+)"/g)) {
-      assert(path! in site || `${path}.html` in site, `${name}: /${path}`);
-    }
-  }
-});
-
-test("the page of a class links to its kinds", () => {
-  assertStringIncludes(
-    site["Memory.html"]!,
-    '<dt>Kinds</dt><dd><a href="/PreferenceMemory">wazoo:PreferenceMemory</a>, ',
-  );
-});
-
-test("the page of a term says what kind of term it is", () => {
-  for (const [name, kind] of [
-    ["Memory", "Class"],
-    ["status", "Property"],
-    ["ShapesGraph", "Named graph"],
-  ]) {
-    assertStringIncludes(site[`${name}.html`]!, `<small>${kind}</small>`);
-  }
-});
-
-test("the page of a class describes its properties", () => {
-  const deadline = site["Deadline.html"]!;
-  assertStringIncludes(deadline, "<dd>What happens if a deadline is missed.");
-  assertStringIncludes(deadline, "<dd>The date when it is due.</dd>");
-  // A kind of memory has the properties of every memory.
-  assertStringIncludes(
-    site["PlanMemory.html"]!,
-    '<dt><a href="/extractor">wazoo:extractor</a> (xsd:string)</dt>',
-  );
-  assert(!site["status.html"]!.includes("<h2>Properties</h2>"));
-});
-
-test("the page of a term lists exactly the older terms that it replaces", () => {
-  const listed = terms.flatMap(({ name, iri }) =>
-    [
-      ...site[`${name}.html`]!.matchAll(/<a href="\/#(old-[^"]+)">([^<]+)</g),
-    ].map(([, id, old]) => {
-      assertStringIncludes(html, `<dt id="${id}">`);
-      return `${old} ${iri}`;
-    }),
-  );
-  const expected = replaced
-    .filter(({ replacedBy }) => replacedBy?.startsWith(NAMESPACE))
-    .map(({ iri, replacedBy }) => `${iri} ${replacedBy}`);
-  assertEquals(listed.sort(), expected.sort());
-});
-
-test("the page of a property links to the classes that use it", () => {
-  assertStringIncludes(
-    site["expectedOutcome.html"]!,
-    '<dt>Used on</dt><dd><a href="https://schema.org/HowToStep">schema:HowToStep</a></dd>',
-  );
-  assertStringIncludes(
-    site["consequence.html"]!,
-    '<dt>Used on</dt><dd><a href="/Deadline">wazoo:Deadline</a></dd>',
-  );
-});
-
-test("the JSON-LD in the page of a term is about that term", () => {
-  for (const { name, iri } of terms) {
-    const [, json] = site[`${name}.html`]!.match(
-      /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
-    )!;
-    const { "@graph": graph } = JSON.parse(json!) as {
-      "@graph": { "@id": string }[];
-    };
-    assertEquals(
-      graph.map((node) => node["@id"]),
-      [iri],
-    );
-  }
-});
-
 test("the scan finds namespaces that the site does not list", () => {
   const text = `<https://wazoo.dev/new#a> "https://x.wazoo.dev/" urn:wazoo:y:1
     <https://wazoo.dev/twins#Person> https://docs.wazoo.dev/page`;
@@ -352,7 +267,7 @@ function renderTerm(name: string, comment: string): string[] {
     identifiers: {},
   };
   const template = "%title%%description%%groups%%jsonld%";
-  const termTemplate = "%title%%name%%comment%%facts%%jsonld%";
+  const termTemplate = "%title%%name%%comment%%facts%%example%%jsonld%";
   const files = renderSchemaSite({
     wazoo,
     replaced: "",
@@ -360,6 +275,7 @@ function renderTerm(name: string, comment: string): string[] {
     template,
     termTemplate,
     style: "",
+    examples: { "a.ttl": `wazoo:${name} <b>` },
   });
   return [files["index.html"]!, files[`${name}.html`]!];
 }

@@ -5,6 +5,9 @@
 # schema.org first, then Dublin Core, PROV, PAV and iCalendar. Classes and named
 # things are PascalCase, properties are camelCase.
 #
+# Say what values a property has: rdfs:range if there is one kind, or
+# schema:rangeIncludes if there are several. Show each term in schema/examples/.
+#
 # Never rename or remove a term. To replace one, move it to replaced.ttl.
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -17,7 +20,7 @@
 
 <https://schema.wazoo.dev/>
   a owl:Ontology ;
-  owl:versionInfo "2.1.0" ;
+  owl:versionInfo "2.2.0" ;
   dcterms:title "Wazoo vocabulary" ;
   dcterms:description "The RDF terms that Wazoo projects share. It defines only what well-known vocabularies such as schema.org do not have." ;
   dcterms:source <https://github.com/wazootech/wiki/tree/main/schema> .
@@ -44,60 +47,70 @@ wazoo:status
   a rdf:Property ;
   rdfs:label "status" ;
   rdfs:comment "Where a piece of work stands, such as \"open\" or \"blocked\". For an action, use schema:actionStatus. For a document, use schema:creativeWorkStatus." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:owner
   a rdf:Property ;
   rdfs:label "owner" ;
   rdfs:comment "Who or what is responsible for the work. Not who owns a thing, which is schema:owner." ;
+  schema:rangeIncludes schema:Person, schema:Organization, xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:nextAction
   a rdf:Property ;
   rdfs:label "next action" ;
   rdfs:comment "What to do next." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:stage
   a rdf:Property ;
   rdfs:label "stage" ;
   rdfs:comment "How far an opportunity has come." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:channel
   a rdf:Property ;
   rdfs:label "channel" ;
   rdfs:comment "Where a conversation takes place, such as \"gmail\"." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:lastMessage
   a rdf:Property ;
   rdfs:label "last message" ;
   rdfs:comment "The text of the newest message in a conversation, or its beginning." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:needsReply
   a rdf:Property ;
   rdfs:label "needs reply" ;
   rdfs:comment "Whether a conversation waits for an answer: \"true\" if it does." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:relationship
   a rdf:Property ;
   rdfs:label "relationship" ;
   rdfs:comment "How a person is connected to the person whose data this is." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:consequence
   a rdf:Property ;
   rdfs:label "consequence" ;
   rdfs:comment "What happens if a deadline is missed." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:rationale
   a rdf:Property ;
   rdfs:label "rationale" ;
   rdfs:comment "Why a decision was made." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:Run
@@ -111,12 +124,14 @@ wazoo:precondition
   a rdf:Property ;
   rdfs:label "precondition" ;
   rdfs:comment "What must be true before a step of a procedure." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:expectedOutcome
   a rdf:Property ;
   rdfs:label "expected outcome" ;
   rdfs:comment "What should be true after a step of a procedure." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:Memory
@@ -248,6 +263,7 @@ wazoo:observedIn
   a rdf:Property ;
   rdfs:label "observed in" ;
   rdfs:comment "The ID of a session in which an entity was found." ;
+  rdfs:range xsd:string ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 
 wazoo:embeddingJson
@@ -268,6 +284,7 @@ wazoo:jsonSchema
   a rdf:Property ;
   rdfs:label "JSON Schema" ;
   rdfs:comment "A JSON Schema that wiki check validates frontmatter against: an http(s) URL, or the path of a .json file inside the wiki. On a page that also has sh:targetClass, it applies to every page of that class. On any other page, it applies to that page. It can have several values." ;
+  schema:rangeIncludes xsd:string, rdfs:Resource ;
   rdfs:seeAlso <https://wiki.wazoo.dev/wiki_check/> ;
   rdfs:isDefinedBy <https://schema.wazoo.dev/> .
 

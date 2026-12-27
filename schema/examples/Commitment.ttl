@@ -1,0 +1,11 @@
+@prefix ex: <https://example.org/> .
+@prefix ical: <http://www.w3.org/2002/12/cal/ical#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:send-report a wazoo:Commitment ;
+  schema:description "Send Ana the quarterly report." ;
+  wazoo:status "open" ;
+  ical:due "2027-01-15" ;
+  wazoo:owner "Ben" ;
+  wazoo:nextAction "Ask finance for the final numbers." .

@@ -1,0 +1,9 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-8 a wazoo:ProjectMemory ;
+  schema:text "The new website launches in March." ;
+  schema:about ex:website ;
+  prov:wasDerivedFrom ex:message-3 .

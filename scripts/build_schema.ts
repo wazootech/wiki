@@ -6,9 +6,16 @@
  *
  *     bun scripts/build_schema.ts    # writes schema/_site/
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { fromFileUrl, join } from "@std/path";
 import { Parser } from "n3";
+import { toJsonLd } from "./schema_jsonld.ts";
 import { pageHtml, type SiteInfo } from "./schema_page.ts";
 import { headers, redirects } from "./schema_routes.ts";
 import { replacedId } from "./schema_term_html.ts";
@@ -17,7 +24,6 @@ import {
   NAMESPACE,
   readReplaced,
   readVocabulary,
-  toJsonLd,
 } from "./schema_vocabulary.ts";
 
 const SOURCE = fromFileUrl(new URL("../schema/", import.meta.url));
@@ -36,6 +42,18 @@ export interface SchemaSource {
   /** The page of one term. */
   readonly termTemplate: string;
   readonly style: string;
+  /** The files in `schema/examples/`, by name. */
+  readonly examples: Readonly<Record<string, string>>;
+}
+
+/** The example named after a term, or else the first one that uses it. */
+function exampleOf(name: string, examples: SchemaSource["examples"]): string {
+  const uses = new RegExp(`\\bwazoo:${name}\\b`);
+  const found = Object.entries(examples).filter(([, text]) => uses.test(text));
+  const own = found.find(([file]) => file.startsWith(`${name}.`));
+  const example = own ?? found[0];
+  if (example === undefined) throw new Error(`No example of wazoo:${name}`);
+  return example[1];
 }
 
 /** Every file of the site. */
@@ -63,6 +81,7 @@ export function renderSchemaSite(source: SchemaSource): SchemaSite {
       terms: vocabulary.terms,
       classes: info.classes,
       standard: info.standard,
+      example: exampleOf(term.name, source.examples),
       replaced: replaced.filter(({ replacedBy }) => replacedBy === term.iri),
       jsonLd: toJsonLd(about),
     });
@@ -95,6 +114,11 @@ export function schemaSite(): SchemaSite {
     template: read("page.html"),
     termTemplate: read("term.html"),
     style: read("style.css"),
+    examples: Object.fromEntries(
+      readdirSync(join(SOURCE, "examples"))
+        .sort()
+        .map((file) => [file, read(`examples/${file}`)]),
+    ),
   });
 }
 

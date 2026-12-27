@@ -7,6 +7,7 @@ import {
   fill,
   replacedId,
   termLink,
+  valueText,
 } from "./schema_term_html.ts";
 import {
   compact,
@@ -23,6 +24,8 @@ export interface TermPageContent extends FactSources {
   readonly standard: Readonly<Record<string, string>>;
   /** The older terms that this one replaces. */
   readonly replaced: readonly ReplacedTerm[];
+  /** The text of the example that shows the term. */
+  readonly example: string;
   /** The triples about the term. */
   readonly jsonLd: string;
 }
@@ -36,7 +39,7 @@ function propertiesHtml({ term, terms, classes, standard }: TermPageContent) {
     const ours = terms.find(({ iri }) => compact(iri) === name);
     const text = ours?.comment ?? standard[name];
     if (text === undefined) throw new Error(`site.json: what is ${name}?`);
-    const value = ours?.range ? ` (${compact(ours.range)})` : "";
+    const value = ours ? ` (${escapeHtml(valueText(ours))})` : "";
     return `<dt>${termLink(name, "/")}${value}</dt><dd>${escapeHtml(text)}</dd>`;
   });
   return `<h2>Properties</h2>\n    <dl class="notes">${rows.join("\n")}</dl>`;
@@ -66,6 +69,7 @@ export function termPageHtml(template: string, page: TermPageContent): string {
     "%version%": escapeHtml(vocabulary.version),
     "%comment%": escapeHtml(term.comment),
     "%facts%": factsHtml(term, page, "/"),
+    "%example%": escapeHtml(page.example.trim()),
     "%properties%": propertiesHtml(page),
     "%replaces%": replacesHtml(page),
     "%jsonld%": embedJsonLd(jsonLd),

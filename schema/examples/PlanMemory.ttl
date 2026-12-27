@@ -1,0 +1,13 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-5 a wazoo:PlanMemory ;
+  schema:text "Ana will visit Porto in March." ;
+  schema:about ex:ana ;
+  wazoo:predicate "will visit" ;
+  wazoo:object "Porto" ;
+  wazoo:extractor "llm" ;
+  schema:temporalCoverage "2027-03" ;
+  prov:wasDerivedFrom ex:message-3 .

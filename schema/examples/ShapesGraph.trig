@@ -1,0 +1,11 @@
+@prefix ex: <https://example.org/> .
+@prefix schema: <https://schema.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+# Every person needs a name.
+wazoo:ShapesGraph {
+  ex:PersonShape a sh:NodeShape ;
+    sh:targetClass schema:Person ;
+    sh:property [ sh:path schema:name ; sh:minCount 1 ] .
+}

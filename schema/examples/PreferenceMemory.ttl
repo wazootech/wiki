@@ -1,0 +1,12 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-2 a wazoo:PreferenceMemory ;
+  schema:text "Ana prefers short emails." ;
+  schema:about ex:ana ;
+  wazoo:predicate "prefers" ;
+  wazoo:object "short emails" ;
+  wazoo:extractor "llm" ;
+  prov:wasDerivedFrom ex:message-3 .

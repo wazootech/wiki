@@ -1,0 +1,12 @@
+@prefix ex: <https://example.org/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix schema: <https://schema.org/> .
+@prefix wazoo: <https://schema.wazoo.dev/> .
+
+ex:memory-4 a wazoo:RelationshipMemory ;
+  schema:text "Ana is the manager of Ben." ;
+  schema:about ex:ana ;
+  wazoo:predicate "is the manager of" ;
+  wazoo:object "Ben" ;
+  wazoo:extractor "llm" ;
+  prov:wasDerivedFrom ex:message-3 .
