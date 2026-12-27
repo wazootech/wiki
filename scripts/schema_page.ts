@@ -1,11 +1,16 @@
-/** The HTML of https://schema.wazoo.dev/. */
+/** The HTML of the index page, https://schema.wazoo.dev/. */
 import { escapeHtml } from "../src/wiki/theme.ts";
+import {
+  embedJsonLd,
+  fill,
+  termHtml,
+  termLink,
+  termLinks,
+} from "./schema_term_page.ts";
 import {
   compact,
   NAMESPACE,
-  PREFIXES,
   type ReplacedTerm,
-  type SchemaTerm,
   type Vocabulary,
 } from "./schema_vocabulary.ts";
 
@@ -29,46 +34,19 @@ export interface PageContent {
   readonly jsonLd: string;
 }
 
-function link(url: string, text = url): string {
-  return `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
-}
-
-/** A term with a prefix, as a link to where it is defined. */
-function termLink(name: string): string {
-  const [prefix, local] = name.split(":") as [keyof typeof PREFIXES, string];
-  if (prefix === "wazoo") return link(`#${local}`, name);
-  const namespace = PREFIXES[prefix];
-  if (namespace === undefined) throw new Error(`No prefix for ${name}`);
-  return link(namespace + local, name);
-}
-
 /** The place of a replaced term on the page. */
 export function replacedId({ project, name }: ReplacedTerm): string {
   return `old-${project || "wiki"}-${name}`;
 }
 
-function termHtml(term: SchemaTerm, properties: string | undefined): string {
-  const facts = [
-    ["IRI", link(term.iri)],
-    ["Kind of", term.parent && termLink(compact(term.parent))],
-    ["Value", term.range && escapeHtml(compact(term.range))],
-    ["Use with", properties?.split(" ").map(termLink).join(", ")],
-    ["Guide", term.seeAlso && link(term.seeAlso)],
-  ].filter(([, value]) => value);
-  return `    <section id="${term.name}">
-      <h3>wazoo:${term.name}</h3>
-      <p>${escapeHtml(term.comment)}</p>
-      <dl>${facts.map(([name, value]) => `<dt>${name}</dt><dd>${value}</dd>`).join("")}</dl>
-    </section>`;
-}
-
 function groupsHtml({ vocabulary, info }: PageContent): string {
   const terms = new Map(vocabulary.terms.map((term) => [term.name, term]));
+  const sources = { terms: vocabulary.terms, classes: info.classes };
   const groups = Object.entries(info.groups).map(([title, names]) => {
     const sections = names.split(" ").map((name) => {
       const term = terms.get(name);
       if (!terms.delete(name)) throw new Error(`site.json: ${name}?`);
-      return termHtml(term!, info.classes[`wazoo:${name}`]);
+      return termHtml(term!, sources);
     });
     return `    <h2>${escapeHtml(title)}</h2>\n${sections.join("\n")}`;
   });
@@ -83,7 +61,7 @@ function classesHtml({ classes }: SiteInfo): string {
     .filter(([name]) => !name.startsWith("wazoo:"))
     .map(
       ([name, properties]) =>
-        `<dt>${termLink(name)}</dt><dd>${properties.split(" ").map(termLink).join(", ")}</dd>`,
+        `<dt>${termLink(name)}</dt><dd>${termLinks(properties.split(" "))}</dd>`,
     );
   return `<dl class="notes">${rows.join("\n")}</dl>`;
 }
@@ -120,8 +98,7 @@ export function pageHtml(template: string, content: PageContent): string {
     "%classes%": classesHtml(info),
     "%replaced%": projectsHtml(content),
     "%identifiers%": identifiers.join("\n"),
-    // `<` could otherwise end the script element early.
-    "%jsonld%": jsonLd.trim().replaceAll("<", "\\u003c"),
+    "%jsonld%": embedJsonLd(jsonLd),
   };
-  return template.replace(/%\w+%/g, (slot) => slots[slot] ?? slot);
+  return fill(template, slots);
 }

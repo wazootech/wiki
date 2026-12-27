@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- scripts/build_schema.ts fills in the slots, once for each term of wazoo.ttl. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="%comment%" />
+    <title>%name% - %title%</title>
+    <meta property="og:title" content="%name%" />
+    <meta property="og:description" content="%comment%" />
+    <meta property="og:url" content="%iri%" />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="%iri%" />
+    <link rel="icon" href="https://wazoo.dev/favicon.svg" />
+    <link rel="alternate" type="text/turtle" href="/wazoo.ttl" />
+    <link rel="alternate" type="application/ld+json" href="/wazoo.jsonld" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="application/ld+json">
+%jsonld%
+    </script>
+  </head>
+  <body>
+    <p><a href="/#%id%">%title%</a></p>
+    <h1>%name%</h1>
+    <p>%comment%</p>
+    <dl>%facts%</dl>
+  </body>
+</html>

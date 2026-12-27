@@ -1,7 +1,8 @@
 /**
- * Builds https://schema.wazoo.dev/ from the files in `schema/`: one page, with
- * the terms of `wazoo.ttl` and what replaces the older terms in `replaced.ttl`.
- * `site.json` says how the page arranges them.
+ * Builds https://schema.wazoo.dev/ from the files in `schema/`: an index
+ * page, with the terms of `wazoo.ttl` and what replaces the older terms in
+ * `replaced.ttl`, and a page for each term at its IRI. `site.json` says how the
+ * index page arranges them.
  *
  *     bun scripts/build_schema.ts    # writes schema/_site/
  */
@@ -10,6 +11,7 @@ import { fromFileUrl, join } from "@std/path";
 import { Parser } from "n3";
 import { pageHtml, replacedId, type SiteInfo } from "./schema_page.ts";
 import { headers, redirects } from "./schema_routes.ts";
+import { termPageHtml } from "./schema_term_page.ts";
 import {
   NAMESPACE,
   readReplaced,
@@ -28,18 +30,23 @@ export interface SchemaSource {
   readonly wazoo: string;
   readonly replaced: string;
   readonly info: SiteInfo;
+  /** The index page. */
   readonly template: string;
+  /** The page of one term. */
+  readonly termTemplate: string;
+  readonly style: string;
 }
 
 /** Every file of the site. */
 export function renderSchemaSite(source: SchemaSource): SchemaSite {
-  const { info, template } = source;
+  const { info, template, termTemplate } = source;
   const vocabulary = readVocabulary(source.wazoo);
   const replaced = readReplaced(source.replaced);
   const unknown = replaced.find(({ project }) => !(project in info.projects));
   if (unknown !== undefined) throw new Error(`Whose is ${unknown.iri}?`);
 
-  const jsonLd = toJsonLd(new Parser().parse(source.wazoo));
+  const quads = new Parser().parse(source.wazoo);
+  const jsonLd = toJsonLd(quads);
   const files = {
     "wazoo.ttl": source.wazoo,
     "wazoo.jsonld": jsonLd,
@@ -47,8 +54,21 @@ export function renderSchemaSite(source: SchemaSource): SchemaSite {
     "replaced.jsonld": toJsonLd(new Parser().parse(source.replaced)),
   };
   const old = replaced.filter(({ iri }) => iri.startsWith(NAMESPACE));
+  const termPages = vocabulary.terms.map((term) => {
+    const about = quads.filter(({ subject }) => subject.value === term.iri);
+    const page = termPageHtml(termTemplate, {
+      term,
+      title: vocabulary.title,
+      terms: vocabulary.terms,
+      classes: info.classes,
+      jsonLd: toJsonLd(about),
+    });
+    return [`${term.name}.html`, page] as const;
+  });
   return {
     ...files,
+    ...Object.fromEntries(termPages),
+    "style.css": source.style,
     "index.html": pageHtml(template, { vocabulary, replaced, info, jsonLd }),
     _headers: headers(Object.keys(files)),
     _redirects: redirects({
@@ -70,6 +90,8 @@ export function schemaSite(): SchemaSite {
     replaced: read("replaced.ttl"),
     info: JSON.parse(read("site.json")) as SiteInfo,
     template: read("page.html"),
+    termTemplate: read("term.html"),
+    style: read("style.css"),
   });
 }
 
