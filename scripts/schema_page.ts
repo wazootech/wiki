@@ -3,10 +3,11 @@ import { escapeHtml } from "../src/wiki/theme.ts";
 import {
   embedJsonLd,
   fill,
+  replacedId,
   termHtml,
   termLink,
   termLinks,
-} from "./schema_term_page.ts";
+} from "./schema_term_html.ts";
 import {
   compact,
   NAMESPACE,
@@ -20,6 +21,8 @@ export interface SiteInfo {
   readonly groups: Readonly<Record<string, string>>;
   /** The properties to use with a class, all with a prefix. */
   readonly classes: Readonly<Record<string, string>>;
+  /** What the standard properties of our classes say, with a prefix. */
+  readonly standard: Readonly<Record<string, string>>;
   /** The titles of the projects with replaced terms. */
   readonly projects: Readonly<Record<string, string>>;
   /** IRIs that are not terms, by their pattern, with what each one means. */
@@ -32,11 +35,6 @@ export interface PageContent {
   readonly replaced: readonly ReplacedTerm[];
   readonly info: SiteInfo;
   readonly jsonLd: string;
-}
-
-/** The place of a replaced term on the page. */
-export function replacedId({ project, name }: ReplacedTerm): string {
-  return `old-${project || "wiki"}-${name}`;
 }
 
 function groupsHtml({ vocabulary, info }: PageContent): string {

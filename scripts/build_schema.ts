@@ -9,8 +9,9 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fromFileUrl, join } from "@std/path";
 import { Parser } from "n3";
-import { pageHtml, replacedId, type SiteInfo } from "./schema_page.ts";
+import { pageHtml, type SiteInfo } from "./schema_page.ts";
 import { headers, redirects } from "./schema_routes.ts";
+import { replacedId } from "./schema_term_html.ts";
 import { termPageHtml } from "./schema_term_page.ts";
 import {
   NAMESPACE,
@@ -58,9 +59,11 @@ export function renderSchemaSite(source: SchemaSource): SchemaSite {
     const about = quads.filter(({ subject }) => subject.value === term.iri);
     const page = termPageHtml(termTemplate, {
       term,
-      title: vocabulary.title,
+      vocabulary,
       terms: vocabulary.terms,
       classes: info.classes,
+      standard: info.standard,
+      replaced: replaced.filter(({ replacedBy }) => replacedBy === term.iri),
       jsonLd: toJsonLd(about),
     });
     return [`${term.name}.html`, page] as const;

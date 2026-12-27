@@ -28,7 +28,7 @@ export interface SchemaTerm {
   /** The part of the IRI after the namespace: the term's place on the page. */
   readonly name: string;
   readonly comment: string;
-  readonly isProperty: boolean;
+  readonly kind: "Class" | "Property" | "Named graph";
   readonly parent: string | null;
   readonly range: string | null;
   readonly seeAlso: string | null;
@@ -103,6 +103,15 @@ function reader(turtle: string) {
   return { value, required, iris };
 }
 
+function kindOf(type: string): SchemaTerm["kind"] {
+  if (type === `${PREFIXES.rdf}Property`) return "Property";
+  if (type === `${PREFIXES.rdfs}Class`) return "Class";
+  if (type === "http://www.w3.org/2004/03/trix/rdfg-1/Graph") {
+    return "Named graph";
+  }
+  throw new Error(`Unknown type: ${type}`);
+}
+
 /** Reads `schema/wazoo.ttl`. */
 export function readVocabulary(turtle: string): Vocabulary {
   const { value, required, iris } = reader(turtle);
@@ -116,15 +125,17 @@ export function readVocabulary(turtle: string): Vocabulary {
         iri,
         name: iri.slice(NAMESPACE.length),
         comment: required(iri, `${rdfs}comment`),
-        isProperty: required(iri, `${rdf}type`) === `${rdf}Property`,
+        kind: kindOf(required(iri, `${rdf}type`)),
         parent: value(iri, `${rdfs}subClassOf`),
         range: value(iri, `${rdfs}range`),
         seeAlso: value(iri, `${rdfs}seeAlso`),
       };
     });
   const bad = terms.find(
-    ({ name, isProperty }) =>
-      !(isProperty ? /^[a-z][A-Za-z0-9]*$/ : /^[A-Z][A-Za-z0-9]*$/).test(name),
+    ({ name, kind }) =>
+      !(
+        kind === "Property" ? /^[a-z][A-Za-z0-9]*$/ : /^[A-Z][A-Za-z0-9]*$/
+      ).test(name),
   );
   if (bad !== undefined) throw new Error(`Wrong capitals: ${bad.name}`);
   return {
