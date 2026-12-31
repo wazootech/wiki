@@ -9,5 +9,19 @@
   "lockFileMaintenance": {
     "enabled": true
   },
-  "minimumReleaseAge": "3 days"
+  "minimumReleaseAge": "3 days",
+  "packageRules": [
+    {
+      "description": "Hold the formatter plugins: wiki fmt must match the versions Deno 2.9.6 bundles, and any bump changes how it formats people's pages (see tests/formatter_test.ts). Change them by hand with scripts/embed_dprint.ts.",
+      "matchPackageNames": [
+        "@dprint/json",
+        "@dprint/markdown",
+        "@dprint/typescript",
+        "dprint-plugin-yaml",
+        "lax-css",
+        "lax-markup"
+      ],
+      "enabled": false
+    }
+  ]
 }
