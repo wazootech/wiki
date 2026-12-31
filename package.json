@@ -22,7 +22,7 @@
   },
   "license": "MIT",
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=22"
   },
@@ -83,23 +83,23 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
-    "@dprint/json": "0.21.3",
-    "@dprint/markdown": "0.20.0",
-    "@dprint/typescript": "0.96.1",
+    "@dprint/json": "0.28.3",
+    "@dprint/markdown": "0.31.1",
+    "@dprint/typescript": "0.104.2",
     "@std/assert": "npm:@jsr/std__assert@^1.0.0",
     "@std/path": "npm:@jsr/std__path@^1.0.0",
     "@std/toml": "npm:@jsr/std__toml@^1.0.0",
     "@std/yaml": "npm:@jsr/std__yaml@^1.0.0",
-    "@stryker-mutator/core": "10.1.1",
-    "@types/bun": "1.4.5",
+    "@stryker-mutator/core": "10.3.0",
+    "@types/bun": "1.5.0",
     "@types/markdown-it": "^14",
     "@types/n3": "^1.26.6",
     "@types/node": "^24.0.0",
-    "dprint-plugin-yaml": "0.5.0",
+    "dprint-plugin-yaml": "0.6.0",
     "lax-css": "0.3.0",
     "lax-markup": "0.3.2",
-    "oxlint": "1.97.0",
-    "tsdown": "0.23.9",
+    "oxlint": "1.99.0",
+    "tsdown": "0.23.13",
     "typescript": "5.9.3"
   }
 }
