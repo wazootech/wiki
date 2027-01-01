@@ -1,7 +1,7 @@
 # Wiki CLI
 
-[![npm version](https://img.shields.io/npm/v/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
-[![npm downloads](https://img.shields.io/npm/dm/%40wazootech%2Fwiki)](https://www.npmjs.com/package/@wazootech/wiki)
+[![npm version](https://img.shields.io/npm/v/%40wazootech%2Fwiki)](https://npmx.dev/package/@wazootech/wiki)
+[![npm downloads](https://img.shields.io/npm/dm/%40wazootech%2Fwiki)](https://npmx.dev/package/@wazootech/wiki)
 [![CI Status](https://github.com/wazootech/wiki/actions/workflows/ci.yml/badge.svg)](https://github.com/wazootech/wiki/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -12,7 +12,7 @@ and you're set.
 
 Repository: [github.com/wazootech/wiki](https://github.com/wazootech/wiki). CLI
 command: `wiki`. Install via
-[npm](https://www.npmjs.com/package/@wazootech/wiki) or
+[npm](https://npmx.dev/package/@wazootech/wiki) or
 [PyPI](https://pypi.org/project/wazootech-wiki/), or download a standalone
 executable from [GitHub Releases](https://github.com/wazootech/wiki/releases).
 
